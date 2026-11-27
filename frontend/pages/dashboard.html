@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard – Galeri Bung Karno Digital Management System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <link href="/assets/css/theme.css" rel="stylesheet" />
+</head>
+<body>
+  <div id="gbk-global-loader">
+    <div class="spinner-border" style="color: var(--gbk-maroon); width: 2.5rem; height: 2.5rem;" role="status"></div>
+    <div class="small fw-semibold text-muted">Memuat Sistem Galeri Bung Karno...</div>
+  </div>
+  <div id="gbk-sidebar-container"></div>
+  <div class="gbk-main">
+    <div id="gbk-navbar-container"></div>
+    <main class="gbk-content">
+<div class="d-flex justify-content-end px-4 pt-3 pb-1">
+  <a href="/pages/monthly-report.html" class="btn btn-sm btn-danger fw-semibold shadow-sm">
+    <i class="bi bi-printer-fill me-1"></i> Cetak Laporan Bulanan
+  </a>
+</div>
+      <div class="gbk-card p-4 mb-4" style="background: linear-gradient(90deg, var(--gbk-maroon) 0%, var(--gbk-navy) 100%); color: #ffffff;">
+        <div class="row align-items-center">
+          <div class="col-md-8">
+            <span class="badge mb-2" style="background-color: var(--gbk-gold); color: var(--gbk-navy); font-weight: 700;">SISTEM TERINTEGRASI MYSQL</span>
+            <h2 class="h4 fw-bold mb-1" id="welcome-title">Selamat Datang di Galeri Bung Karno</h2>
+            <p class="small mb-0 opacity-75">Pusat kendali keanggotaan, administrasi persuratan, arsip digital, kegiatan, dan keuangan organisasi.</p>
+          </div>
+          <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            <div class="small opacity-75">Tanggal Sistem</div>
+            <div class="fw-bold" id="current-date">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4 col-xl-3"><div class="gbk-card gbk-stat-card p-3 h-100"><div class="d-flex justify-content-between align-items-center mb-2"><span class="small text-muted fw-semibold">Total Anggota</span><i class="fa-solid fa-users text-danger"></i></div><div class="h4 fw-bold mb-0" id="stat-total-members"><span class="spinner-border spinner-border-sm text-secondary"></span></div><small class="text-muted" style="font-size:0.75rem;">Terdaftar di database</small></div></div>
+        <div class="col-6 col-md-4 col-xl-3"><div class="gbk-card gbk-stat-card gold-accent p-3 h-100"><div class="d-flex justify-content-between align-items-center mb-2"><span class="small text-muted fw-semibold">Anggota Aktif</span><i class="fa-solid fa-user-check text-success"></i></div><div class="h4 fw-bold text-success mb-0" id="stat-active-members"><span class="spinner-border spinner-border-sm text-secondary"></span></div><small class="text-muted" style="font-size:0.75rem;">Status keanggotaan aktif</small></div></div>
+        <div class="col-6 col-md-4 col-xl-3"><div class="gbk-card gbk-stat-card navy-accent p-3 h-100"><div class="d-flex justify-content-between align-items-center mb-2"><span class="small text-muted fw-semibold">Anggota Non-Aktif</span><i class="fa-solid fa-user-clock text-secondary"></i></div><div class="h4 fw-bold text-secondary mb-0" id="stat-inactive-members"><span class="spinner-border spinner-border-sm text-secondary"></span></div><small class="text-muted" style="font-size:0.75rem;">Tidak aktif / pending / beku</small></div></div>
+        <div class="col-6 col-md-4 col-xl-3"><div class="gbk-card gbk-stat-card p-3 h-100"><div class="d-flex justify-content-between align-items-center mb-2"><span class="small text-muted fw-semibold">Total Pengurus</span><i class="fa-solid fa-user-tie text-primary"></i></div><div class="h4 fw-bold text-primary mb-0" id="stat-total-management"><span class="spinner-border spinner-border-sm text-secondary"></span></div><small class="text-muted" style="font-size:0.75rem;">Pengurus berstatus aktif</small></div></div>
+        <div class="col-6 col-md-4 col-xl-3"><div class="gbk-card gbk-stat-card gold-accent p-3 h-100"><div class="d-flex justify-content-between align-items-center mb-2"><span class="small text-muted fw-semibold">Kegiatan & Agenda</span><i class="fa-solid fa-calendar-check text-warning"></i></div><div class="h4 fw-bold mb-0" id="stat-total-activities">0</div><small class="text-muted" style="font-size:0.75rem;">Terjadwal & terlaksana</small></div></div>
+        <div class="col-6 col-md-4 col-xl-3"><div class="gbk-card gbk-stat-card navy-accent p-3 h-100"><div class="d-flex justify-content-between align-items-center mb-2"><span class="small text-muted fw-semibold">Surat Masuk / Keluar</span><i class="fa-solid fa-envelopes-bulk text-secondary"></i></div><div class="h4 fw-bold mb-0"><span id="stat-letters-in">0</span> / <span id="stat-letters-out">0</span></div><small class="text-muted" style="font-size:0.75rem;">Arsip persuratan</small></div></div>
+        <div class="col-6 col-md-4 col-xl-3"><div class="gbk-card gbk-stat-card p-3 h-100"><div class="d-flex justify-content-between align-items-center mb-2"><span class="small text-muted fw-semibold">Total Pemasukan</span><i class="fa-solid fa-arrow-trend-up text-success"></i></div><div class="h5 fw-bold mb-0 text-success" id="stat-income">Rp 0</div><small class="text-muted" style="font-size:0.75rem;">Akumulasi kas masuk</small></div></div>
+        <div class="col-6 col-md-4 col-xl-3"><div class="gbk-card gbk-stat-card gold-accent p-3 h-100"><div class="d-flex justify-content-between align-items-center mb-2"><span class="small text-muted fw-semibold">Total Pengeluaran</span><i class="fa-solid fa-arrow-trend-down text-danger"></i></div><div class="h5 fw-bold mb-0 text-danger" id="stat-expense">Rp 0</div><small class="text-muted" style="font-size:0.75rem;">Akumulasi kas keluar</small></div></div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-lg-8">
+          <div class="gbk-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h3 class="h6 fw-bold mb-0" style="color: var(--gbk-maroon);"><i class="fa-solid fa-chart-line me-2"></i>Pertumbuhan Keanggotaan Tahun <span id="chart-year-label"></span></h3>
+              <a href="/pages/members.html" class="btn btn-sm btn-outline-secondary" style="font-size:0.75rem;">Lihat Data Anggota</a>
+            </div>
+            <div style="height: 260px;"><canvas id="gbkMainChart"></canvas></div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="gbk-card p-4 h-100">
+            <h3 class="h6 fw-bold mb-3" style="color: var(--gbk-maroon);"><i class="fa-solid fa-clock-rotate-left me-2"></i>Status Sesi & Hak Akses</h3>
+            <ul class="list-group list-group-flush small" id="session-info-list"></ul>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/layout.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await GBK_LAYOUT.init('dashboard', 'Dashboard Utama', []);
+      if (!user) return;
+
+      const currentYear = new Date().getFullYear();
+      document.getElementById('welcome-title').textContent = `Selamat Datang, ${user.full_name}`;
+      document.getElementById('chart-year-label').textContent = currentYear;
+      document.getElementById('current-date').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+      document.getElementById('session-info-list').innerHTML = `
+        <li class="list-group-item px-0 d-flex justify-content-between"><span class="text-muted">Username</span><strong>${user.username}</strong></li>
+        <li class="list-group-item px-0 d-flex justify-content-between"><span class="text-muted">Peran (Role)</span><span class="gbk-badge-role">${user.role_name}</span></li>
+        <li class="list-group-item px-0 d-flex justify-content-between"><span class="text-muted">Izin Aktif</span><strong>${user.role === 'SUPER_ADMIN' ? 'Akses Penuh (19 Modul)' : user.permissions.length + ' Izin'}</strong></li>
+        <li class="list-group-item px-0 d-flex justify-content-between"><span class="text-muted">Koneksi Database</span><span class="text-success fw-bold">MySQL Terhubung</span></li>
+      `;
+
+      let monthlyCounts = new Array(12).fill(0);
+      try {
+        const summaryRes = await GBK_API.request('/dashboard/summary');
+        const d = summaryRes.data;
+        document.getElementById('stat-total-members').textContent = d.members.total;
+        document.getElementById('stat-active-members').textContent = d.members.active;
+        document.getElementById('stat-inactive-members').textContent = d.members.inactive;
+        document.getElementById('stat-total-management').textContent = d.management.active;
+        if (d.letters) { document.getElementById('stat-letters-in').textContent = d.letters.incoming; document.getElementById('stat-letters-out').textContent = d.letters.outgoing; }
+        if (d.activities) { document.getElementById('stat-total-activities').textContent = d.activities.total; }
+        if (d.finance) { const fmt = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID'); document.getElementById('stat-income').textContent = fmt(d.finance.income); document.getElementById('stat-expense').textContent = fmt(d.finance.expense); }
+        monthlyCounts = d.charts.monthly_registrations || monthlyCounts;
+      } catch (err) {
+        document.getElementById('stat-total-members').textContent = '0';
+        document.getElementById('stat-active-members').textContent = '0';
+        document.getElementById('stat-inactive-members').textContent = '0';
+        document.getElementById('stat-total-management').textContent = '0';
+      }
+
+      new Chart(document.getElementById('gbkMainChart'), {
+        type: 'bar',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+          datasets: [{
+            label: `Pendaftaran Anggota Baru (${currentYear})`,
+            data: monthlyCounts,
+            backgroundColor: '#800000',
+            borderColor: '#d4af37',
+            borderWidth: 1.5,
+            borderRadius: 6
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } } } }
+      });
+    });
+  </script>
+</body>
+</html>
+
+
+
+

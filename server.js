@@ -1,0 +1,14 @@
+﻿const env = require('./backend/config/environment');
+const app = require('./backend/app');
+const { testDatabaseConnection } = require('./backend/config/database');
+
+async function startServer() {
+  console.log('================================================================');
+  console.log(`  ${env.app.name}`);
+  console.log('================================================================');
+  await testDatabaseConnection();
+  app.listen(env.app.port, () => {
+    console.log(`[SERVER] Aplikasi berjalan aktif di ${env.app.url}`);
+  });
+}
+startServer();

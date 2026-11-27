@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manajemen Pengguna & Hak Akses – Galeri Bung Karno</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <link href="/assets/css/theme.css" rel="stylesheet" />
+</head>
+<body>
+  <div id="gbk-global-loader"><div class="spinner-border" style="color: var(--gbk-maroon);"></div></div>
+  <div id="gbk-sidebar-container"></div>
+  <div class="gbk-main">
+    <div id="gbk-navbar-container"></div>
+    <main class="gbk-content">
+      <ul class="nav nav-pills mb-4 gap-2">
+        <li class="nav-item">
+          <button class="nav-link active fw-semibold" data-bs-toggle="pill" data-bs-target="#tab-users" type="button">
+            <i class="fa-solid fa-users-gear me-1"></i>Daftar Akun Pengguna
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link fw-semibold" data-bs-toggle="pill" data-bs-target="#tab-roles" type="button">
+            <i class="fa-solid fa-user-shield me-1"></i>Matriks Hak Akses Role
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link fw-semibold" data-bs-toggle="pill" data-bs-target="#tab-audit" type="button">
+            <i class="fa-solid fa-clock-rotate-left me-1"></i>Audit Log Login
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+        <!-- TAB 1: DAFTAR PENGGUNA -->
+        <div class="tab-pane fade show active" id="tab-users">
+          <div class="gbk-card p-3 mb-3 d-flex justify-content-between align-items-center">
+            <div class="small text-muted">Kelola akun administrator, ketua, sekretaris, bendahara, dan operator sistem.</div>
+            <button class="btn btn-sm gbk-btn-maroon" id="btn-add-user">
+              <i class="fa-solid fa-user-plus me-1"></i>Tambah Akun Pengguna
+            </button>
+          </div>
+          <div class="gbk-card p-3">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle small mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Username</th>
+                    <th>Nama Lengkap</th>
+                    <th>Email / WhatsApp</th>
+                    <th>Peran (Role)</th>
+                    <th>Status</th>
+                    <th>Login Terakhir</th>
+                    <th class="text-end">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody"><tr><td colspan="7" class="text-center py-4 text-muted">Memuat data pengguna...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: MATRIKS ROLE -->
+        <div class="tab-pane fade" id="tab-roles">
+          <div class="row g-3" id="roles-container"></div>
+        </div>
+
+        <!-- TAB 3: AUDIT LOG LOGIN -->
+        <div class="tab-pane fade" id="tab-audit">
+          <div class="gbk-card p-3">
+            <h5 class="h6 fw-bold mb-3" style="color: var(--gbk-maroon);">50 Riwayat Aktivitas Login Terakhir</h5>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle small mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Waktu</th>
+                    <th>Identifier / Username</th>
+                    <th>Status</th>
+                    <th>Alamat IP</th>
+                    <th>Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-tbody"><tr><td colspan="5" class="text-center py-4 text-muted">Memuat log aktivitas...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Tambah / Edit Pengguna -->
+  <div class="modal fade" id="userModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header" style="background: var(--gbk-maroon); color:#fff;">
+          <h5 class="modal-title h6 fw-bold" id="userModalTitle">Tambah Akun Pengguna Baru</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="form-user">
+          <div class="modal-body small">
+            <input type="hidden" id="edit-user-id" />
+            <div class="mb-2">
+              <label class="form-label fw-bold mb-1">Nama Lengkap *</label>
+              <input type="text" class="form-control form-control-sm" id="u-fullname" required />
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="form-label fw-bold mb-1">Username Login *</label>
+                <input type="text" class="form-control form-control-sm" id="u-username" required />
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-bold mb-1">Peran (Role) *</label>
+                <select class="form-select form-select-sm" id="u-role" required></select>
+              </div>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="form-label fw-bold mb-1">Email *</label>
+                <input type="email" class="form-control form-control-sm" id="u-email" required />
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-bold mb-1">No. WhatsApp</label>
+                <input type="text" class="form-control form-control-sm" id="u-phone" />
+              </div>
+            </div>
+            <div class="mb-2">
+              <label class="form-label fw-bold mb-1" id="u-pass-label">Kata Sandi (Min. 8 Karakter) *</label>
+              <input type="password" class="form-control form-control-sm" id="u-password" minlength="8" />
+            </div>
+            <div class="form-check form-switch mt-2">
+              <input class="form-check-input" type="checkbox" id="u-active" checked />
+              <label class="form-check-label fw-semibold" for="u-active">Akun Aktif (Diizinkan Login)</label>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-sm gbk-btn-maroon">Simpan Akun</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/layout.js"></script>
+  <script>
+    let userModal = null;
+    let allUsers = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const currentUser = await GBK_LAYOUT.init('users', 'Manajemen Pengguna & Hak Akses', ['Pengaturan Sistem', 'Pengguna & Role']);
+      if (!currentUser) return;
+
+      userModal = new bootstrap.Modal(document.getElementById('userModal'));
+      await Promise.all([loadRoles(), loadUsers(), loadAuditLogs()]);
+
+      document.getElementById('btn-add-user').addEventListener('click', () => {
+        document.getElementById('form-user').reset();
+        document.getElementById('edit-user-id').value = '';
+        document.getElementById('u-username').disabled = false;
+        document.getElementById('u-password').required = true;
+        document.getElementById('u-pass-label').textContent = 'Kata Sandi (Min. 8 Karakter) *';
+        document.getElementById('userModalTitle').textContent = 'Tambah Akun Pengguna Baru';
+        userModal.show();
+      });
+
+      document.getElementById('form-user').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('edit-user-id').value;
+        const payload = {
+          full_name: document.getElementById('u-fullname').value,
+          username: document.getElementById('u-username').value,
+          email: document.getElementById('u-email').value,
+          phone: document.getElementById('u-phone').value,
+          role_id: document.getElementById('u-role').value,
+          is_active: document.getElementById('u-active').checked
+        };
+        const passVal = document.getElementById('u-password').value;
+        if (id) {
+          if (passVal) payload.new_password = passVal;
+        } else {
+          payload.password = passVal;
+        }
+
+        try {
+          const res = await GBK_API.request(id ? `/users/${id}` : '/users', {
+            method: id ? 'PUT' : 'POST',
+            body: JSON.stringify(payload)
+          });
+          userModal.hide();
+          Swal.fire('Berhasil', res.message, 'success');
+          loadUsers();
+        } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+      });
+    });
+
+    async function loadRoles() {
+      try {
+        const res = await GBK_API.request('/users/roles');
+        const roles = res.data || [];
+        document.getElementById('u-role').innerHTML = roles.map((r) => `<option value="${r.id}">${r.name} (${r.code})</option>`).join('');
+        document.getElementById('roles-container').innerHTML = roles.map((r) => `
+          <div class="col-md-6 col-lg-4">
+            <div class="gbk-card p-3 h-100">
+              <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                <strong style="color:var(--gbk-maroon);">${r.name}</strong>
+                <span class="badge bg-dark">${r.code}</span>
+              </div>
+              <div class="small text-muted mb-2">${r.description || '-'}</div>
+              <div class="d-flex flex-wrap gap-1">
+                ${(r.permissions || []).map((p) => `<span class="badge bg-light text-dark border" style="font-size:0.68rem;">${p.code}</span>`).join('') || '<span class="small text-muted">Akses penuh atau standar</span>'}
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } catch {}
+    }
+
+    async function loadUsers() {
+      const tbody = document.getElementById('users-tbody');
+      try {
+        const res = await GBK_API.request('/users');
+        allUsers = res.data || [];
+        tbody.innerHTML = allUsers.map((u) => {
+          const lastLogin = u.last_login_at ? new Date(u.last_login_at).toLocaleString('id-ID') : 'Belum pernah';
+          return `<tr>
+            <td class="fw-bold text-danger">${u.username}</td>
+            <td class="fw-semibold">${u.full_name}</td>
+            <td><div>${u.email}</div><small class="text-muted">${u.phone || '-'}</small></td>
+            <td><span class="gbk-badge-role">${u.role ? u.role.name : '-'}</span></td>
+            <td><span class="badge ${u.is_active ? 'bg-success' : 'bg-secondary'}">${u.is_active ? 'AKTIF' : 'NONAKTIF'}</span></td>
+            <td class="small text-muted">${lastLogin}</td>
+            <td class="text-end text-nowrap">
+              <button class="btn btn-sm btn-outline-primary" onclick="openEditUser('${u.id}')" title="Edit Akun"><i class="fa-solid fa-pen"></i></button>
+              <button class="btn btn-sm btn-outline-danger ms-1" onclick="deleteUser('${u.id}','${u.username}')" title="Hapus Akun"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>`;
+        }).join('');
+      } catch (err) { tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger">${err.message}</td></tr>`; }
+    }
+
+    function openEditUser(id) {
+      const u = allUsers.find((x) => x.id === id);
+      if (!u) return;
+      document.getElementById('edit-user-id').value = u.id;
+      document.getElementById('u-fullname').value = u.full_name;
+      document.getElementById('u-username').value = u.username;
+      document.getElementById('u-username').disabled = true;
+      document.getElementById('u-email').value = u.email;
+      document.getElementById('u-phone').value = u.phone || '';
+      document.getElementById('u-role').value = u.role_id;
+      document.getElementById('u-active').checked = u.is_active;
+      document.getElementById('u-password').value = '';
+      document.getElementById('u-password').required = false;
+      document.getElementById('u-pass-label').textContent = 'Reset Kata Sandi (Kosongkan jika tidak diubah)';
+      document.getElementById('userModalTitle').textContent = `Edit Akun – ${u.username}`;
+      userModal.show();
+    }
+
+    async function deleteUser(id, username) {
+      const c = await Swal.fire({ title: `Hapus Akun "${username}"?`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#800000', confirmButtonText: 'Ya, Hapus', cancelButtonText: 'Batal' });
+      if (c.isConfirmed) {
+        try { const res = await GBK_API.request(`/users/${id}`, { method: 'DELETE' }); Swal.fire('Terhapus', res.message, 'success'); loadUsers(); } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+      }
+    }
+
+    async function loadAuditLogs() {
+      const tbody = document.getElementById('audit-tbody');
+      try {
+        const res = await GBK_API.request('/users/audit-logs');
+        const logs = res.data || [];
+        if (!logs.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">Belum ada catatan aktivitas login.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = logs.map((l) => `<tr>
+          <td>${new Date(l.createdAt || l.created_at).toLocaleString('id-ID')}</td>
+          <td class="fw-semibold">${l.username_input}</td>
+          <td><span class="badge ${l.status === 'SUCCESS' ? 'bg-success' : 'bg-danger'}">${l.status === 'SUCCESS' ? 'BERHASIL' : 'GAGAL'}</span></td>
+          <td><code>${l.ip_address || '-'}</code></td>
+          <td class="text-muted">${l.failure_reason || 'Autentikasi valid'}</td>
+        </tr>`).join('');
+      } catch (err) { tbody.innerHTML = `<tr><td colspan="5" class="text-center text-danger">${err.message}</td></tr>`; }
+    }
+  </script>
+</body>
+</html>
+
+

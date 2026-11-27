@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verifikasi Keanggotaan – Galeri Bung Karno</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <style>
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a 0%, #520000 60%, #800000 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+    .verify-box {
+      background: #ffffff;
+      border-top: 6px solid #d4af37;
+      border-radius: 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      max-width: 480px;
+      width: 100%;
+      padding: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="verify-box">
+    <div class="text-center mb-3">
+      <span class="badge mb-2" style="background:#800000;">PORTAL VERIFIKASI RESMI</span>
+      <h1 class="h5 fw-bold mb-1" style="color:#800000;">GALERI BUNG KARNO</h1>
+      <p class="small text-muted mb-0">Pengecekan Keaslian Kartu Anggota Digital</p>
+    </div>
+
+    <form id="manual-verify-form" class="input-group input-group-sm mb-3">
+      <input type="text" class="form-control" id="input-reg" placeholder="Masukkan Nomor Registrasi (cth: GBK-2026-0001)" />
+      <button class="btn text-white fw-bold" style="background:#800000;" type="submit">Cek Status</button>
+    </form>
+
+    <div id="verify-result"></div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const token = new URLSearchParams(window.location.search).get('token');
+      if (token) {
+        runVerification({ token });
+      }
+
+      document.getElementById('manual-verify-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const reg = document.getElementById('input-reg').value.trim();
+        if (reg) runVerification({ reg });
+      });
+    });
+
+    async function runVerification(params) {
+      const box = document.getElementById('verify-result');
+      box.innerHTML = '<div class="text-center py-3 small text-muted">Memverifikasi keaslian data ke server...</div>';
+
+      try {
+        const query = new URLSearchParams(params).toString();
+        const response = await fetch(`/api/v1/cards/public/verify?${query}`);
+        const res = await response.json();
+
+        if (!response.ok || !res.verified) {
+          box.innerHTML = `
+            <div class="alert alert-danger mb-0 small">
+              <div class="fw-bold mb-1"><i class="fa-solid fa-circle-xmark me-1"></i>KARTU TIDAK VALID / TIDAK AKTIF</div>
+              <div>${res.message || 'Status keanggotaan atau masa berlaku kartu tidak aktif.'}</div>
+            </div>
+          `;
+          return;
+        }
+
+        const d = res.data;
+        box.innerHTML = `
+          <div class="alert alert-success small mb-3">
+            <div class="fw-bold"><i class="fa-solid fa-circle-check me-1"></i>TERVERIFIKASI RESMI & AKTIF</div>
+          </div>
+          <table class="table table-sm table-bordered small mb-0">
+            <tr><td class="text-muted bg-light" width="42%">Nama Anggota</td><td class="fw-bold">${d.member.full_name}</td></tr>
+            <tr><td class="text-muted bg-light">Nomor Registrasi</td><td class="fw-bold text-danger">${d.member.registration_number}</td></tr>
+            <tr><td class="text-muted bg-light">Nomor Kartu</td><td>${d.card_number}</td></tr>
+            <tr><td class="text-muted bg-light">Jenis Anggota</td><td>${d.member.membership_type}</td></tr>
+            <tr><td class="text-muted bg-light">Status Keanggotaan</td><td><span class="badge bg-success">${d.member.membership_status}</span></td></tr>
+            <tr><td class="text-muted bg-light">Berlaku Hingga</td><td>${d.expires_at || '-'}</td></tr>
+          </table>
+        `;
+      } catch (err) {
+        box.innerHTML = `<div class="alert alert-danger small mb-0">Gagal menghubungi server verifikasi.</div>`;
+      }
+    }
+  </script>
+</body>
+</html>

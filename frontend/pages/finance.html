@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keuangan & Kas Organisasi – Galeri Bung Karno</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <link href="/assets/css/theme.css" rel="stylesheet" />
+</head>
+<body>
+  <div id="gbk-global-loader"><div class="spinner-border" style="color: var(--gbk-maroon);"></div></div>
+  <div id="gbk-sidebar-container"></div>
+  <div class="gbk-main">
+    <div id="gbk-navbar-container"></div>
+    <main class="gbk-content">
+      <!-- Ringkasan Saldo Kas -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="gbk-card gbk-stat-card p-3">
+            <div class="small text-muted fw-semibold">Total Pemasukan Kas</div>
+            <div class="h4 fw-bold text-success mb-0" id="fin-income">Rp 0</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="gbk-card gbk-stat-card gold-accent p-3">
+            <div class="small text-muted fw-semibold">Total Pengeluaran Kas</div>
+            <div class="h4 fw-bold text-danger mb-0" id="fin-expense">Rp 0</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="gbk-card gbk-stat-card navy-accent p-3">
+            <div class="small text-muted fw-semibold">Saldo Kas Bersih</div>
+            <div class="h4 fw-bold text-primary mb-0" id="fin-balance">Rp 0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter & Aksi -->
+      <div class="gbk-card p-3 mb-4">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-4">
+            <label class="form-label small fw-bold mb-1">Pencarian Transaksi</label>
+            <input type="text" id="filter-search" class="form-control form-control-sm" placeholder="No. Bukti atau uraian transaksi..." />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold mb-1">Arus Kas</label>
+            <select id="filter-type" class="form-select form-select-sm">
+              <option value="">Semua Transaksi</option>
+              <option value="INCOME">PEMASUKAN (MASUK)</option>
+              <option value="EXPENSE">PENGELUARAN (KELUAR)</option>
+            </select>
+          </div>
+          <div class="col-md-5 d-flex flex-wrap gap-2 justify-content-md-end mt-2 mt-md-0">
+            <button class="btn btn-sm gbk-btn-maroon d-none" id="btn-add-trx" data-bs-toggle="modal" data-bs-target="#trxModal">
+              <i class="fa-solid fa-plus me-1"></i>Catat Transaksi
+            </button>
+            <button class="btn btn-sm btn-outline-success" id="btn-export-finance">
+              <i class="fa-solid fa-file-excel me-1"></i>Export Laporan Excel
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Buku Kas -->
+      <div class="gbk-card p-3">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle small mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>No. Bukti</th>
+                <th>Tanggal</th>
+                <th>Kategori</th>
+                <th>Uraian Transaksi</th>
+                <th>Metode</th>
+                <th class="text-end">Nominal (Rp)</th>
+                <th class="text-end">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="trx-tbody"><tr><td colspan="7" class="text-center py-4 text-muted">Memuat buku kas organisasi...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Catat Transaksi -->
+  <div class="modal fade" id="trxModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header" style="background: var(--gbk-maroon); color:#fff;">
+          <h5 class="modal-title h6 fw-bold">Catat Transaksi Keuangan Organisasi</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="form-trx" enctype="multipart/form-data">
+          <div class="modal-body small">
+            <div class="row g-2">
+              <div class="col-md-4">
+                <label class="form-label fw-bold mb-1">Jenis Arus Kas *</label>
+                <select class="form-select form-select-sm" name="type" id="trx-type" required>
+                  <option value="INCOME">PEMASUKAN (+)</option>
+                  <option value="EXPENSE">PENGELUARAN (-)</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-bold mb-1">Kategori *</label>
+                <select class="form-select form-select-sm" name="category_id" id="trx-category" required></select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-bold mb-1">Tanggal Transaksi *</label>
+                <input type="date" class="form-control form-control-sm" name="transaction_date" id="trx-date" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-bold mb-1">Nominal (Rp) *</label>
+                <input type="number" class="form-control form-control-sm fw-bold" name="amount" min="1" step="any" placeholder="Contoh: 500000" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-bold mb-1">Metode Pembayaran</label>
+                <select class="form-select form-select-sm" name="payment_method">
+                  <option value="TUNAI">TUNAI</option>
+                  <option value="TRANSFER_BANK">TRANSFER BANK</option>
+                  <option value="QRIS">QRIS</option>
+                  <option value="LAINNYA">LAINNYA</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-bold mb-1">Uraian / Keterangan Transaksi *</label>
+                <input type="text" class="form-control form-control-sm" name="description" placeholder="Contoh: Iuran Kas Anggota / Pembelian Perlengkapan Galeri" required />
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-bold mb-1">Unggah Bukti Kwitansi / Struk Transfer (PDF / JPG / PNG)</label>
+                <input type="file" class="form-control form-control-sm" name="receipt" accept=".pdf,.jpg,.jpeg,.png" />
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-sm gbk-btn-maroon">Simpan Transaksi</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/layout.js"></script>
+  <script>
+    let currentUser = null;
+    let trxModal = null;
+    let allCategories = [];
+
+    const formatRupiah = (val) => 'Rp ' + Number(val || 0).toLocaleString('id-ID');
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      currentUser = await GBK_LAYOUT.init('finance', 'Keuangan & Kas Organisasi', ['Program & Keuangan', 'Keuangan & Kas']);
+      if (!currentUser) return;
+
+      trxModal = new bootstrap.Modal(document.getElementById('trxModal'));
+      document.getElementById('trx-date').value = new Date().toISOString().split('T')[0];
+
+      if (GBK_LAYOUT.hasPermission(currentUser, 'finance.manage')) {
+        document.getElementById('btn-add-trx').classList.remove('d-none');
+      }
+
+      await loadCategories();
+      await loadTransactions();
+
+      document.getElementById('trx-type').addEventListener('change', filterCategoryDropdown);
+      document.getElementById('filter-search').addEventListener('input', loadTransactions);
+      document.getElementById('filter-type').addEventListener('change', loadTransactions);
+
+      document.getElementById('form-trx').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          const res = await GBK_API.request('/finance/transactions', { method: 'POST', body: new FormData(e.target) });
+          trxModal.hide();
+          e.target.reset();
+          document.getElementById('trx-date').value = new Date().toISOString().split('T')[0];
+          filterCategoryDropdown();
+          Swal.fire('Berhasil', res.message, 'success');
+          loadTransactions();
+        } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+      });
+
+      document.getElementById('btn-export-finance').addEventListener('click', async () => {
+        try {
+          const response = await fetch('/api/v1/finance/export/excel', { headers: { Authorization: `Bearer ${GBK_API.getToken()}` } });
+          if (!response.ok) throw new Error('Gagal mengunduh laporan Excel.');
+          const blob = await response.blob();
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = 'Laporan_Keuangan_Galeri_Bung_Karno.xlsx'; a.click();
+        } catch (err) { Swal.fire('Error', err.message, 'error'); }
+      });
+    });
+
+    async function loadCategories() {
+      try {
+        const res = await GBK_API.request('/finance/categories');
+        allCategories = res.data || [];
+        filterCategoryDropdown();
+      } catch {}
+    }
+
+    function filterCategoryDropdown() {
+      const selectedType = document.getElementById('trx-type').value;
+      const filtered = allCategories.filter((c) => c.type === selectedType);
+      document.getElementById('trx-category').innerHTML = filtered.map((c) => `<option value="${c.id}">${c.name}</option>`).join('');
+    }
+
+    async function loadTransactions() {
+      const q = new URLSearchParams({
+        search: document.getElementById('filter-search').value,
+        type: document.getElementById('filter-type').value
+      });
+      const tbody = document.getElementById('trx-tbody');
+      try {
+        const res = await GBK_API.request(`/finance/transactions?${q.toString()}`);
+        document.getElementById('fin-income').textContent = formatRupiah(res.summary.total_income);
+        document.getElementById('fin-expense').textContent = formatRupiah(res.summary.total_expense);
+        document.getElementById('fin-balance').textContent = formatRupiah(res.summary.balance);
+
+        if (!res.data.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">Belum ada transaksi keuangan tercatat.</td></tr>';
+          return;
+        }
+        const canManage = GBK_LAYOUT.hasPermission(currentUser, 'finance.manage');
+        tbody.innerHTML = res.data.map((t) => {
+          const isInc = t.type === 'INCOME';
+          const amountClass = isInc ? 'text-success fw-bold' : 'text-danger fw-bold';
+          const sign = isInc ? '+ ' : '- ';
+          const dlBtn = t.receipt_path ? `<button class="btn btn-sm btn-outline-primary" onclick="downloadReceipt('${t.id}','${t.original_file_name || 'bukti.pdf'}')" title="Unduh Bukti"><i class="fa-solid fa-receipt"></i></button>` : '';
+          const delBtn = canManage ? `<button class="btn btn-sm btn-outline-danger ms-1" onclick="deleteTrx('${t.id}')" title="Hapus"><i class="fa-solid fa-trash"></i></button>` : '';
+          return `<tr>
+            <td class="fw-bold">${t.transaction_number}</td>
+            <td>${t.transaction_date}</td>
+            <td><span class="badge bg-light text-dark border">${t.category ? t.category.name : '-'}</span></td>
+            <td>${t.description}</td>
+            <td>${t.payment_method}</td>
+            <td class="text-end ${amountClass}">${sign}${formatRupiah(t.amount)}</td>
+            <td class="text-end text-nowrap">${dlBtn}${delBtn}</td>
+          </tr>`;
+        }).join('');
+      } catch (err) { tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger">${err.message}</td></tr>`; }
+    }
+
+    async function downloadReceipt(id, fileName) {
+      try {
+        const response = await fetch(`/api/v1/finance/transactions/${id}/receipt`, { headers: { Authorization: `Bearer ${GBK_API.getToken()}` } });
+        if (!response.ok) throw new Error('Gagal mengunduh bukti transaksi.');
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); a.remove();
+      } catch (err) { Swal.fire('Error', err.message, 'error'); }
+    }
+
+    async function deleteTrx(id) {
+      const c = await Swal.fire({ title: 'Hapus Transaksi Kas?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#800000', confirmButtonText: 'Ya, Hapus', cancelButtonText: 'Batal' });
+      if (c.isConfirmed) {
+        try { await GBK_API.request(`/finance/transactions/${id}`, { method: 'DELETE' }); Swal.fire('Terhapus', 'Transaksi dihapus.', 'success'); loadTransactions(); } catch (err) { Swal.fire('Error', err.message, 'error'); }
+      }
+    }
+  </script>
+</body>
+</html>

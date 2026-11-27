@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kegiatan & Absensi – Galeri Bung Karno</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <link href="/assets/css/theme.css" rel="stylesheet" />
+</head>
+<body>
+  <div id="gbk-global-loader"><div class="spinner-border" style="color: var(--gbk-maroon);"></div></div>
+  <div id="gbk-sidebar-container"></div>
+  <div class="gbk-main">
+    <div id="gbk-navbar-container"></div>
+    <main class="gbk-content">
+      <div class="gbk-card p-3 mb-4">
+        <div class="row g-2 align-items-center">
+          <div class="col-md-5">
+            <input type="text" id="search-activity" class="form-control form-control-sm" placeholder="Cari kode, nama kegiatan, atau lokasi..." />
+          </div>
+          <div class="col-md-3">
+            <select id="filter-status" class="form-select form-select-sm">
+              <option value="">Semua Status</option>
+              <option value="DIRENCANAKAN">DIRENCANAKAN</option>
+              <option value="BERLANGSUNG">BERLANGSUNG</option>
+              <option value="SELESAI">SELESAI</option>
+              <option value="DIBATALKAN">DIBATALKAN</option>
+            </select>
+          </div>
+          <div class="col-md-4 text-md-end">
+            <button class="btn btn-sm gbk-btn-maroon d-none" id="btn-add-activity" data-bs-toggle="modal" data-bs-target="#activityModal">
+              <i class="fa-solid fa-calendar-plus me-1"></i>Tambah Agenda Kegiatan
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="gbk-card p-3">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle small mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Kode</th>
+                <th>Nama Kegiatan & Lokasi</th>
+                <th>Tanggal & Waktu</th>
+                <th>Panitia / Hadir</th>
+                <th>Status</th>
+                <th class="text-end">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="activities-tbody"><tr><td colspan="6" class="text-center py-4 text-muted">Memuat jadwal kegiatan...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Tambah Kegiatan -->
+  <div class="modal fade" id="activityModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header" style="background: var(--gbk-maroon); color:#fff;">
+          <h5 class="modal-title h6 fw-bold">Jadwalkan Kegiatan Organisasi</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="form-activity">
+          <div class="modal-body small">
+            <div class="row g-2">
+              <div class="col-md-8">
+                <label class="form-label fw-bold mb-1">Nama Kegiatan / Agenda *</label>
+                <input type="text" class="form-control form-control-sm" name="title" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-bold mb-1">Kategori</label>
+                <select class="form-select form-select-sm" name="category">
+                  <option value="RAPAT">RAPAT PENGURUS</option>
+                  <option value="SEMINAR_DIALOG">SEMINAR / DIALOG KEBANGSAAN</option>
+                  <option value="SOSIAL_BUDAYA">SOSIAL & KEBUDAYAAN</option>
+                  <option value="PELATIHAN">PELATIHAN / WORKSHOP</option>
+                  <option value="PERINGATAN_NASIONAL">PERINGATAN HARI NASIONAL</option>
+                  <option value="LAINNYA">LAINNYA</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-bold mb-1">Tanggal Pelaksanaan *</label>
+                <input type="date" class="form-control form-control-sm" name="activity_date" id="act-date" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-bold mb-1">Jam Mulai</label>
+                <input type="time" class="form-control form-control-sm" name="start_time" value="09:00" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-bold mb-1">Jam Selesai</label>
+                <input type="time" class="form-control form-control-sm" name="end_time" value="12:00" />
+              </div>
+              <div class="col-md-8">
+                <label class="form-label fw-bold mb-1">Lokasi Tempat *</label>
+                <input type="text" class="form-control form-control-sm" name="location" placeholder="Gedung Garuda, Galeri Bung Karno" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-bold mb-1">Status Awal</label>
+                <select class="form-select form-select-sm" name="status">
+                  <option value="DIRENCANAKAN">DIRENCANAKAN</option>
+                  <option value="BERLANGSUNG">BERLANGSUNG</option>
+                  <option value="SELESAI">SELESAI</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-bold mb-1">Deskripsi / Catatan Agenda</label>
+                <textarea class="form-control form-control-sm" name="description" rows="2"></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-sm gbk-btn-maroon">Simpan Kegiatan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detail Kepanitiaan & Absensi QR -->
+  <div class="modal fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header" style="background: var(--gbk-navy); color:#fff;">
+          <h5 class="modal-title h6 fw-bold" id="detailModalTitle">Detail Kepanitiaan & Absensi Peserta</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body small">
+          <div class="row g-4">
+            <!-- Kolom Kiri: Panitia -->
+            <div class="col-lg-5 border-end">
+              <h6 class="fw-bold text-danger border-bottom pb-1 mb-2"><i class="fa-solid fa-people-group me-1"></i>Susunan Panitia Kegiatan</h6>
+              <form id="form-committee" class="row g-2 mb-3">
+                <div class="col-7">
+                  <select class="form-select form-select-sm" id="comm-member-id" required></select>
+                </div>
+                <div class="col-5">
+                  <input type="text" class="form-control form-control-sm" id="comm-role" placeholder="Ketua / Sekretaris / Sie..." required />
+                </div>
+                <div class="col-12">
+                  <button type="submit" class="btn btn-sm btn-outline-dark w-100">+ Tambah Panitia</button>
+                </div>
+              </form>
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead class="table-light"><tr><th>Nama</th><th>Tugas Panitia</th><th></th></tr></thead>
+                  <tbody id="tbody-committee"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Kolom Kanan: Check-In & Daftar Hadir -->
+            <div class="col-lg-7">
+              <h6 class="fw-bold text-danger border-bottom pb-1 mb-2"><i class="fa-solid fa-qrcode me-1"></i>Check-In Absensi (Scan QR Kartu / Manual)</h6>
+              <form id="form-qr-checkin" class="input-group input-group-sm mb-2">
+                <input type="text" class="form-control" id="qr-input" placeholder="Scan QR Kartu Anggota atau ketik No. Registrasi (GBK-2026-0001)..." />
+                <button class="btn gbk-btn-maroon" type="submit">Check-In QR</button>
+              </form>
+
+              <form id="form-manual-checkin" class="row g-2 mb-3">
+                <div class="col-6">
+                  <select class="form-select form-select-sm" id="att-member-id" required></select>
+                </div>
+                <div class="col-3">
+                  <select class="form-select form-select-sm" id="att-status">
+                    <option value="HADIR">HADIR</option>
+                    <option value="IZIN">IZIN</option>
+                    <option value="SAKIT">SAKIT</option>
+                    <option value="ALPA">ALPA</option>
+                  </select>
+                </div>
+                <div class="col-3">
+                  <button type="submit" class="btn btn-sm btn-success w-100">Catat</button>
+                </div>
+              </form>
+
+              <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                  <thead class="table-light"><tr><th>No. Reg</th><th>Nama Peserta</th><th>Metode</th><th>Status</th></tr></thead>
+                  <tbody id="tbody-attendance"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/layout.js"></script>
+  <script>
+    let currentUser = null;
+    let activityModal, detailModal;
+    let selectedActivityId = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      currentUser = await GBK_LAYOUT.init('activities', 'Kegiatan & Absensi', ['Program & Keuangan', 'Kegiatan & Absensi']);
+      if (!currentUser) return;
+
+      activityModal = new bootstrap.Modal(document.getElementById('activityModal'));
+      detailModal = new bootstrap.Modal(document.getElementById('detailModal'));
+      document.getElementById('act-date').value = new Date().toISOString().split('T')[0];
+
+      if (GBK_LAYOUT.hasPermission(currentUser, 'activities.manage')) {
+        document.getElementById('btn-add-activity').classList.remove('d-none');
+      }
+
+      await Promise.all([loadActivities(), loadMemberDropdowns()]);
+
+      document.getElementById('search-activity').addEventListener('input', loadActivities);
+      document.getElementById('filter-status').addEventListener('change', loadActivities);
+
+      document.getElementById('form-activity').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = Object.fromEntries(new FormData(e.target).entries());
+        try {
+          const res = await GBK_API.request('/activities', { method: 'POST', body: JSON.stringify(payload) });
+          activityModal.hide();
+          e.target.reset();
+          Swal.fire('Berhasil', res.message, 'success');
+          loadActivities();
+        } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+      });
+
+      document.getElementById('form-committee').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await GBK_API.request(`/activities/${selectedActivityId}/committees`, {
+            method: 'POST',
+            body: JSON.stringify({
+              member_id: document.getElementById('comm-member-id').value,
+              role_in_committee: document.getElementById('comm-role').value
+            })
+          });
+          document.getElementById('comm-role').value = '';
+          await openActivityDetail(selectedActivityId);
+          loadActivities();
+        } catch (err) { Swal.fire('Error', err.message, 'error'); }
+      });
+
+      document.getElementById('form-qr-checkin').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const qrVal = document.getElementById('qr-input').value.trim();
+        if (!qrVal) return;
+        try {
+          const res = await GBK_API.request(`/activities/${selectedActivityId}/attendance`, {
+            method: 'POST',
+            body: JSON.stringify({ qr_or_reg: qrVal, attendance_status: 'HADIR' })
+          });
+          document.getElementById('qr-input').value = '';
+          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: res.message, showConfirmButton: false, timer: 2500 });
+          await openActivityDetail(selectedActivityId);
+          loadActivities();
+        } catch (err) { Swal.fire('Check-In Gagal', err.message, 'error'); }
+      });
+
+      document.getElementById('form-manual-checkin').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          const res = await GBK_API.request(`/activities/${selectedActivityId}/attendance`, {
+            method: 'POST',
+            body: JSON.stringify({
+              member_id: document.getElementById('att-member-id').value,
+              attendance_status: document.getElementById('att-status').value
+            })
+          });
+          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: res.message, showConfirmButton: false, timer: 2000 });
+          await openActivityDetail(selectedActivityId);
+          loadActivities();
+        } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+      });
+    });
+
+    async function loadMemberDropdowns() {
+      try {
+        const res = await GBK_API.request('/members?limit=100');
+        const opts = '<option value="">-- Pilih Anggota --</option>' +
+          (res.data || []).map((m) => `<option value="${m.id}">${m.registration_number} - ${m.full_name}</option>`).join('');
+        document.getElementById('comm-member-id').innerHTML = opts;
+        document.getElementById('att-member-id').innerHTML = opts;
+      } catch {}
+    }
+
+    async function loadActivities() {
+      const q = new URLSearchParams({
+        search: document.getElementById('search-activity').value,
+        status: document.getElementById('filter-status').value
+      });
+      const tbody = document.getElementById('activities-tbody');
+      try {
+        const res = await GBK_API.request(`/activities?${q.toString()}`);
+        if (!res.data.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Belum ada agenda kegiatan terdaftar.</td></tr>';
+          return;
+        }
+        const badgeMap = { DIRENCANAKAN: 'bg-info text-dark', BERLANGSUNG: 'bg-warning text-dark', SELESAI: 'bg-success', DIBATALKAN: 'bg-secondary' };
+        tbody.innerHTML = res.data.map((a) => {
+          const hadirCount = (a.attendances || []).filter((x) => x.attendance_status === 'HADIR').length;
+          return `<tr>
+            <td class="fw-bold text-danger">${a.activity_code}</td>
+            <td><div class="fw-bold">${a.title}</div><small class="text-muted"><i class="fa-solid fa-location-dot me-1"></i>${a.location}</small></td>
+            <td><div>${a.activity_date}</div><small class="text-muted">${a.start_time || ''} - ${a.end_time || ''}</small></td>
+            <td><span class="badge bg-light text-dark border">${(a.committees || []).length} Panitia</span> <span class="badge bg-success">${hadirCount} Hadir</span></td>
+            <td><span class="badge ${badgeMap[a.status] || 'bg-secondary'}">${a.status}</span></td>
+            <td class="text-end text-nowrap">
+              <button class="btn btn-sm btn-outline-dark" onclick="openActivityDetail('${a.id}')" title="Panitia & Absensi"><i class="fa-solid fa-clipboard-user me-1"></i>Absensi & Panitia</button>
+              <button class="btn btn-sm btn-outline-danger ms-1" onclick="deleteActivity('${a.id}')" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>`;
+        }).join('');
+      } catch (err) { tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger">${err.message}</td></tr>`; }
+    }
+
+    async function openActivityDetail(id) {
+      selectedActivityId = id;
+      try {
+        const res = await GBK_API.request(`/activities/${id}`);
+        const a = res.data;
+        document.getElementById('detailModalTitle').textContent = `${a.activity_code} – ${a.title}`;
+
+        const commBody = document.getElementById('tbody-committee');
+        commBody.innerHTML = (a.committees || []).length
+          ? a.committees.map((c) => `<tr><td>${c.member?.full_name || '-'}</td><td><span class="badge bg-dark">${c.role_in_committee}</span></td><td class="text-end"><button class="btn btn-sm btn-link text-danger p-0" onclick="removeComm('${c.id}')"><i class="fa-solid fa-xmark"></i></button></td></tr>`).join('')
+          : '<tr><td colspan="3" class="text-muted text-center">Belum ada panitia</td></tr>';
+
+        const attBody = document.getElementById('tbody-attendance');
+        attBody.innerHTML = (a.attendances || []).length
+          ? a.attendances.map((at) => `<tr><td class="fw-bold text-danger">${at.member?.registration_number || '-'}</td><td>${at.member?.full_name || '-'}</td><td><span class="badge bg-light text-dark border">${at.check_in_method}</span></td><td><span class="badge bg-success">${at.attendance_status}</span></td></tr>`).join('')
+          : '<tr><td colspan="4" class="text-muted text-center">Belum ada peserta hadir</td></tr>';
+
+        detailModal.show();
+      } catch (err) { Swal.fire('Error', err.message, 'error'); }
+    }
+
+    async function removeComm(commId) {
+      await GBK_API.request(`/activities/committees/${commId}`, { method: 'DELETE' });
+      await openActivityDetail(selectedActivityId);
+      loadActivities();
+    }
+
+    async function deleteActivity(id) {
+      const c = await Swal.fire({ title: 'Hapus Kegiatan?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#800000', confirmButtonText: 'Ya, Hapus', cancelButtonText: 'Batal' });
+      if (c.isConfirmed) {
+        try { await GBK_API.request(`/activities/${id}`, { method: 'DELETE' }); Swal.fire('Terhapus', 'Kegiatan dihapus.', 'success'); loadActivities(); } catch (err) { Swal.fire('Error', err.message, 'error'); }
+      }
+    }
+  </script>
+</body>
+</html>
