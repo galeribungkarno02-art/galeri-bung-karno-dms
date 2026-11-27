@@ -86,6 +86,37 @@
           </button>
         </div>
       </div>
+      
+      <!-- BAR FILTER TANGGAL, BULAN & STATUS ABSENSI 24 JAM -->
+      <div id="adminAttFilterBar" class="bg-light border-bottom px-3 py-2">
+        <div class="row g-2 align-items-end">
+          <div class="col-6 col-md-3">
+            <label for="filterAttDate" class="form-label small fw-semibold text-muted mb-1" style="font-size:0.72rem;">Filter Tanggal</label>
+            <input type="date" id="filterAttDate" class="form-control form-control-sm">
+          </div>
+          <div class="col-6 col-md-3">
+            <label for="filterAttMonth" class="form-label small fw-semibold text-muted mb-1" style="font-size:0.72rem;">Filter Bulan</label>
+            <input type="month" id="filterAttMonth" class="form-control form-control-sm">
+          </div>
+          <div class="col-6 col-md-3">
+            <label for="filterAttStatus" class="form-label small fw-semibold text-muted mb-1" style="font-size:0.72rem;">Status Kehadiran</label>
+            <select id="filterAttStatus" class="form-select form-select-sm">
+              <option value="">Semua Status</option>
+              <option value="checked_in">Hadir / Bertugas</option>
+              <option value="checked_out">Selesai</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-3 d-flex justify-content-between align-items-center gap-2">
+            <button type="button" id="btnResetAttFilter" class="btn btn-outline-secondary btn-sm w-100">
+              <i class="bi bi-x-circle me-1"></i> Reset
+            </button>
+          </div>
+        </div>
+        <div id="adminAttFilterSummary" class="small text-muted mt-1" style="font-size:0.72rem;">
+          Menampilkan seluruh rekaman absensi.
+        </div>
+      </div>
+  
       <div class="card-body p-0">
         <div class="table-responsive" style="max-height: 360px; overflow: auto;">
           <table class="table table-hover align-middle mb-0 small" style="min-width: 820px;">
@@ -181,6 +212,7 @@
 <script id="gbk-admin-attendance-script">
 (function initAdminAttendanceMonitor() {
   let cachedRows = [];
+  let filteredRows = [];
 
   function fmtDt(val) {
     if (!val) return '-';
@@ -190,11 +222,63 @@
            d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false });
   }
 
+  function toLocalYmd(val) {
+    if (!val) return '';
+    const d = new Date(val);
+    if (isNaN(d.getTime())) return String(val).slice(0, 10);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
   function fmtDur(mins) {
     if (mins === null || mins === undefined) return 'Sedang Bertugas';
     const h = Math.floor(mins / 60);
     const m = mins % 60;
     return (h > 0 ? h + ' jam ' : '') + m + ' mnt';
+  }
+
+  function applyAttFiltersAndRender() {
+    const tbody = document.getElementById('adminAttTableBody');
+    if (!tbody) return;
+
+    const selDate = (document.getElementById('filterAttDate')?.value || '').trim();
+    const selMonth = (document.getElementById('filterAttMonth')?.value || '').trim();
+    const selStatus = (document.getElementById('filterAttStatus')?.value || '').trim();
+
+    filteredRows = cachedRows.filter(r => {
+      const ymd = toLocalYmd(r.check_in_at);
+      if (selDate && ymd !== selDate) return false;
+      if (!selDate && selMonth && !ymd.startsWith(selMonth)) return false;
+      if (selStatus && r.status !== selStatus) return false;
+      return true;
+    });
+
+    const summaryEl = document.getElementById('adminAttFilterSummary');
+    if (summaryEl) {
+      const labelPeriode = selDate ? 'Tanggal ' + selDate : (selMonth ? 'Bulan ' + selMonth : 'Semua Periode');
+      summaryEl.textContent = 'Periode: ' + labelPeriode + ' • Menampilkan ' + filteredRows.length + ' dari ' + cachedRows.length + ' data absensi (siap Export CSV).';
+    }
+
+    if (filteredRows.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Tidak ada data absensi yang sesuai dengan filter terpilih.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filteredRows.map(r => {
+      const active = r.status === 'checked_in';
+      return '<tr>' +
+        '<td class="fw-semibold">' + (r.member_code || '-') + '</td>' +
+        '<td class="fw-bold text-dark">' + (r.full_name || '-') + '</td>' +
+        '<td>' + (r.shift_label || '-') + '</td>' +
+        '<td>' + fmtDt(r.check_in_at) + '</td>' +
+        '<td>' + (r.check_out_at ? fmtDt(r.check_out_at) : '<span class="text-muted">-</span>') + '</td>' +
+        '<td>' + fmtDur(r.duration_minutes) + '</td>' +
+        '<td><span class="badge ' + (active ? 'bg-success' : 'bg-secondary') + '">' + (active ? 'Hadir / Bertugas' : 'Selesai') + '</span></td>' +
+        '<td>' + (r.notes || '-') + '</td>' +
+      '</tr>';
+    }).join('');
   }
 
   async function loadAdminAttendance() {
@@ -207,50 +291,67 @@
       });
       const json = await res.json();
       cachedRows = (json && json.data) ? json.data : [];
-
-      if (cachedRows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Belum ada data absensi anggota.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = cachedRows.map(r => {
-        const active = r.status === 'checked_in';
-        return '<tr>' +
-          '<td class="fw-semibold">' + (r.member_code || '-') + '</td>' +
-          '<td class="fw-bold text-dark">' + (r.full_name || '-') + '</td>' +
-          '<td>' + (r.shift_label || '-') + '</td>' +
-          '<td>' + fmtDt(r.check_in_at) + '</td>' +
-          '<td>' + (r.check_out_at ? fmtDt(r.check_out_at) : '<span class="text-muted">-</span>') + '</td>' +
-          '<td>' + fmtDur(r.duration_minutes) + '</td>' +
-          '<td><span class="badge ' + (active ? 'bg-success' : 'bg-secondary') + '">' + (active ? 'Hadir / Bertugas' : 'Selesai') + '</span></td>' +
-          '<td>' + (r.notes || '-') + '</td>' +
-        '</tr>';
-      }).join('');
+      applyAttFiltersAndRender();
     } catch (e) {
       tbody.innerHTML = '<tr><td colspan="8" class="text-center text-danger py-3">Gagal memuat data absensi.</td></tr>';
     }
   }
 
+  document.addEventListener('change', (e) => {
+    if (e.target && e.target.id === 'filterAttDate') {
+      if (e.target.value) {
+        const mInp = document.getElementById('filterAttMonth');
+        if (mInp) mInp.value = '';
+      }
+      applyAttFiltersAndRender();
+    }
+    if (e.target && e.target.id === 'filterAttMonth') {
+      if (e.target.value) {
+        const dInp = document.getElementById('filterAttDate');
+        if (dInp) dInp.value = '';
+      }
+      applyAttFiltersAndRender();
+    }
+    if (e.target && e.target.id === 'filterAttStatus') {
+      applyAttFiltersAndRender();
+    }
+  });
+
   document.addEventListener('click', (e) => {
+    if (e.target && e.target.closest('#btnResetAttFilter')) {
+      const dInp = document.getElementById('filterAttDate');
+      const mInp = document.getElementById('filterAttMonth');
+      const sInp = document.getElementById('filterAttStatus');
+      if (dInp) dInp.value = '';
+      if (mInp) mInp.value = '';
+      if (sInp) sInp.value = '';
+      applyAttFiltersAndRender();
+    }
     if (e.target && e.target.closest('#btnRefreshAdminAtt')) {
       loadAdminAttendance();
     }
     if (e.target && e.target.closest('#btnExportAdminAttCsv')) {
+      const rowsToExport = filteredRows;
+      const selDate = (document.getElementById('filterAttDate')?.value || '').trim();
+      const selMonth = (document.getElementById('filterAttMonth')?.value || '').trim();
+      const suffix = selDate ? '-' + selDate : (selMonth ? '-' + selMonth : '-semua');
+
       const header = ['No Registrasi', 'Nama Anggota', 'Shift', 'Jam Masuk', 'Jam Pulang', 'Durasi (Menit)', 'Status', 'Catatan'];
-      const lines = [header.join(',')].concat(cachedRows.map(r => [
+      const lines = [header.join(',')].concat(rowsToExport.map(r => [
         '"' + (r.member_code || '') + '"',
         '"' + (r.full_name || '').replace(/"/g, '""') + '"',
         '"' + (r.shift_label || '') + '"',
         '"' + fmtDt(r.check_in_at) + '"',
         '"' + fmtDt(r.check_out_at) + '"',
         r.duration_minutes || 0,
-        r.status,
+        r.status === 'checked_in' ? 'Hadir / Bertugas' : 'Selesai',
         '"' + (r.notes || '').replace(/"/g, '""') + '"'
       ].join(',')));
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'rekap-absensi-24jam-gbk.csv';
+      a.download = 'rekap-absensi-24jam-gbk' + suffix + '.csv';
       a.click();
     }
   });
