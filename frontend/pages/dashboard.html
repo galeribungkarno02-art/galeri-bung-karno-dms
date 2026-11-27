@@ -67,7 +67,49 @@
           </div>
         </div>
       </div>
-    </main>
+    
+    <!-- PANEL MONITORING ABSENSI ANGGOTA 24 JAM (ADMIN) -->
+    <div id="adminAttendance24Panel" class="card border-0 shadow-sm rounded-3 mt-4 mb-4">
+      <div class="card-header bg-white border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+        <div>
+          <h6 class="fw-bold text-danger mb-0">
+            <i class="bi bi-person-check-fill me-1"></i> Monitoring Absensi Anggota 24 Jam (Real-Time)
+          </h6>
+          <small class="text-muted">Rekap otomatis absensi masuk & pulang anggota dari Portal Anggota</small>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="button" id="btnRefreshAdminAtt" class="btn btn-outline-danger btn-sm">
+            <i class="bi bi-arrow-clockwise me-1"></i> Muat Ulang
+          </button>
+          <button type="button" id="btnExportAdminAttCsv" class="btn btn-success btn-sm">
+            <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export CSV
+          </button>
+        </div>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive" style="max-height: 360px; overflow: auto;">
+          <table class="table table-hover align-middle mb-0 small" style="min-width: 820px;">
+            <thead class="table-light">
+              <tr>
+                <th>No. Reg</th>
+                <th>Nama Anggota</th>
+                <th>Shift / Tugas</th>
+                <th>Jam Masuk</th>
+                <th>Jam Pulang</th>
+                <th>Durasi</th>
+                <th>Status</th>
+                <th>Catatan</th>
+              </tr>
+            </thead>
+            <tbody id="adminAttTableBody">
+              <tr><td colspan="8" class="text-center text-muted py-3">Memuat data absensi 24 jam...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+</main>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -135,6 +177,89 @@
       });
     }
   </script>
+
+<script id="gbk-admin-attendance-script">
+(function initAdminAttendanceMonitor() {
+  let cachedRows = [];
+
+  function fmtDt(val) {
+    if (!val) return '-';
+    const d = new Date(val);
+    if (isNaN(d.getTime())) return String(val);
+    return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' +
+           d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false });
+  }
+
+  function fmtDur(mins) {
+    if (mins === null || mins === undefined) return 'Sedang Bertugas';
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return (h > 0 ? h + ' jam ' : '') + m + ' mnt';
+  }
+
+  async function loadAdminAttendance() {
+    const tbody = document.getElementById('adminAttTableBody');
+    if (!tbody) return;
+    try {
+      const token = localStorage.getItem('gbk_token') || localStorage.getItem('token') || '';
+      const res = await fetch('/api/v1/attendance/admin-list', {
+        headers: token ? { 'Authorization': 'Bearer ' + token } : {}
+      });
+      const json = await res.json();
+      cachedRows = (json && json.data) ? json.data : [];
+
+      if (cachedRows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Belum ada data absensi anggota.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = cachedRows.map(r => {
+        const active = r.status === 'checked_in';
+        return '<tr>' +
+          '<td class="fw-semibold">' + (r.member_code || '-') + '</td>' +
+          '<td class="fw-bold text-dark">' + (r.full_name || '-') + '</td>' +
+          '<td>' + (r.shift_label || '-') + '</td>' +
+          '<td>' + fmtDt(r.check_in_at) + '</td>' +
+          '<td>' + (r.check_out_at ? fmtDt(r.check_out_at) : '<span class="text-muted">-</span>') + '</td>' +
+          '<td>' + fmtDur(r.duration_minutes) + '</td>' +
+          '<td><span class="badge ' + (active ? 'bg-success' : 'bg-secondary') + '">' + (active ? 'Hadir / Bertugas' : 'Selesai') + '</span></td>' +
+          '<td>' + (r.notes || '-') + '</td>' +
+        '</tr>';
+      }).join('');
+    } catch (e) {
+      tbody.innerHTML = '<tr><td colspan="8" class="text-center text-danger py-3">Gagal memuat data absensi.</td></tr>';
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.closest('#btnRefreshAdminAtt')) {
+      loadAdminAttendance();
+    }
+    if (e.target && e.target.closest('#btnExportAdminAttCsv')) {
+      const header = ['No Registrasi', 'Nama Anggota', 'Shift', 'Jam Masuk', 'Jam Pulang', 'Durasi (Menit)', 'Status', 'Catatan'];
+      const lines = [header.join(',')].concat(cachedRows.map(r => [
+        '"' + (r.member_code || '') + '"',
+        '"' + (r.full_name || '').replace(/"/g, '""') + '"',
+        '"' + (r.shift_label || '') + '"',
+        '"' + fmtDt(r.check_in_at) + '"',
+        '"' + fmtDt(r.check_out_at) + '"',
+        r.duration_minutes || 0,
+        r.status,
+        '"' + (r.notes || '').replace(/"/g, '""') + '"'
+      ].join(',')));
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'rekap-absensi-24jam-gbk.csv';
+      a.click();
+    }
+  });
+
+  loadAdminAttendance();
+  setInterval(loadAdminAttendance, 30000);
+})();
+</script>
+
 </body>
 </html>
 
