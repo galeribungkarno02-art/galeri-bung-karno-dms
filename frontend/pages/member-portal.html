@@ -713,6 +713,74 @@ alert(data.message || 'Profil disimpan.');
 <script id="gbk-agenda-notif-script">
 (function initMemberAgendaNotifications() {
   const SEEN_KEY = 'gbk_seen_agenda_ids';
+
+  const ALERTED_KEY = 'gbk_alerted_agenda_ids';
+  let sharedAudioCtx = null;
+
+  function unlockAudioContext() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+      if (sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume();
+      }
+    } catch (e) {}
+  }
+
+  // Aktifkan izin audio browser saat anggota pertama kali menyentuh layar / mengklik tombol
+  ['click', 'touchstart', 'keydown'].forEach(evt => {
+    document.addEventListener(evt, unlockAudioContext, { once: true, passive: true });
+  });
+
+  function getAlertedIds() {
+    try {
+      return JSON.parse(localStorage.getItem(ALERTED_KEY) || '[]');
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function markIdsAlerted(ids) {
+    const merged = Array.from(new Set([...getAlertedIds(), ...ids]));
+    localStorage.setItem(ALERTED_KEY, JSON.stringify(merged));
+  }
+
+  function triggerAgendaAlertSoundAndVibrate() {
+    // 1. Pola getar singkat untuk HP Android/mobile browser (getar 200ms - jeda 100ms - getar 250ms)
+    try {
+      if (navigator && typeof navigator.vibrate === 'function') {
+        navigator.vibrate([200, 100, 250]);
+      }
+    } catch (e) {}
+
+    // 2. Nada lonceng notifikasi dua-nada (ding-dong lembut) via Web Audio API
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+      if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+
+      const now = sharedAudioCtx.currentTime;
+      const notes = [880, 1174.66]; // Nada A5 -> D6
+      notes.forEach((freq, idx) => {
+        const osc = sharedAudioCtx.createOscillator();
+        const gain = sharedAudioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+
+        gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+        gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.16 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.16 + 0.35);
+
+        osc.connect(gain);
+        gain.connect(sharedAudioCtx.destination);
+        osc.start(now + idx * 0.16);
+        osc.stop(now + idx * 0.16 + 0.36);
+      });
+    } catch (e) {}
+  }
+
   let latestItems = [];
 
   function getSeenIds() {
@@ -764,6 +832,12 @@ alert(data.message || 'Profil disimpan.');
       }
 
       if (unread.length > 0) {
+        const alertedIds = getAlertedIds();
+        const freshAlertItems = unread.filter(item => !alertedIds.includes(item.id));
+        if (freshAlertItems.length > 0) {
+          triggerAgendaAlertSoundAndVibrate();
+          markIdsAlerted(freshAlertItems.map(i => i.id));
+        }
         const newest = unread[0];
         if (badge) {
           badge.textContent = unread.length;
