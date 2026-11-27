@@ -7,8 +7,11 @@ async function startServer() {
   console.log(`  ${env.app.name}`);
   console.log('================================================================');
   await testDatabaseConnection();
+app.use('/api/v1/member-portal', require('./backend/routes/memberPortalRoutes'));
   app.listen(env.app.port, () => {
     console.log(`[SERVER] Aplikasi berjalan aktif di ${env.app.url}`);
   });
 }
 startServer();
+
+

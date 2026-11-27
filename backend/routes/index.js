@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const router = express.Router();
 const { sequelize } = require('../config/database');
 const env = require('../config/environment');
@@ -42,3 +42,4 @@ router.use('/finance', financeRoutes);
 router.use('/users', userRoutes);
 
 module.exports = router;
+

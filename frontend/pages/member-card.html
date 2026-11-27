@@ -20,6 +20,9 @@
       .kta-card { box-shadow: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#7a1c1c">
+  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
 </head>
 <body>
   <div id="gbk-global-loader"><div class="spinner-border" style="color: var(--gbk-maroon);"></div></div>
@@ -202,6 +205,14 @@
       }
     }
   </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
+
 

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
@@ -15,6 +15,9 @@
     .btn-maroon:hover { background-color: var(--gbk-maroon-dark); border-color: var(--gbk-maroon-dark); color: #ffffff; }
     .form-control:focus { border-color: var(--gbk-gold); box-shadow: 0 0 0 0.2rem rgba(212,175,55,0.25); }
   </style>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#7a1c1c">
+  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
 </head>
 <body>
   <div class="login-card">
@@ -53,7 +56,16 @@
   <script src="/assets/js/api.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      if (GBK_API.getToken()) { window.location.href = '/pages/dashboard.html'; return; }
+      if (GBK_API.getToken()) { window.location.href = ((() => {
+  try {
+    const u = JSON.parse(localStorage.getItem('gbk_user') || localStorage.getItem('user') || '{}');
+    const roles = (u.roles || []).map(r => (r.slug || r.name || r).toString().toLowerCase());
+    const roleStr = (u.role || '').toString().toLowerCase();
+    const isAdmin = roles.some(r => r.includes('admin') || r.includes('staff') || r.includes('sekretaris') || r.includes('bendahara'))
+                 || roleStr.includes('admin') || roleStr.includes('staff');
+    return isAdmin ? '/pages/dashboard.html' : '/pages/member-portal.html';
+  } catch (e) { return '/pages/dashboard.html'; }
+})()); return; }
       const params = new URLSearchParams(window.location.search);
       if (params.get('reason') === 'session_expired') document.getElementById('session-alert').classList.remove('d-none');
       const passInput = document.getElementById('password');
@@ -74,7 +86,16 @@
           });
           GBK_API.setSession(res.data.token, res.data.user);
           await Swal.fire({ icon: 'success', title: 'Login Berhasil', text: `Selamat datang, ${res.data.user.full_name}`, timer: 1100, showConfirmButton: false });
-          window.location.href = '/pages/dashboard.html';
+          window.location.href = ((() => {
+  try {
+    const u = JSON.parse(localStorage.getItem('gbk_user') || localStorage.getItem('user') || '{}');
+    const roles = (u.roles || []).map(r => (r.slug || r.name || r).toString().toLowerCase());
+    const roleStr = (u.role || '').toString().toLowerCase();
+    const isAdmin = roles.some(r => r.includes('admin') || r.includes('staff') || r.includes('sekretaris') || r.includes('bendahara'))
+                 || roleStr.includes('admin') || roleStr.includes('staff');
+    return isAdmin ? '/pages/dashboard.html' : '/pages/member-portal.html';
+  } catch (e) { return '/pages/dashboard.html'; }
+})());
         } catch (err) {
           Swal.fire({ icon: 'error', title: 'Login Gagal', text: err.message, confirmButtonColor: '#800000' });
           btn.disabled = false;
@@ -96,5 +117,14 @@
       });
     });
   </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
+
+

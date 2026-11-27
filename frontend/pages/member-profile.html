@@ -11,6 +11,9 @@
     .profile-photo-3x4 { width: 150px; height: 200px; object-fit: cover; border-radius: 8px; border: 3px solid var(--gbk-gold); background: #f1f5f9; }
     @media print { .gbk-sidebar, .gbk-navbar, .no-print { display: none !important; } .gbk-main { margin-left: 0 !important; } }
   </style>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#7a1c1c">
+  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
 </head>
 <body>
   <div id="gbk-global-loader"><div class="spinner-border" style="color: var(--gbk-maroon);"></div></div>
@@ -231,5 +234,13 @@
       }
     }
   </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
+

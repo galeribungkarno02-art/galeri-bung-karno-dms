@@ -1,3 +1,17 @@
+(function enforceMemberPortalGuard() {
+  try {
+    const rawUser = localStorage.getItem('gbk_user') || localStorage.getItem('user');
+    if (!rawUser) return;
+    const u = JSON.parse(rawUser);
+    const roles = (u.roles || []).map(r => (r.slug || r.name || r).toString().toLowerCase());
+    const roleStr = (u.role || '').toString().toLowerCase();
+    const isAdmin = roles.some(r => r.includes('admin') || r.includes('staff') || r.includes('sekretaris') || r.includes('bendahara'))
+                 || roleStr.includes('admin') || roleStr.includes('staff');
+    if (!isAdmin && !window.location.pathname.includes('member-portal.html')) {
+      window.location.replace('/pages/member-portal.html');
+    }
+  } catch (e) {}
+})();
 const GBK_LAYOUT = {
   hasPermission(user, permCode) {
     if (!user) return false;
@@ -207,3 +221,4 @@ const GBK_LAYOUT = {
     }
   }
 };
+
