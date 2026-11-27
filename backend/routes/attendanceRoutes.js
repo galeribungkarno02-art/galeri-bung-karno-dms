@@ -163,7 +163,25 @@ router.post('/check-out', async (req, res) => {
       { replacements: { id: row.id } }
     );
 
-    return res.json({ success: true, message: 'Absensi Pulang berhasil dicatat!' });
+    const [updatedRows] = await db.sequelize.query(
+      `SELECT * FROM member_attendances WHERE id = :id LIMIT 1`,
+      { replacements: { id: row.id } }
+    );
+    const updated = (updatedRows && updatedRows[0]) || row;
+
+    return res.json({
+      success: true,
+      message: 'Absensi Pulang berhasil dicatat!',
+      checkoutSummary: {
+        member_code: updated.member_code || ident.memberCode,
+        full_name: updated.full_name || ident.fullName,
+        shift_label: updated.shift_label || 'Piket / Tugas 24 Jam',
+        check_in_at: updated.check_in_at,
+        check_out_at: updated.check_out_at || new Date().toISOString(),
+        duration_minutes: updated.duration_minutes || 0,
+        notes: updated.notes || ''
+      }
+    });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
   }

@@ -361,6 +361,23 @@
           </div>
         </div>
 
+        
+        <!-- PANEL LAPORAN ABSEN PULANG KE WHATSAPP ADMIN -->
+        <div id="attCheckoutReportBox" class="alert alert-success border-success mt-2 mb-0 p-2" style="display:none;">
+          <div class="fw-bold small text-success mb-1">
+            <i class="bi bi-check-circle-fill me-1"></i> Absensi Pulang Tercatat! Kirim Laporan ke Admin:
+          </div>
+          <div id="attCheckoutReportPreview" class="small text-dark mb-2" style="font-size:0.75rem;"></div>
+          <div class="d-grid gap-1">
+            <a id="btnSendAttWa1" href="#" target="_blank" rel="noopener" class="btn btn-success btn-sm fw-semibold">
+              <i class="bi bi-whatsapp me-1"></i> Kirim Ringkasan ke WA Sekretariat
+            </a>
+            <a id="btnSendAttWa2" href="#" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm fw-semibold">
+              <i class="bi bi-whatsapp me-1"></i> Kirim Ringkasan ke WA Admin 2
+            </a>
+          </div>
+        </div>
+  
         <div id="attCheckOutControls" class="mt-2" style="display:none;">
           <button type="button" id="btnAttCheckOut" class="btn btn-danger w-100 fw-bold py-2">
             <i class="bi bi-box-arrow-right me-1"></i> ABSEN PULANG / SELESAI TUGAS
@@ -1007,6 +1024,42 @@ alert(data.message || 'Profil disimpan.');
     return (h > 0 ? h + ' jam ' : '') + m + ' menit';
   }
 
+  
+  function buildAttendanceWaUrl(phone, summary) {
+    const masuk = fmtDateTime(summary.check_in_at);
+    const pulang = fmtDateTime(summary.check_out_at);
+    const durasi = fmtDuration(summary.duration_minutes);
+    const text = [
+      '*LAPORAN ABSENSI SELESAI TUGAS (24 JAM)*',
+      '*Galeri Bung Karno – Soekarno Centre*',
+      '',
+      '• *No. Anggota:* ' + (summary.member_code || '-'),
+      '• *Nama:* ' + (summary.full_name || '-'),
+      '• *Shift / Tugas:* ' + (summary.shift_label || '-'),
+      '• *Jam Masuk:* ' + masuk,
+      '• *Jam Pulang:* ' + pulang,
+      '• *Total Durasi:* ' + durasi,
+      (summary.notes ? '• *Catatan:* ' + summary.notes : '')
+    ].filter(Boolean).join('\n');
+    return 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text);
+  }
+
+  function showCheckoutWaReport(summary) {
+    const box = document.getElementById('attCheckoutReportBox');
+    const prev = document.getElementById('attCheckoutReportPreview');
+    const wa1 = document.getElementById('btnSendAttWa1');
+    const wa2 = document.getElementById('btnSendAttWa2');
+    if (!box || !summary) return;
+
+    if (prev) {
+      prev.innerHTML = 'Masuk: <b>' + fmtDateTime(summary.check_in_at) + '</b> &bull; Pulang: <b>' +
+        fmtDateTime(summary.check_out_at) + '</b> &bull; Durasi: <b>' + fmtDuration(summary.duration_minutes) + '</b>';
+    }
+    if (wa1) wa1.href = buildAttendanceWaUrl('6281369859363', summary);
+    if (wa2) wa2.href = buildAttendanceWaUrl('6288297066188', summary);
+    box.style.display = 'block';
+  }
+
   async function loadAttendanceStatus() {
     try {
       const userJson = JSON.parse(localStorage.getItem('gbk_user') || localStorage.getItem('user') || '{}');
@@ -1107,7 +1160,7 @@ alert(data.message || 'Profil disimpan.');
           })
         });
         const json = await res.json();
-        alert(json.message || 'Absen pulang berhasil.');
+        if (json && json.checkoutSummary) showCheckoutWaReport(json.checkoutSummary);
         await loadAttendanceStatus();
       } catch (err) {
         alert('Gagal mencatat absen pulang.');
