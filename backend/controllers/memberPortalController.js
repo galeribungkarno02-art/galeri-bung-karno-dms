@@ -70,6 +70,18 @@ exports.getMyPortalData = async (req, res) => {
     if (!user) return res.status(404).json({ success: false, message: 'Data akun tidak ditemukan.' });
 
     let member = null;
+    
+    // register_documents_saved
+    const savedDocs = {};
+    if (documents_base64 && typeof documents_base64 === 'object') {
+      for (const type of DOC_TYPES) {
+        if (documents_base64[type]) {
+          const savedDocName = saveBase64File(DOC_DIR, 'member-' + newUser.id + '-' + type, documents_base64[type]);
+          if (savedDocName) savedDocs[type] = '/uploads/documents/' + savedDocName;
+        }
+      }
+    }
+
     if (MemberModel) {
       const whereClause = [];
       if (MemberModel.rawAttributes && MemberModel.rawAttributes.user_id) whereClause.push({ user_id: userId });
@@ -201,7 +213,7 @@ exports.verifyMemberPublic = async (req, res) => {
 
 exports.registerMemberPublic = async (req, res) => {
   try {
-    const { full_name, email, phone, address, password, photo_base64 } = req.body;
+    const { full_name, email, phone, address, password, photo_base64, documents_base64 } = req.body;
     if (!full_name || !email || !phone || !password) {
       return res.status(400).json({ success: false, message: 'Nama lengkap, email, nomor WhatsApp, dan kata sandi wajib diisi.' });
     }
@@ -281,6 +293,14 @@ exports.registerMemberPublic = async (req, res) => {
         if (MemberModel.rawAttributes.photo_url) memberPayload.photo_url = savedPhotoUrl;
         else if (MemberModel.rawAttributes.foto) memberPayload.foto = savedPhotoUrl;
       }
+      
+      for (const type of DOC_TYPES) {
+        if (savedDocs[type]) {
+          if (MemberModel.rawAttributes[type + '_url']) memberPayload[type + '_url'] = savedDocs[type];
+          else if (MemberModel.rawAttributes['foto_' + type]) memberPayload['foto_' + type] = savedDocs[type];
+        }
+      }
+
       await MemberModel.create(memberPayload);
     }
 

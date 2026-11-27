@@ -115,7 +115,83 @@
           <input type="password" class="form-control" id="regPassword" minlength="6" placeholder="Minimal 6 karakter" required>
         </div>
 
-        <button type="submit" id="btnSubmitReg" class="btn btn-danger w-100 py-2 fw-bold rounded-pill">
+        
+          <!-- UNGGAH DOKUMEN ADMINISTRASI (OPSIONAL / LENGKAPI SEKARANG) -->
+          <div id="regDocsSection" class="mb-3 p-3 rounded-3 border bg-light">
+            <div class="fw-bold small text-danger mb-1">
+              <i class="bi bi-folder-plus me-1"></i> Dokumen Administrasi Pendukung (Opsional)
+            </div>
+            <div class="text-muted mb-2" style="font-size:0.75rem;">
+              Unggah foto jelas atau PDF (maks. 5MB/berkas). Dapat juga dilengkapi menyusul melalui Portal Anggota.
+            </div>
+            <div class="row g-2">
+              <div class="col-6">
+                <div class="bg-white border rounded-2 p-2 h-100 d-flex flex-column justify-content-between">
+                  <div>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="fw-semibold" style="font-size:0.75rem;">1. Foto KTP</span>
+                      <span id="reg_badge_ktp" class="badge bg-secondary" style="font-size:0.6rem;">Kosong</span>
+                    </div>
+                    <div id="reg_preview_ktp" class="text-center mb-1"></div>
+                  </div>
+                  <div>
+                    <label for="reg_file_ktp" class="btn btn-outline-danger btn-sm w-100 py-1" style="font-size:0.72rem;">Pilih KTP</label>
+                    <input type="file" id="reg_file_ktp" accept="image/*,application/pdf" class="d-none reg-doc-input" data-doc-type="ktp">
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-6">
+                <div class="bg-white border rounded-2 p-2 h-100 d-flex flex-column justify-content-between">
+                  <div>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="fw-semibold" style="font-size:0.75rem;">2. Foto NPWP</span>
+                      <span id="reg_badge_npwp" class="badge bg-secondary" style="font-size:0.6rem;">Kosong</span>
+                    </div>
+                    <div id="reg_preview_npwp" class="text-center mb-1"></div>
+                  </div>
+                  <div>
+                    <label for="reg_file_npwp" class="btn btn-outline-danger btn-sm w-100 py-1" style="font-size:0.72rem;">Pilih NPWP</label>
+                    <input type="file" id="reg_file_npwp" accept="image/*,application/pdf" class="d-none reg-doc-input" data-doc-type="npwp">
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-6">
+                <div class="bg-white border rounded-2 p-2 h-100 d-flex flex-column justify-content-between">
+                  <div>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="fw-semibold" style="font-size:0.75rem;">3. Kartu Keluarga</span>
+                      <span id="reg_badge_kk" class="badge bg-secondary" style="font-size:0.6rem;">Kosong</span>
+                    </div>
+                    <div id="reg_preview_kk" class="text-center mb-1"></div>
+                  </div>
+                  <div>
+                    <label for="reg_file_kk" class="btn btn-outline-danger btn-sm w-100 py-1" style="font-size:0.72rem;">Pilih KK</label>
+                    <input type="file" id="reg_file_kk" accept="image/*,application/pdf" class="d-none reg-doc-input" data-doc-type="kk">
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-6">
+                <div class="bg-white border rounded-2 p-2 h-100 d-flex flex-column justify-content-between">
+                  <div>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="fw-semibold" style="font-size:0.75rem;">4. Buku Rekening</span>
+                      <span id="reg_badge_buku_rekening" class="badge bg-secondary" style="font-size:0.6rem;">Kosong</span>
+                    </div>
+                    <div id="reg_preview_buku_rekening" class="text-center mb-1"></div>
+                  </div>
+                  <div>
+                    <label for="reg_file_buku_rekening" class="btn btn-outline-danger btn-sm w-100 py-1" style="font-size:0.72rem;">Buku Rekening</label>
+                    <input type="file" id="reg_file_buku_rekening" accept="image/*,application/pdf" class="d-none reg-doc-input" data-doc-type="buku_rekening">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+  
+          <button type="submit" id="btnSubmitReg" class="btn btn-danger w-100 py-2 fw-bold rounded-pill">
           <i class="bi bi-send-check me-1"></i> Kirim Pendaftaran Anggota
         </button>
 
@@ -193,7 +269,8 @@
           address: document.getElementById('regAddress').value,
           email: document.getElementById('regEmail').value,
           password: document.getElementById('regPassword').value,
-          photo_base64: compressedPhotoBase64
+          photo_base64: compressedPhotoBase64,
+        documents_base64: regDocumentsBase64
         };
 
         const res = await fetch('/api/v1/member-portal/register', {
@@ -235,7 +312,54 @@
         btn.innerHTML = '<i class="bi bi-send-check me-1"></i> Kirim Pendaftaran Anggota';
       }
     });
-  </script>
+  
+
+    let regDocumentsBase64 = {};
+
+    document.querySelectorAll('.reg-doc-input').forEach(inp => {
+      inp.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        const docType = e.target.getAttribute('data-doc-type');
+        if (!file || !docType) return;
+
+        const badge = document.getElementById('reg_badge_' + docType);
+        const box = document.getElementById('reg_preview_' + docType);
+
+        if (file.type === 'application/pdf') {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            regDocumentsBase64[docType] = ev.target.result;
+            if (badge) { badge.className = 'badge bg-success'; badge.textContent = 'Siap'; }
+            if (box) { box.innerHTML = '<div class="small text-danger fw-semibold"><i class="bi bi-file-earmark-pdf-fill me-1"></i>' + file.name.slice(0, 14) + '</div>'; }
+          };
+          reader.readAsDataURL(file);
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width, h = img.height, max = 1280;
+            if (w > max || h > max) {
+              if (w > h) { h = Math.round(h * max / w); w = max; }
+              else { w = Math.round(w * max / h); h = max; }
+            }
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            regDocumentsBase64[docType] = dataUrl;
+            if (badge) { badge.className = 'badge bg-success'; badge.textContent = 'Siap'; }
+            if (box) { box.innerHTML = '<img src="' + dataUrl + '" alt="Pratinjau" class="rounded border" style="width:100%;height:60px;object-fit:cover;">'; }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+  
+</script>
 </body>
 </html>
 
