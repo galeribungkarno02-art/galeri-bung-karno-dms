@@ -13,5 +13,7 @@ router.post('/register', memberPortalController.registerMemberPublic);
 
 router.get('/admin-docs/:memberId', memberPortalController.getMemberDocumentsForAdmin);
 
+router.get('/agenda-notifications', memberPortalController.getAgendaNotifications);
+
 module.exports = router;
 

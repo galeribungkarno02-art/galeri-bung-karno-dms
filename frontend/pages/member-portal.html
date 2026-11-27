@@ -320,6 +320,53 @@
     </button>
   </nav>
 
+  <!-- WIDGET NOTIFIKASI AGENDA DARI ADMIN -->
+  <div id="gbkAgendaNotifWidget" class="container mt-3" style="max-width: 720px;">
+    <!-- Banner Notifikasi Agenda Baru yang Belum Dibaca -->
+    <div id="gbkNewAgendaBanner" class="alert alert-warning border-warning shadow-sm mb-2" style="display:none; border-left: 5px solid #991b1b !important;">
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <div>
+          <div class="fw-bold text-danger small mb-1">
+            <i class="bi bi-megaphone-fill me-1"></i> AGENDA BARU DARI SEKRETARIAT / ADMIN
+          </div>
+          <div id="gbkBannerTitle" class="fw-bold text-dark" style="font-size:0.95rem;"></div>
+          <div id="gbkBannerMeta" class="small text-muted mt-1"></div>
+          <div id="gbkBannerDesc" class="small text-dark mt-1"></div>
+        </div>
+        <button type="button" id="btnMarkAgendaRead" class="btn btn-sm btn-danger text-nowrap" style="font-size:0.75rem;">
+          Tandai Dibaca
+        </button>
+      </div>
+    </div>
+
+    <!-- Bar Ringkasan Jadwal & Tombol Lihat Semua Agenda -->
+    <div class="d-flex justify-content-between align-items-center bg-white border rounded-3 px-3 py-2 shadow-sm">
+      <div class="d-flex align-items-center gap-2">
+        <span class="position-relative d-inline-flex align-items-center justify-content-center bg-danger bg-opacity-10 text-danger rounded-circle" style="width:32px;height:32px;">
+          <i class="bi bi-bell-fill"></i>
+          <span id="gbkAgendaBadgeCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="display:none;font-size:0.65rem;">0</span>
+        </span>
+        <div>
+          <div class="fw-semibold text-dark" style="font-size:0.82rem;">Info & Agenda Kegiatan</div>
+          <div id="gbkLatestAgendaSub" class="text-muted" style="font-size:0.72rem;">Memeriksa pembaruan agenda...</div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="collapse" data-bs-target="#gbkAgendaListCollapse" style="font-size:0.75rem;">
+        Lihat Agenda
+      </button>
+    </div>
+
+    <!-- Daftar Riwayat Agenda Terbaru -->
+    <div class="collapse mt-2" id="gbkAgendaListCollapse">
+      <div class="card card-body p-2 shadow-sm border">
+        <div id="gbkAgendaListBody" class="list-group list-group-flush small">
+          <div class="text-muted text-center py-2">Memuat daftar agenda...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
   <script>
   function findStoredToken() {
     const knownKeys = ['gbk_auth_token', 'token', 'authToken', 'access_token', 'jwt'];
@@ -662,6 +709,112 @@ alert(data.message || 'Profil disimpan.');
     </div>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script id="gbk-agenda-notif-script">
+(function initMemberAgendaNotifications() {
+  const SEEN_KEY = 'gbk_seen_agenda_ids';
+  let latestItems = [];
+
+  function getSeenIds() {
+    try {
+      return JSON.parse(localStorage.getItem(SEEN_KEY) || '[]');
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function markAllSeen(ids) {
+    const merged = Array.from(new Set([...getSeenIds(), ...ids]));
+    localStorage.setItem(SEEN_KEY, JSON.stringify(merged));
+  }
+
+  function formatTanggal(val) {
+    if (!val) return '-';
+    const d = new Date(val);
+    if (isNaN(d.getTime())) return String(val);
+    return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  async function fetchAgendaUpdates() {
+    try {
+      const token = localStorage.getItem('gbk_token') || localStorage.getItem('token') || '';
+      const res = await fetch('/api/v1/member-portal/agenda-notifications', {
+        headers: token ? { 'Authorization': 'Bearer ' + token } : {}
+      });
+      const json = await res.json();
+      if (!json || !json.success || !Array.isArray(json.data)) return;
+
+      latestItems = json.data;
+      const seenIds = getSeenIds();
+      const unread = latestItems.filter(item => !seenIds.includes(item.id));
+
+      const badge = document.getElementById('gbkAgendaBadgeCount');
+      const sub = document.getElementById('gbkLatestAgendaSub');
+      const banner = document.getElementById('gbkNewAgendaBanner');
+      const listBody = document.getElementById('gbkAgendaListBody');
+
+      if (latestItems.length === 0) {
+        if (sub) sub.textContent = 'Belum ada agenda kegiatan terjadwal.';
+        if (listBody) listBody.innerHTML = '<div class="text-muted text-center py-2">Belum ada agenda kegiatan.</div>';
+        return;
+      }
+
+      if (sub) {
+        sub.textContent = 'Terbaru: ' + latestItems[0].title;
+      }
+
+      if (unread.length > 0) {
+        const newest = unread[0];
+        if (badge) {
+          badge.textContent = unread.length;
+          badge.style.display = 'inline-block';
+        }
+        if (banner) {
+          document.getElementById('gbkBannerTitle').textContent = newest.title + (unread.length > 1 ? ' (+' + (unread.length - 1) + ' agenda lainnya)' : '');
+          document.getElementById('gbkBannerMeta').innerHTML =
+            '<i class="bi bi-calendar-event me-1"></i>' + formatTanggal(newest.date) +
+            (newest.time ? ' • Pukul ' + newest.time : '') +
+            ' &nbsp;|&nbsp; <i class="bi bi-geo-alt-fill me-1"></i>' + newest.location;
+          document.getElementById('gbkBannerDesc').textContent = newest.description || '';
+          banner.style.display = 'block';
+        }
+      } else {
+        if (badge) badge.style.display = 'none';
+        if (banner) banner.style.display = 'none';
+      }
+
+      if (listBody) {
+        listBody.innerHTML = latestItems.map(item => {
+          const isNew = !seenIds.includes(item.id);
+          return '<div class="list-group-item px-2 py-2 ' + (isNew ? 'bg-warning bg-opacity-10' : '') + '">' +
+            '<div class="d-flex justify-content-between align-items-start">' +
+              '<div class="fw-bold text-dark">' + item.title + (isNew ? ' <span class="badge bg-danger ms-1" style="font-size:0.6rem;">BARU</span>' : '') + '</div>' +
+              '<span class="text-muted" style="font-size:0.7rem;">' + formatTanggal(item.date) + '</span>' +
+            '</div>' +
+            '<div class="text-muted" style="font-size:0.74rem;"><i class="bi bi-geo-alt me-1"></i>' + item.location + (item.time ? ' • ' + item.time : '') + '</div>' +
+            (item.description ? '<div class="text-dark mt-1" style="font-size:0.76rem;">' + item.description + '</div>' : '') +
+          '</div>';
+        }).join('');
+      }
+    } catch (e) {}
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.id === 'btnMarkAgendaRead') {
+      markAllSeen(latestItems.map(i => i.id));
+      const banner = document.getElementById('gbkNewAgendaBanner');
+      const badge = document.getElementById('gbkAgendaBadgeCount');
+      if (banner) banner.style.display = 'none';
+      if (badge) badge.style.display = 'none';
+      fetchAgendaUpdates();
+    }
+  });
+
+  fetchAgendaUpdates();
+  setInterval(fetchAgendaUpdates, 15000);
+})();
+</script>
+
 </body>
 </html>
 

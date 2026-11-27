@@ -363,3 +363,55 @@ exports.getMemberDocumentsForAdmin = async (req, res) => {
     return res.status(500).json({ success: false, message: err.message });
   }
 };
+
+
+exports.getAgendaNotifications = async (req, res) => {
+  try {
+    // Cari model agenda/event/kegiatan secara dinamis di db
+    const modelKey = Object.keys(db).find(k =>
+      /agenda|event|kegiatan|schedule|acara/i.test(k) &&
+      db[k] && typeof db[k].findAll === 'function'
+    );
+
+    if (!modelKey) {
+      return res.json({ success: true, data: [] });
+    }
+
+    const AgendaModel = db[modelKey];
+    const attrs = AgendaModel.rawAttributes || {};
+
+    // Filter hanya agenda yang aktif/dipublikasikan jika ada kolom status
+    const whereClause = {};
+    if (attrs.status) {
+      whereClause[db.Sequelize.Op.or] = [
+        { status: { [db.Sequelize.Op.notIn]: ['cancelled', 'dibatalkan', 'draft'] } },
+        { status: null }
+      ];
+    }
+
+    const orderCol = attrs.created_at ? 'created_at' : (attrs.createdAt ? 'createdAt' : 'id');
+    const items = await AgendaModel.findAll({
+      where: whereClause,
+      order: [[orderCol, 'DESC']],
+      limit: 15
+    });
+
+    const formatted = items.map(row => {
+      const r = row.toJSON ? row.toJSON() : row;
+      return {
+        id: r.id,
+        title: r.title || r.judul || r.nama_agenda || r.nama_kegiatan || r.event_name || 'Agenda Kegiatan Baru',
+        description: r.description || r.deskripsi || r.keterangan || r.catatan || '',
+        date: r.event_date || r.tanggal || r.start_date || r.date || r.waktu_mulai || r.created_at || '',
+        time: r.time || r.waktu || r.jam || '',
+        location: r.location || r.lokasi || r.tempat || 'Soekarno Centre / Galeri Bung Karno',
+        status: r.status || 'aktif',
+        created_at: r.created_at || r.createdAt || new Date().toISOString()
+      };
+    });
+
+    return res.json({ success: true, data: formatted });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
