@@ -91,6 +91,7 @@
     }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 <body>
 
@@ -111,7 +112,7 @@
 
   <main class="container" style="max-width: 600px;">
     <!-- Kartu Tanda Anggota (KTA) Digital -->
-    <section class="kta-card p-3 p-sm-4 mb-4">
+    <section id="digitalKtaCard" class="kta-card p-3 p-sm-4 mb-4">
       <div class="d-flex justify-content-between align-items-start mb-3">
         <div>
           <span class="kta-badge">KARTU ANGGOTA DIGITAL</span>
@@ -149,7 +150,13 @@
 
     <!-- Tab Konten 1: Beranda & Agenda Kegiatan -->
     <div id="tab-home">
-      <div class="card border-0 shadow-sm rounded-4 mb-3">
+      
+    <div class="d-grid mb-3">
+      <button type="button" id="btnDownloadKta" class="btn btn-warning fw-bold rounded-pill py-2 shadow-sm text-dark">
+        <i class="bi bi-download me-1"></i> Unduh Kartu Anggota (PNG)
+      </button>
+    </div>
+    <div class="card border-0 shadow-sm rounded-4 mb-3">
         <div class="card-body">
           <h3 class="h6 fw-bold text-danger mb-3">
             <i class="bi bi-calendar-event me-1"></i> Agenda & Kegiatan Galeri Terbaru
@@ -438,7 +445,49 @@ alert(data.message || 'Profil disimpan.');
 
   loadMemberPortal();
 
-  if ('serviceWorker' in navigator) {
+  
+    async function downloadDigitalKtaPng() {
+      const btn = document.getElementById('btnDownloadKta');
+      const cardEl = document.getElementById('digitalKtaCard') || document.querySelector('#tab-home .card');
+      if (!cardEl || typeof html2canvas === 'undefined') {
+        alert('Modul pengunduh kartu sedang dimuat. Silakan coba beberapa detik lagi.');
+        return;
+      }
+
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Menyiapkan Gambar KTA...';
+
+      try {
+        const canvas = await html2canvas(cardEl, {
+          scale: 3,
+          useCORS: true,
+          allowTaint: true,
+          backgroundColor: null
+        });
+
+        const rawNo = (document.getElementById('memberNumber')?.textContent || 'GBK-KTA')
+          .replace('No. Anggota:', '').trim().replace(/[^a-zA-Z0-9-_]/g, '');
+        const link = document.createElement('a');
+        link.download = 'KTA-' + (rawNo || 'GaleriBungKarno') + '.png';
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (err) {
+        console.error('Gagal mengunduh KTA:', err);
+        alert('Gagal menyimpan gambar kartu. Pastikan browser mengizinkan unduhan file.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+
+    const dlBtnEl = document.getElementById('btnDownloadKta');
+    if (dlBtnEl) dlBtnEl.addEventListener('click', downloadDigitalKtaPng);
+  
+
+      if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     });
