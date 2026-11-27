@@ -16,29 +16,33 @@
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
 
   <style id="gbk-modal-scroll-fix">
-    .modal-content,
-    .modal-box,
-    .modal-container {
+    html, body {
+      overflow-x: hidden !important;
+    }
+    /* Matikan semua scroll pada pembungkus luar maupun elemen anak */
+    .modal, .modal-backdrop, .modal-overlay, .modal-dialog, .modal-content,
+    .modal-box, .modal-container, .modal-wrapper, [id*="modal" i], [class*="modal" i] {
+      overflow: hidden !important;
+    }
+    /* Batasi tinggi kotak modal utama */
+    .modal-dialog, .modal-content, .modal-box, .modal-container {
       max-height: 92vh !important;
       display: flex !important;
       flex-direction: column !important;
-      overflow: hidden !important;
     }
-    .modal-body,
-    .modal-content > form,
-    .modal-box > form,
-    .modal-container > form {
+    /* Aktifkan HANYA 1 scrollbar pada .modal-body */
+    .modal-body {
+      display: block !important;
+      flex: 1 1 auto !important;
+      max-height: calc(92vh - 64px) !important;
       overflow-y: auto !important;
       overflow-x: hidden !important;
-      max-height: calc(92vh - 65px) !important;
-      overscroll-behavior: contain;
     }
-    /* Cegah scrollbar kedua di dalam form/kolom */
-    .modal-body form,
-    .modal-body .row,
-    .modal-body [class*="col-"] {
-      overflow-y: visible !important;
-      max-height: none !important;
+    .modal-body * {
+      overflow: visible !important;
+    }
+    .modal-body textarea {
+      overflow-y: auto !important;
     }
   </style>
 </head>
