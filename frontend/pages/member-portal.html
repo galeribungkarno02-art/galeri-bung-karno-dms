@@ -92,6 +92,7 @@
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 </head>
 <body>
 
@@ -366,6 +367,28 @@
           </button>
         </div>
 
+        
+        <!-- MODE ABSENSI CEPAT SCAN QR KARTU ANGGOTA (KAMERA HP) -->
+        <div class="mt-3 pt-2 border-top">
+          <button type="button" id="btnToggleQrScanner" class="btn btn-outline-danger btn-sm w-100 fw-semibold">
+            <i class="bi bi-qr-code-scan me-1"></i> Mode Scan QR Kartu Anggota (Kamera HP)
+          </button>
+
+          <div id="gbkQrScannerBox" class="mt-2 p-2 border rounded-3 bg-light" style="display:none;">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold small text-danger"><i class="bi bi-camera-video-fill me-1"></i> Arahkan Kamera ke QR KTA</span>
+              <button type="button" id="btnCloseQrScanner" class="btn btn-sm btn-secondary py-0 px-2" style="font-size:0.72rem;">Tutup Kamera</button>
+            </div>
+            <div id="gbkQrReader" class="rounded overflow-hidden bg-dark" style="width:100%; min-height:240px;"></div>
+            <div id="gbkQrScanFeedback" class="alert mt-2 mb-2 py-2 px-2 small fw-semibold" style="display:none;"></div>
+
+            <div class="input-group input-group-sm mt-1">
+              <input type="text" id="manualQrCodeInput" class="form-control" placeholder="Atau ketik No. Reg (misal: GBK-2026-0001)">
+              <button type="button" id="btnManualQrSubmit" class="btn btn-danger fw-semibold">Proses</button>
+            </div>
+          </div>
+        </div>
+  
         <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center">
           <span class="small fw-semibold text-dark">Riwayat Absensi Terakhir</span>
           <button type="button" class="btn btn-link btn-sm text-danger p-0 text-decoration-none" data-bs-toggle="collapse" data-bs-target="#attHistoryCollapse" style="font-size:0.75rem;">
@@ -1095,6 +1118,149 @@ alert(data.message || 'Profil disimpan.');
   });
 
   loadAttendanceStatus();
+})();
+</script>
+
+
+<script id="gbk-qr-scanner-script">
+(function initQrAttendanceScanner() {
+  let html5Qr = null;
+  let isScanning = false;
+  let lastScannedText = '';
+  let lastScanTime = 0;
+
+  function beepSuccess() {
+    try {
+      if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate([150, 80, 150]);
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1046.5, ctx.currentTime);
+      gain.gain.setValueAtTime(0.2, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.26);
+    } catch (e) {}
+  }
+
+  async function submitQrAttendance(qrText) {
+    const now = Date.now();
+    if (qrText === lastScannedText && (now - lastScanTime) < 4000) return;
+    lastScannedText = qrText;
+    lastScanTime = now;
+
+    const fb = document.getElementById('gbkQrScanFeedback');
+    if (fb) {
+      fb.style.display = 'block';
+      fb.className = 'alert alert-info mt-2 mb-2 py-2 px-2 small fw-semibold';
+      fb.textContent = 'Memproses QR Kartu Anggota...';
+    }
+
+    try {
+      const token = localStorage.getItem('gbk_token') || localStorage.getItem('token') || '';
+      const shiftEl = document.getElementById('attShiftSelect');
+      const res = await fetch('/api/v1/attendance/qr-scan', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': 'Bearer ' + token } : {})
+        },
+        body: JSON.stringify({
+          qr_data: qrText,
+          shift_label: shiftEl ? shiftEl.value : 'Scan QR Piket 24 Jam'
+        })
+      });
+      const json = await res.json();
+      if (json && json.success) {
+        beepSuccess();
+        if (fb) {
+          fb.className = (json.action === 'checked_in' ? 'alert alert-success' : 'alert alert-warning') + ' mt-2 mb-2 py-2 px-2 small fw-bold';
+          fb.textContent = '✅ ' + json.message;
+        }
+      } else {
+        if (fb) {
+          fb.className = 'alert alert-danger mt-2 mb-2 py-2 px-2 small fw-semibold';
+          fb.textContent = '❌ ' + ((json && json.message) || 'QR Code tidak dikenali.');
+        }
+      }
+    } catch (e) {
+      if (fb) {
+        fb.className = 'alert alert-danger mt-2 mb-2 py-2 px-2 small fw-semibold';
+        fb.textContent = 'Gagal terhubung ke server absensi.';
+      }
+    }
+  }
+
+  async function startCamera() {
+    const box = document.getElementById('gbkQrScannerBox');
+    if (box) box.style.display = 'block';
+    if (isScanning) return;
+
+    if (typeof Html5Qrcode === 'undefined') {
+      const fb = document.getElementById('gbkQrScanFeedback');
+      if (fb) {
+        fb.style.display = 'block';
+        fb.className = 'alert alert-warning mt-2 mb-2 py-2 px-2 small';
+        fb.textContent = 'Pustaka kamera sedang dimuat, gunakan kolom No. Reg di bawah atau coba lagi.';
+      }
+      return;
+    }
+
+    try {
+      html5Qr = new Html5Qrcode('gbkQrReader');
+      await html5Qr.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 210, height: 210 } },
+        (decodedText) => {
+          submitQrAttendance(decodedText);
+        },
+        () => {}
+      );
+      isScanning = true;
+    } catch (err) {
+      const fb = document.getElementById('gbkQrScanFeedback');
+      if (fb) {
+        fb.style.display = 'block';
+        fb.className = 'alert alert-warning mt-2 mb-2 py-2 px-2 small';
+        fb.textContent = 'Izin kamera tidak aktif di browser ini. Anda dapat mengetik No. Registrasi anggota di bawah.';
+      }
+    }
+  }
+
+  async function stopCamera() {
+    const box = document.getElementById('gbkQrScannerBox');
+    if (box) box.style.display = 'none';
+    if (html5Qr && isScanning) {
+      try {
+        await html5Qr.stop();
+        html5Qr.clear();
+      } catch (e) {}
+      isScanning = false;
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.closest('#btnToggleQrScanner')) {
+      const box = document.getElementById('gbkQrScannerBox');
+      if (box && box.style.display === 'block') stopCamera();
+      else startCamera();
+    }
+    if (e.target && e.target.closest('#btnCloseQrScanner')) {
+      stopCamera();
+    }
+    if (e.target && e.target.closest('#btnManualQrSubmit')) {
+      const inp = document.getElementById('manualQrCodeInput');
+      if (inp && inp.value.trim()) {
+        submitQrAttendance(inp.value.trim());
+        inp.value = '';
+      }
+    }
+  });
 })();
 </script>
 

@@ -182,4 +182,133 @@ router.get('/admin-list', async (req, res) => {
   }
 });
 
+
+// POST Absensi Cepat via Scan QR Code Kartu Anggota (24 Jam)
+router.post('/qr-scan', async (req, res) => {
+  try {
+    await ensureAttendanceTable();
+    const rawQr = String(req.body.qr_data || '').trim();
+    const shiftLabel = String(req.body.shift_label || 'Scan QR Piket 24 Jam').trim();
+
+    if (!rawQr) {
+      return res.status(400).json({ success: false, message: 'Data QR Code kosong.' });
+    }
+
+    // Ekstrak kode anggota atau ID dari URL verifikasi QR (misal: ?code=GBK-2026-0001 atau ?id=5)
+    let extractedCode = rawQr;
+    let extractedId = null;
+
+    if (rawQr.includes('http://') || rawQr.includes('https://') || rawQr.includes('?')) {
+      try {
+        const u = new URL(rawQr.startsWith('http') ? rawQr : 'https://galeribungkarno.my.id/' + rawQr.replace(/^\/+/, ''));
+        extractedCode = u.searchParams.get('code') || u.searchParams.get('reg') || u.searchParams.get('member_code') || u.searchParams.get('no') || '';
+        extractedId = u.searchParams.get('id') || u.searchParams.get('member_id') || u.searchParams.get('user_id') || null;
+        if (!extractedCode && !extractedId) {
+          const parts = u.pathname.split('/').filter(Boolean);
+          extractedCode = parts[parts.length - 1] || rawQr;
+        }
+      } catch (e) {}
+    }
+
+    const MemberModel = db.Member || db.members;
+    const UserModel = db.User || db.users;
+    const Op = db.Sequelize.Op;
+
+    let member = null;
+    let user = null;
+
+    if (MemberModel) {
+      const attrs = MemberModel.rawAttributes || {};
+      const orConds = [];
+      if (extractedCode) {
+        if (attrs.member_code) orConds.push({ member_code: extractedCode });
+        if (attrs.registration_number) orConds.push({ registration_number: extractedCode });
+        if (attrs.no_anggota) orConds.push({ no_anggota: extractedCode });
+        if (attrs.nik) orConds.push({ nik: extractedCode });
+      }
+      if (extractedId && !isNaN(Number(extractedId))) {
+        orConds.push({ id: Number(extractedId) });
+        if (attrs.user_id) orConds.push({ user_id: Number(extractedId) });
+      }
+      // Tangkap pola GBK-2026-0001 -> ID 1
+      const numMatch = String(extractedCode).match(/(\d+)$/);
+      if (numMatch) {
+        orConds.push({ id: Number(numMatch[1]) });
+      }
+
+      if (orConds.length > 0) {
+        member = await MemberModel.findOne({ where: { [Op.or]: orConds } });
+      }
+    }
+
+    if (!member && UserModel) {
+      const numMatch = String(extractedCode).match(/(\d+)$/);
+      const uid = extractedId ? Number(extractedId) : (numMatch ? Number(numMatch[1]) : null);
+      if (uid) user = await UserModel.findByPk(uid);
+    }
+
+    if (!member && !user) {
+      return res.status(404).json({
+        success: false,
+        message: 'Kartu anggota dengan kode "' + (extractedCode || rawQr) + '" tidak ditemukan di database.'
+      });
+    }
+
+    const userId = (member && member.user_id) || (user && user.id) || null;
+    const memberId = (member && member.id) || null;
+    const memberCode = (member && (member.member_code || member.registration_number || member.no_anggota)) ||
+                       (extractedCode || ('GBK-2026-' + String(memberId || userId).padStart(4, '0')));
+    const fullName = (member && member.full_name) || (user && user.full_name) || 'Anggota GBK';
+
+    // Cek apakah anggota sedang aktif Check-In (jika aktif -> otomatis Check-Out, jika belum -> Check-In)
+    const cond = memberId ? 'member_id = :mid' : 'user_id = :uid';
+    const [activeRows] = await db.sequelize.query(
+      `SELECT * FROM member_attendances WHERE ${cond} AND status = 'checked_in' ORDER BY check_in_at DESC LIMIT 1`,
+      { replacements: { mid: memberId, uid: userId } }
+    );
+
+    if (activeRows && activeRows.length > 0) {
+      const row = activeRows[0];
+      await db.sequelize.query(
+        `UPDATE member_attendances
+         SET status = 'checked_out',
+             check_out_at = NOW(),
+             duration_minutes = TIMESTAMPDIFF(MINUTE, check_in_at, NOW())
+         WHERE id = :id`,
+        { replacements: { id: row.id } }
+      );
+      return res.json({
+        success: true,
+        action: 'checked_out',
+        member_code: memberCode,
+        full_name: fullName,
+        message: 'ABSEN PULANG tercatat untuk ' + fullName + ' (' + memberCode + ').'
+      });
+    } else {
+      await db.sequelize.query(
+        `INSERT INTO member_attendances (user_id, member_id, member_code, full_name, shift_label, notes, status, check_in_at)
+         VALUES (:uid, :mid, :mcode, :fname, :shift, 'Scan QR Kartu Anggota', 'checked_in', NOW())`,
+        {
+          replacements: {
+            uid: userId,
+            mid: memberId,
+            mcode: memberCode,
+            fname: fullName,
+            shift: shiftLabel
+          }
+        }
+      );
+      return res.status(201).json({
+        success: true,
+        action: 'checked_in',
+        member_code: memberCode,
+        full_name: fullName,
+        message: 'ABSEN MASUK tercatat untuk ' + fullName + ' (' + memberCode + ').'
+      });
+    }
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 module.exports = router;
