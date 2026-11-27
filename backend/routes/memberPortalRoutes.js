@@ -7,4 +7,7 @@ const authGuard = typeof mw === 'function' ? mw : (mw.auth || mw.authenticateTok
 router.get('/me', authGuard, memberPortalController.getMyPortalData);
 router.put('/me', authGuard, memberPortalController.updateMyProfile);
 
+router.get('/verify/:code', memberPortalController.verifyMemberPublic);
+
 module.exports = router;
+

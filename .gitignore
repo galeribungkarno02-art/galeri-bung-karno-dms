@@ -9,3 +9,5 @@ storage/uploads/*
 !storage/uploads/.gitkeep
 .DS_Store
 Thumbs.db
+
+frontend/uploads/avatars/*

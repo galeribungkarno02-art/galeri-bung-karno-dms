@@ -90,6 +90,7 @@
       font-size: 1.25rem;
     }
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
 
@@ -130,7 +131,16 @@
         </div>
       </div>
 
-      <hr class="border-light opacity-25 my-3">
+            <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top border-light border-opacity-25">
+        <div class="small">
+          <div class="text-warning fw-semibold"><i class="bi bi-qr-code-scan me-1"></i> QR Verifikasi Acara</div>
+          <div class="text-white-50" style="font-size: 0.72rem;">Ketuk kode QR untuk memperbesar saat pemindaian</div>
+        </div>
+        <div id="ktaQrBox" role="button" title="Ketuk untuk memperbesar QR"
+             style="background:#fff; padding:6px; border-radius:10px; border:2px solid #d4af37; cursor:pointer;">
+        </div>
+      </div>
+      <hr class="border-light opacity-25 my-2">
       <div class="d-flex justify-content-between align-items-center small">
         <span class="text-white-50"><i class="bi bi-shield-check text-warning me-1"></i> Terverifikasi Sistem GBK-DMS</span>
         <span class="text-warning fw-semibold" id="memberJoinDate">2026</span>
@@ -170,6 +180,17 @@
             <i class="bi bi-person-gear me-1"></i> Perbarui Data Pribadi
           </h3>
           <form id="profileForm">
+<div class="mb-3 text-center">
+    <div class="d-inline-block position-relative mb-2">
+      <img id="previewAvatarImg" src="" alt="Pas Foto" class="rounded-circle border border-2 border-danger d-none" style="width:92px;height:92px;object-fit:cover;">
+      <div id="previewAvatarPlaceholder" class="rounded-circle bg-light border border-2 border-danger d-flex align-items-center justify-content-center mx-auto text-danger fw-bold" style="width:92px;height:92px;font-size:1.75rem;"><i class="bi bi-person-bounding-box"></i></div>
+    </div>
+    <div>
+      <label for="inputAvatarFile" class="btn btn-outline-danger btn-sm rounded-pill px-3"><i class="bi bi-camera me-1"></i> Pilih / Ambil Pas Foto</label>
+      <input type="file" id="inputAvatarFile" accept="image/*" class="d-none">
+      <div class="form-text" style="font-size:0.75rem;">Disarankan foto formal 3x4 atau 4x6 (JPG/PNG)</div>
+    </div>
+  </div>
             <div class="mb-3">
               <label class="form-label small fw-semibold">Nama Lengkap</label>
               <input type="text" class="form-control" id="inputFullName" required>
@@ -234,7 +255,77 @@
     return null;
   }
 
-  function renderCard(user, member) {
+        function renderMemberQr(memberNo, displayName) {
+        if (typeof QRCode === 'undefined') return;
+        const verifyUrl = `${window.location.origin}/pages/verify-member.html?code=${encodeURIComponent(memberNo)}`;
+
+        const smallBox = document.getElementById('ktaQrBox');
+        const largeBox = document.getElementById('ktaQrLarge');
+        if (smallBox) {
+          smallBox.innerHTML = '';
+          new QRCode(smallBox, {
+            text: verifyUrl,
+            width: 64,
+            height: 64,
+            colorDark: '#230707',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+          smallBox.onclick = () => {
+            document.getElementById('modalMemberName').textContent = displayName;
+            document.getElementById('modalMemberNo').textContent = memberNo;
+            if (largeBox) {
+              largeBox.innerHTML = '';
+              new QRCode(largeBox, {
+                text: verifyUrl,
+                width: 210,
+                height: 210,
+                colorDark: '#230707',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+              });
+            }
+            const modalEl = document.getElementById('qrZoomModal');
+            if (modalEl && window.bootstrap) {
+              new bootstrap.Modal(modalEl).show();
+            }
+          };
+        }
+      }
+      let selectedPhotoBase64 = null;
+  function applyAvatarPhoto(url, ch) {
+    const w = document.getElementById('avatarWrapper');
+    const img = document.getElementById('previewAvatarImg');
+    const ph = document.getElementById('previewAvatarPlaceholder');
+    if (url) {
+      if (w) w.innerHTML = '<img src="' + url + '" alt="Foto" class="avatar-circle">';
+      if (img && ph) { img.src = url; img.classList.remove('d-none'); ph.classList.add('d-none'); }
+    } else {
+      if (w) w.innerHTML = '<div class="avatar-circle" id="avatarInitial">' + ch + '</div>';
+      if (img && ph) { img.classList.add('d-none'); ph.classList.remove('d-none'); }
+    }
+  }
+  document.getElementById('inputAvatarFile').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = (ev) => {
+      const im = new Image();
+      im.onload = () => {
+        const c = document.createElement('canvas');
+        let w = im.width, h = im.height, m = 600;
+        if (w > m || h > m) { if (w > h) { h = Math.round(h * m / w); w = m; } else { w = Math.round(w * m / h); h = m; } }
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(im, 0, 0, w, h);
+        selectedPhotoBase64 = c.toDataURL('image/jpeg', 0.85);
+        const img = document.getElementById('previewAvatarImg'), ph = document.getElementById('previewAvatarPlaceholder');
+        if (img && ph) { img.src = selectedPhotoBase64; img.classList.remove('d-none'); ph.classList.add('d-none'); }
+      };
+      im.src = ev.target.result;
+    };
+    r.readAsDataURL(f);
+  });
+function renderCard(user, member, avatarUrl = null) {
     const displayName = (member && (member.full_name || member.nama_lengkap))
                      || (user && (user.full_name || user.nama_lengkap || user.username))
                      || 'Anggota Galeri';
@@ -245,9 +336,11 @@
 
     document.getElementById('memberName').textContent = displayName;
     document.getElementById('avatarInitial').textContent = displayName.trim().charAt(0).toUpperCase();
+applyAvatarPhoto(avatarUrl, displayName.trim().charAt(0).toUpperCase());
     document.getElementById('memberNumber').textContent = 'No. Anggota: ' + memberNo;
     document.getElementById('memberStatus').textContent = statusText;
     document.getElementById('memberRegion').textContent = regionText;
+        renderMemberQr(memberNo, displayName);
 
     document.getElementById('inputFullName').value = displayName;
     document.getElementById('inputEmail').value = (user && user.email) || (member && member.email) || '';
@@ -283,7 +376,7 @@
       const json = await res.json();
       if (json.success && json.data) {
         const { user, member, events } = json.data;
-        renderCard(user, member);
+        renderCard(user, member, json.data.avatar_url || null);
         if (events && events.length > 0) {
           eventList.innerHTML = events.map(ev => `
             <div class="list-group-item px-0">
@@ -320,7 +413,8 @@
     const payload = {
       full_name: document.getElementById('inputFullName').value,
       phone: document.getElementById('inputPhone').value,
-      address: document.getElementById('inputAddress').value
+      address: document.getElementById('inputAddress').value,
+photo_base64: selectedPhotoBase64
     };
     const res = await fetch('/api/v1/member-portal/me', {
       method: 'PUT',
@@ -331,7 +425,8 @@
       body: JSON.stringify(payload)
     });
     const data = await res.json();
-    alert(data.message || 'Profil disimpan.');
+    selectedPhotoBase64 = null;
+alert(data.message || 'Profil disimpan.');
     loadMemberPortal();
   });
 
@@ -349,7 +444,23 @@
     });
   }
 </script>
+  <!-- Modal Zoom QR Code untuk Pemindaian di Pintu Masuk Acara -->
+  <div class="modal fade" id="qrZoomModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content rounded-4 border-2 border-warning text-center p-3">
+        <div class="small fw-bold text-danger mb-1">PINDAI VERIFIKASI ANGGOTA</div>
+        <div class="fw-bold text-dark mb-2" id="modalMemberName">-</div>
+        <div class="d-flex justify-content-center my-2">
+          <div id="ktaQrLarge" class="p-2 bg-white border rounded-3"></div>
+        </div>
+        <div class="small fw-semibold text-muted mb-3" id="modalMemberNo">-</div>
+        <button type="button" class="btn btn-danger btn-sm rounded-pill w-100" data-bs-dismiss="modal">Tutup</button>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
+
 
 

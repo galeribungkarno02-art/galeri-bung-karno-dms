@@ -1,58 +1,49 @@
-﻿const db = require('../models');
+const fs = require('fs');
+const path = require('path');
+const db = require('../models');
+
+const AVATAR_DIR = path.join(__dirname, '../../frontend/uploads/avatars');
+if (!fs.existsSync(AVATAR_DIR)) fs.mkdirSync(AVATAR_DIR, { recursive: true });
+
+function getSavedAvatarUrl(userId, member) {
+  if (member) {
+    const dbPhoto = member.photo_url || member.avatar_url || member.foto || member.photo;
+    if (dbPhoto) return dbPhoto;
+  }
+  for (const ext of ['jpg', 'jpeg', 'png', 'webp']) {
+    const fp = path.join(AVATAR_DIR, 'member-' + userId + '.' + ext);
+    if (fs.existsSync(fp)) return '/uploads/avatars/member-' + userId + '.' + ext + '?v=' + Math.floor(fs.statSync(fp).mtimeMs);
+  }
+  return null;
+}
 
 exports.getMyPortalData = async (req, res) => {
   try {
     const userId = req.user && (req.user.id || req.user.userId);
-    if (!userId) {
-      return res.status(401).json({ success: false, message: 'Sesi pengguna tidak valid.' });
-    }
-
+    if (!userId) return res.status(401).json({ success: false, message: 'Sesi pengguna tidak valid.' });
     const UserModel = db.User || db.users;
     const MemberModel = db.Member || db.members;
     const EventModel = db.Event || db.events;
 
-    let user = null;
-    if (UserModel) {
-      user = await UserModel.findByPk(userId, {
-        attributes: { exclude: ['password', 'password_hash'] }
-      });
-    }
-
-    if (!user) {
-      return res.status(404).json({ success: false, message: 'Data akun tidak ditemukan.' });
-    }
+    const user = UserModel ? await UserModel.findByPk(userId, { attributes: { exclude: ['password', 'password_hash'] } }) : null;
+    if (!user) return res.status(404).json({ success: false, message: 'Data akun tidak ditemukan.' });
 
     let member = null;
     if (MemberModel) {
       const whereClause = [];
-      if (MemberModel.rawAttributes && MemberModel.rawAttributes.user_id) {
-        whereClause.push({ user_id: userId });
-      }
-      if (user.email && MemberModel.rawAttributes && MemberModel.rawAttributes.email) {
-        whereClause.push({ email: user.email });
-      }
-      if (whereClause.length > 0) {
-        member = await MemberModel.findOne({
-          where: { [db.Sequelize.Op.or]: whereClause }
-        });
-      }
+      if (MemberModel.rawAttributes && MemberModel.rawAttributes.user_id) whereClause.push({ user_id: userId });
+      if (user.email && MemberModel.rawAttributes && MemberModel.rawAttributes.email) whereClause.push({ email: user.email });
+      if (whereClause.length > 0) member = await MemberModel.findOne({ where: { [db.Sequelize.Op.or]: whereClause } });
     }
 
     let events = [];
     if (EventModel) {
       const orderCol = (EventModel.rawAttributes && EventModel.rawAttributes.event_date) ? 'event_date' : 'id';
-      events = await EventModel.findAll({
-        order: [[orderCol, 'DESC']],
-        limit: 5
-      });
+      events = await EventModel.findAll({ order: [[orderCol, 'DESC']], limit: 5 });
     }
 
-    return res.json({
-      success: true,
-      data: { user, member, events }
-    });
+    return res.json({ success: true, data: { user, member, events, avatar_url: getSavedAvatarUrl(userId, member) } });
   } catch (err) {
-    console.error('Error getMyPortalData:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 };
@@ -60,19 +51,26 @@ exports.getMyPortalData = async (req, res) => {
 exports.updateMyProfile = async (req, res) => {
   try {
     const userId = req.user && (req.user.id || req.user.userId);
-    const { full_name, phone, address } = req.body;
+    const { full_name, phone, address, photo_base64 } = req.body;
     const UserModel = db.User || db.users;
     const MemberModel = db.Member || db.members;
 
     const user = await UserModel.findByPk(userId);
-    if (!user) {
-      return res.status(404).json({ success: false, message: 'Pengguna tidak ditemukan.' });
+    if (!user) return res.status(404).json({ success: false, message: 'Pengguna tidak ditemukan.' });
+
+    let savedPhotoUrl = null;
+    if (photo_base64 && typeof photo_base64 === 'string' && photo_base64.startsWith('data:image/')) {
+      const matches = photo_base64.match(/^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/);
+      if (!matches) return res.status(400).json({ success: false, message: 'Format gambar harus JPG, PNG, atau WEBP.' });
+      const ext = matches[1] === 'jpeg' ? 'jpg' : matches[1];
+      const fileName = 'member-' + userId + '.' + ext;
+      fs.writeFileSync(path.join(AVATAR_DIR, fileName), Buffer.from(matches[2], 'base64'));
+      savedPhotoUrl = '/uploads/avatars/' + fileName + '?v=' + Date.now();
     }
 
-    if (full_name && UserModel.rawAttributes.full_name) {
-      user.full_name = full_name.trim();
-      await user.save();
-    }
+    if (full_name && UserModel.rawAttributes.full_name) user.full_name = full_name.trim();
+    if (savedPhotoUrl && UserModel.rawAttributes.avatar_url) user.avatar_url = savedPhotoUrl;
+    await user.save();
 
     if (MemberModel && user.email) {
       const member = await MemberModel.findOne({ where: { email: user.email } });
@@ -80,13 +78,54 @@ exports.updateMyProfile = async (req, res) => {
         if (full_name && MemberModel.rawAttributes.full_name) member.full_name = full_name.trim();
         if (phone !== undefined && MemberModel.rawAttributes.phone) member.phone = phone.trim();
         if (address !== undefined && MemberModel.rawAttributes.address) member.address = address.trim();
+        if (savedPhotoUrl) {
+          if (MemberModel.rawAttributes.photo_url) member.photo_url = savedPhotoUrl;
+          else if (MemberModel.rawAttributes.foto) member.foto = savedPhotoUrl;
+        }
         await member.save();
       }
     }
-
-    return res.json({ success: true, message: 'Profil anggota berhasil diperbarui.' });
+    return res.json({ success: true, message: 'Profil dan pas foto berhasil diperbarui.', avatar_url: savedPhotoUrl });
   } catch (err) {
-    console.error('Error updateMyProfile:', err);
     return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+exports.verifyMemberPublic = async (req, res) => {
+  try {
+    const rawCode = decodeURIComponent(req.params.code || '').trim();
+    if (!rawCode) return res.status(400).json({ success: false, message: 'Kode anggota tidak valid.' });
+    const UserModel = db.User || db.users;
+    const MemberModel = db.Member || db.members;
+
+    let member = null;
+    if (MemberModel) {
+      const orConditions = [];
+      if (MemberModel.rawAttributes.member_code) orConditions.push({ member_code: rawCode });
+      if (MemberModel.rawAttributes.registration_number) orConditions.push({ registration_number: rawCode });
+      if (MemberModel.rawAttributes.no_anggota) orConditions.push({ no_anggota: rawCode });
+      if (orConditions.length > 0) member = await MemberModel.findOne({ where: { [db.Sequelize.Op.or]: orConditions } });
+    }
+
+    let user = null;
+    if (!member && UserModel && rawCode.toUpperCase().startsWith('GBK-')) {
+      const numericId = parseInt(rawCode.replace(/[^0-9]/g, ''), 10);
+      if (!isNaN(numericId)) user = await UserModel.findByPk(numericId, { attributes: ['id', 'username', 'full_name', 'status', 'created_at'] });
+    }
+
+    if (!member && !user) return res.status(404).json({ success: false, message: 'Data keanggotaan tidak ditemukan.' });
+
+    const targetId = (member && member.user_id) || (user && user.id) || (member && member.id);
+    const displayName = (member && (member.full_name || member.nama_lengkap)) || (user && (user.full_name || user.username)) || 'Anggota Galeri';
+    const memberNo = (member && (member.member_code || member.registration_number || member.no_anggota)) || ('GBK-' + String(user.id).padStart(4, '0'));
+    const status = ((member && member.status) || (user && user.status) || 'AKTIF').toUpperCase();
+    const region = (member && (member.address || member.alamat)) || 'Desa Bumi Jawa, Lampung Timur';
+
+    return res.json({
+      success: true,
+      data: { member_code: memberNo, full_name: displayName, status, region, avatar_url: targetId ? getSavedAvatarUrl(targetId, member) : null, verified_at: new Date().toISOString() }
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Gagal memverifikasi keanggotaan.' });
   }
 };
