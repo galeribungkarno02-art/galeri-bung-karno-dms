@@ -302,7 +302,7 @@
         ].join('\n');
         const waBtn = document.getElementById('btnWaConfirm');
         if (waBtn) {
-          waBtn.href = 'https://wa.me/6281369859363?text=' + encodeURIComponent(waText);
+          waBtn.href = 'https://wa.me/6281369859363?text=' + encodeURIComponent(waText + "\n\n*Kelengkapan Dokumen:*\n" + buildRegDocsSummary());
         }
         document.getElementById('registerForm').classList.add('d-none');
         document.getElementById('registerSuccessBox').classList.remove('d-none');
@@ -314,6 +314,20 @@
     });
   
 
+    
+    function buildRegDocsSummary() {
+      const labels = [
+        { key: 'ktp', name: 'KTP' },
+        { key: 'npwp', name: 'NPWP' },
+        { key: 'kk', name: 'Kartu Keluarga (KK)' },
+        { key: 'buku_rekening', name: 'Buku Rekening' }
+      ];
+      return labels.map(item => {
+        const uploaded = Boolean(typeof regDocumentsBase64 !== 'undefined' && regDocumentsBase64[item.key]);
+        return (uploaded ? '✅ ' : '⏳ ') + item.name + ': ' + (uploaded ? 'Sudah Dilampirkan' : 'Menyusul');
+      }).join('\n');
+    }
+  
     let regDocumentsBase64 = {};
 
     document.querySelectorAll('.reg-doc-input').forEach(inp => {
