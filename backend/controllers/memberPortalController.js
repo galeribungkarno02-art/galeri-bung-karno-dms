@@ -197,3 +197,99 @@ exports.verifyMemberPublic = async (req, res) => {
     return res.status(500).json({ success: false, message: 'Gagal memverifikasi keanggotaan.' });
   }
 };
+
+
+exports.registerMemberPublic = async (req, res) => {
+  try {
+    const { full_name, email, phone, address, password, photo_base64 } = req.body;
+    if (!full_name || !email || !phone || !password) {
+      return res.status(400).json({ success: false, message: 'Nama lengkap, email, nomor WhatsApp, dan kata sandi wajib diisi.' });
+    }
+
+    const UserModel = db.User || db.users;
+    const MemberModel = db.Member || db.members;
+    const RoleModel = db.Role || db.roles;
+
+    const cleanEmail = email.trim().toLowerCase();
+    const existingUser = UserModel ? await UserModel.findOne({ where: { email: cleanEmail } }) : null;
+    if (existingUser) {
+      return res.status(409).json({ success: false, message: 'Email sudah terdaftar. Silakan gunakan halaman Masuk (Login).' });
+    }
+
+    let hashedPassword = password;
+    try {
+      const bcrypt = require('bcryptjs');
+      hashedPassword = await bcrypt.hash(password, 10);
+    } catch (e1) {
+      try {
+        const bcrypt = require('bcrypt');
+        hashedPassword = await bcrypt.hash(password, 10);
+      } catch (e2) {}
+    }
+
+    let memberRoleId = null;
+    if (RoleModel) {
+      const mRole = await RoleModel.findOne({
+        where: {
+          [db.Sequelize.Op.or]: [
+            ...(RoleModel.rawAttributes.slug ? [{ slug: 'anggota' }, { slug: 'member' }] : []),
+            ...(RoleModel.rawAttributes.name ? [{ name: 'Anggota' }, { name: 'Member' }] : [])
+          ]
+        }
+      });
+      if (mRole) memberRoleId = mRole.id;
+    }
+
+    const userPayload = {
+      username: cleanEmail.split('@')[0] + '_' + Math.floor(100 + Math.random() * 900),
+      email: cleanEmail,
+      full_name: full_name.trim(),
+      status: 'pending'
+    };
+    if (UserModel.rawAttributes.password_hash) userPayload.password_hash = hashedPassword;
+    if (UserModel.rawAttributes.password) userPayload.password = hashedPassword;
+    if (memberRoleId && UserModel.rawAttributes.role_id) userPayload.role_id = memberRoleId;
+    if (UserModel.rawAttributes.role) userPayload.role = 'anggota';
+
+    const newUser = await UserModel.create(userPayload);
+    const regCode = 'GBK-2026-' + String(newUser.id).padStart(4, '0');
+
+    let savedPhotoUrl = null;
+    if (photo_base64) {
+      const savedAvatar = saveBase64File(AVATAR_DIR, 'member-' + newUser.id, photo_base64);
+      if (savedAvatar) savedPhotoUrl = '/uploads/avatars/' + savedAvatar;
+    }
+
+    if (savedPhotoUrl && UserModel.rawAttributes.avatar_url) {
+      newUser.avatar_url = savedPhotoUrl;
+      await newUser.save();
+    }
+
+    if (MemberModel) {
+      const memberPayload = {
+        user_id: newUser.id,
+        full_name: full_name.trim(),
+        email: cleanEmail,
+        phone: phone.trim(),
+        address: (address || '').trim(),
+        status: 'pending'
+      };
+      if (MemberModel.rawAttributes.member_code) memberPayload.member_code = regCode;
+      if (MemberModel.rawAttributes.registration_number) memberPayload.registration_number = regCode;
+      if (MemberModel.rawAttributes.no_anggota) memberPayload.no_anggota = regCode;
+      if (savedPhotoUrl) {
+        if (MemberModel.rawAttributes.photo_url) memberPayload.photo_url = savedPhotoUrl;
+        else if (MemberModel.rawAttributes.foto) memberPayload.foto = savedPhotoUrl;
+      }
+      await MemberModel.create(memberPayload);
+    }
+
+    return res.status(201).json({
+      success: true,
+      message: 'Pendaftaran berhasil dikirim.',
+      data: { registration_code: regCode, email: cleanEmail }
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
