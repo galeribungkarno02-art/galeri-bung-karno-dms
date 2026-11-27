@@ -11,3 +11,5 @@ storage/uploads/*
 Thumbs.db
 
 frontend/uploads/avatars/*
+
+frontend/uploads/documents/*

@@ -214,6 +214,91 @@
               <label class="form-label small fw-semibold">Alamat Domisili</label>
               <textarea class="form-control" id="inputAddress" rows="2" placeholder="Desa / Kecamatan / Kabupaten"></textarea>
             </div>
+            
+            <hr class="my-3">
+            <div id="docUploadSection" class="mb-3">
+              <div class="small fw-bold text-danger mb-1"><i class="bi bi-folder-check me-1"></i> Dokumen Administrasi Keanggotaan</div>
+              <div class="text-muted mb-3" style="font-size:0.75rem;">Unggah foto jelas atau PDF (maks. 5MB per berkas) untuk verifikasi administrasi.</div>
+
+              <div class="row g-2">
+                <!-- 1. KTP -->
+                <div class="col-6">
+                  <div class="border rounded-3 p-2 bg-light h-100 d-flex flex-column justify-content-between">
+                    <div>
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-semibold small text-dark">1. Foto KTP</span>
+                        <span id="badge_ktp" class="badge bg-secondary" style="font-size:0.65rem;">Belum Ada</span>
+                      </div>
+                      <div id="preview_ktp" class="mb-2 text-center"></div>
+                    </div>
+                    <div>
+                      <label for="file_ktp" class="btn btn-outline-danger btn-sm w-100 py-1" style="font-size:0.75rem;">
+                        <i class="bi bi-upload me-1"></i> Unggah KTP
+                      </label>
+                      <input type="file" id="file_ktp" accept="image/*,application/pdf" class="d-none doc-file-input" data-doc-type="ktp">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 2. NPWP -->
+                <div class="col-6">
+                  <div class="border rounded-3 p-2 bg-light h-100 d-flex flex-column justify-content-between">
+                    <div>
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-semibold small text-dark">2. Foto NPWP</span>
+                        <span id="badge_npwp" class="badge bg-secondary" style="font-size:0.65rem;">Belum Ada</span>
+                      </div>
+                      <div id="preview_npwp" class="mb-2 text-center"></div>
+                    </div>
+                    <div>
+                      <label for="file_npwp" class="btn btn-outline-danger btn-sm w-100 py-1" style="font-size:0.75rem;">
+                        <i class="bi bi-upload me-1"></i> Unggah NPWP
+                      </label>
+                      <input type="file" id="file_npwp" accept="image/*,application/pdf" class="d-none doc-file-input" data-doc-type="npwp">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 3. Kartu Keluarga (KK) -->
+                <div class="col-6">
+                  <div class="border rounded-3 p-2 bg-light h-100 d-flex flex-column justify-content-between">
+                    <div>
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-semibold small text-dark">3. Kartu Keluarga</span>
+                        <span id="badge_kk" class="badge bg-secondary" style="font-size:0.65rem;">Belum Ada</span>
+                      </div>
+                      <div id="preview_kk" class="mb-2 text-center"></div>
+                    </div>
+                    <div>
+                      <label for="file_kk" class="btn btn-outline-danger btn-sm w-100 py-1" style="font-size:0.75rem;">
+                        <i class="bi bi-upload me-1"></i> Unggah KK
+                      </label>
+                      <input type="file" id="file_kk" accept="image/*,application/pdf" class="d-none doc-file-input" data-doc-type="kk">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 4. Buku Rekening -->
+                <div class="col-6">
+                  <div class="border rounded-3 p-2 bg-light h-100 d-flex flex-column justify-content-between">
+                    <div>
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-semibold small text-dark">4. Buku Rekening</span>
+                        <span id="badge_buku_rekening" class="badge bg-secondary" style="font-size:0.65rem;">Belum Ada</span>
+                      </div>
+                      <div id="preview_buku_rekening" class="mb-2 text-center"></div>
+                    </div>
+                    <div>
+                      <label for="file_buku_rekening" class="btn btn-outline-danger btn-sm w-100 py-1" style="font-size:0.75rem;">
+                        <i class="bi bi-upload me-1"></i> Buku Rekening
+                      </label>
+                      <input type="file" id="file_buku_rekening" accept="image/*,application/pdf" class="d-none doc-file-input" data-doc-type="buku_rekening">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+  
             <button type="submit" class="btn btn-danger w-100 fw-semibold rounded-pill">
               <i class="bi bi-save me-1"></i> Simpan Perubahan Profil
             </button>
@@ -300,6 +385,73 @@
         }
       }
       let selectedPhotoBase64 = null;
+        selectedDocumentsBase64 = {};
+
+    let selectedDocumentsBase64 = {};
+
+    function renderDocumentPreviews(docsObj) {
+      if (!docsObj) return;
+      ['ktp', 'npwp', 'kk', 'buku_rekening'].forEach(type => {
+        const url = docsObj[type];
+        const badge = document.getElementById('badge_' + type);
+        const box = document.getElementById('preview_' + type);
+        if (!badge || !box) return;
+        if (url) {
+          badge.className = 'badge bg-success';
+          badge.textContent = 'Tersimpan';
+          if (url.toLowerCase().includes('.pdf') || url.startsWith('data:application/pdf')) {
+            box.innerHTML = '<a href="' + url + '" target="_blank" class="btn btn-link btn-sm p-0 text-danger text-decoration-none" style="font-size:0.75rem;"><i class="bi bi-file-earmark-pdf-fill me-1"></i>Lihat PDF</a>';
+          } else {
+            box.innerHTML = '<a href="' + url + '" target="_blank"><img src="' + url + '" alt="' + type + '" class="rounded border" style="width:100%;height:68px;object-fit:cover;"></a>';
+          }
+        }
+      });
+    }
+
+    document.querySelectorAll('.doc-file-input').forEach(inp => {
+      inp.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        const docType = e.target.getAttribute('data-doc-type');
+        if (!file || !docType) return;
+
+        const badge = document.getElementById('badge_' + docType);
+        const box = document.getElementById('preview_' + docType);
+
+        if (file.type === 'application/pdf') {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            selectedDocumentsBase64[docType] = ev.target.result;
+            if (badge) { badge.className = 'badge bg-warning text-dark'; badge.textContent = 'Siap Simpan'; }
+            if (box) { box.innerHTML = '<span class="small text-dark"><i class="bi bi-file-earmark-pdf text-danger me-1"></i>' + file.name.slice(0, 16) + '</span>'; }
+          };
+          reader.readAsDataURL(file);
+          return;
+        }
+
+        // Kompresi gambar dokumen agar terbaca jelas namun ringan diunggah dari HP
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width, h = img.height, max = 1280;
+            if (w > max || h > max) {
+              if (w > h) { h = Math.round(h * max / w); w = max; }
+              else { w = Math.round(w * max / h); h = max; }
+            }
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            selectedDocumentsBase64[docType] = dataUrl;
+            if (badge) { badge.className = 'badge bg-warning text-dark'; badge.textContent = 'Siap Simpan'; }
+            if (box) { box.innerHTML = '<img src="' + dataUrl + '" alt="Pratinjau" class="rounded border" style="width:100%;height:68px;object-fit:cover;">'; }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+  
   function applyAvatarPhoto(url, ch) {
     const w = document.getElementById('avatarWrapper');
     const img = document.getElementById('previewAvatarImg');
@@ -384,6 +536,7 @@ applyAvatarPhoto(avatarUrl, displayName.trim().charAt(0).toUpperCase());
       if (json.success && json.data) {
         const { user, member, events } = json.data;
         renderCard(user, member, json.data.avatar_url || null);
+            renderDocumentPreviews(json.data.documents || {});
         if (events && events.length > 0) {
           eventList.innerHTML = events.map(ev => `
             <div class="list-group-item px-0">
@@ -421,7 +574,8 @@ applyAvatarPhoto(avatarUrl, displayName.trim().charAt(0).toUpperCase());
       full_name: document.getElementById('inputFullName').value,
       phone: document.getElementById('inputPhone').value,
       address: document.getElementById('inputAddress').value,
-photo_base64: selectedPhotoBase64
+photo_base64: selectedPhotoBase64,
+          documents_base64: selectedDocumentsBase64
     };
     const res = await fetch('/api/v1/member-portal/me', {
       method: 'PUT',

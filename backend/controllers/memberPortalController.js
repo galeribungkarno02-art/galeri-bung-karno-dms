@@ -3,7 +3,11 @@ const path = require('path');
 const db = require('../models');
 
 const AVATAR_DIR = path.join(__dirname, '../../frontend/uploads/avatars');
+const DOC_DIR = path.join(__dirname, '../../frontend/uploads/documents');
 if (!fs.existsSync(AVATAR_DIR)) fs.mkdirSync(AVATAR_DIR, { recursive: true });
+if (!fs.existsSync(DOC_DIR)) fs.mkdirSync(DOC_DIR, { recursive: true });
+
+const DOC_TYPES = ['ktp', 'npwp', 'kk', 'buku_rekening'];
 
 function getSavedAvatarUrl(userId, member) {
   if (member) {
@@ -15,6 +19,43 @@ function getSavedAvatarUrl(userId, member) {
     if (fs.existsSync(fp)) return '/uploads/avatars/member-' + userId + '.' + ext + '?v=' + Math.floor(fs.statSync(fp).mtimeMs);
   }
   return null;
+}
+
+function getSavedDocuments(userId, member) {
+  const docs = {};
+  for (const type of DOC_TYPES) {
+    let foundUrl = null;
+    if (member) {
+      const col = member[type + '_url'] || member['foto_' + type] || member[type + '_file'];
+      if (col) foundUrl = col;
+    }
+    if (!foundUrl) {
+      for (const ext of ['jpg', 'jpeg', 'png', 'webp', 'pdf']) {
+        const fp = path.join(DOC_DIR, 'member-' + userId + '-' + type + '.' + ext);
+        if (fs.existsSync(fp)) {
+          foundUrl = '/uploads/documents/member-' + userId + '-' + type + '.' + ext + '?v=' + Math.floor(fs.statSync(fp).mtimeMs);
+          break;
+        }
+      }
+    }
+    docs[type] = foundUrl;
+  }
+  return docs;
+}
+
+function saveBase64File(targetDir, baseName, dataUri) {
+  if (!dataUri || typeof dataUri !== 'string') return null;
+  const matches = dataUri.match(/^data:(image\/(?:png|jpeg|jpg|webp)|application\/pdf);base64,(.+)$/);
+  if (!matches) return null;
+  const mime = matches[1];
+  let ext = 'jpg';
+  if (mime === 'application/pdf') ext = 'pdf';
+  else if (mime.includes('png')) ext = 'png';
+  else if (mime.includes('webp')) ext = 'webp';
+
+  const fileName = baseName + '.' + ext;
+  fs.writeFileSync(path.join(targetDir, fileName), Buffer.from(matches[2], 'base64'));
+  return fileName + '?v=' + Date.now();
 }
 
 exports.getMyPortalData = async (req, res) => {
@@ -42,7 +83,16 @@ exports.getMyPortalData = async (req, res) => {
       events = await EventModel.findAll({ order: [[orderCol, 'DESC']], limit: 5 });
     }
 
-    return res.json({ success: true, data: { user, member, events, avatar_url: getSavedAvatarUrl(userId, member) } });
+    return res.json({
+      success: true,
+      data: {
+        user,
+        member,
+        events,
+        avatar_url: getSavedAvatarUrl(userId, member),
+        documents: getSavedDocuments(userId, member)
+      }
+    });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
   }
@@ -51,7 +101,7 @@ exports.getMyPortalData = async (req, res) => {
 exports.updateMyProfile = async (req, res) => {
   try {
     const userId = req.user && (req.user.id || req.user.userId);
-    const { full_name, phone, address, photo_base64 } = req.body;
+    const { full_name, phone, address, photo_base64, documents_base64 } = req.body;
     const UserModel = db.User || db.users;
     const MemberModel = db.Member || db.members;
 
@@ -59,13 +109,19 @@ exports.updateMyProfile = async (req, res) => {
     if (!user) return res.status(404).json({ success: false, message: 'Pengguna tidak ditemukan.' });
 
     let savedPhotoUrl = null;
-    if (photo_base64 && typeof photo_base64 === 'string' && photo_base64.startsWith('data:image/')) {
-      const matches = photo_base64.match(/^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/);
-      if (!matches) return res.status(400).json({ success: false, message: 'Format gambar harus JPG, PNG, atau WEBP.' });
-      const ext = matches[1] === 'jpeg' ? 'jpg' : matches[1];
-      const fileName = 'member-' + userId + '.' + ext;
-      fs.writeFileSync(path.join(AVATAR_DIR, fileName), Buffer.from(matches[2], 'base64'));
-      savedPhotoUrl = '/uploads/avatars/' + fileName + '?v=' + Date.now();
+    if (photo_base64) {
+      const savedAvatar = saveBase64File(AVATAR_DIR, 'member-' + userId, photo_base64);
+      if (savedAvatar) savedPhotoUrl = '/uploads/avatars/' + savedAvatar;
+    }
+
+    const savedDocs = {};
+    if (documents_base64 && typeof documents_base64 === 'object') {
+      for (const type of DOC_TYPES) {
+        if (documents_base64[type]) {
+          const savedDocName = saveBase64File(DOC_DIR, 'member-' + userId + '-' + type, documents_base64[type]);
+          if (savedDocName) savedDocs[type] = '/uploads/documents/' + savedDocName;
+        }
+      }
     }
 
     if (full_name && UserModel.rawAttributes.full_name) user.full_name = full_name.trim();
@@ -82,10 +138,22 @@ exports.updateMyProfile = async (req, res) => {
           if (MemberModel.rawAttributes.photo_url) member.photo_url = savedPhotoUrl;
           else if (MemberModel.rawAttributes.foto) member.foto = savedPhotoUrl;
         }
+        for (const type of DOC_TYPES) {
+          if (savedDocs[type]) {
+            if (MemberModel.rawAttributes[type + '_url']) member[type + '_url'] = savedDocs[type];
+            else if (MemberModel.rawAttributes['foto_' + type]) member['foto_' + type] = savedDocs[type];
+          }
+        }
         await member.save();
       }
     }
-    return res.json({ success: true, message: 'Profil dan pas foto berhasil diperbarui.', avatar_url: savedPhotoUrl });
+
+    return res.json({
+      success: true,
+      message: 'Profil, pas foto, dan berkas dokumen berhasil diperbarui.',
+      avatar_url: savedPhotoUrl,
+      documents: savedDocs
+    });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
   }
@@ -127,130 +195,5 @@ exports.verifyMemberPublic = async (req, res) => {
     });
   } catch (err) {
     return res.status(500).json({ success: false, message: 'Gagal memverifikasi keanggotaan.' });
-  }
-};
-
-
-exports.registerMemberPublic = async (req, res) => {
-  try {
-    const { full_name, nik, email, phone, address, birth_place, birth_date, occupation, password, photo_base64 } = req.body;
-    if (!full_name || !email || !phone) {
-      return res.status(400).json({ success: false, message: 'Nama lengkap, email, dan nomor WhatsApp wajib diisi.' });
-    }
-
-    const cleanEmail = email.trim().toLowerCase();
-    const UserModel = db.User || db.users;
-    const MemberModel = db.Member || db.members;
-    const RoleModel = db.Role || db.roles;
-
-    // Cek apakah email sudah terdaftar di User atau Member
-    if (UserModel) {
-      const existingUser = await UserModel.findOne({ where: { email: cleanEmail } });
-      if (existingUser) {
-        return res.status(409).json({ success: false, message: 'Email ini sudah terdaftar. Silakan langsung masuk (Login).' });
-      }
-    }
-    if (MemberModel && MemberModel.rawAttributes && MemberModel.rawAttributes.email) {
-      const existingMember = await MemberModel.findOne({ where: { email: cleanEmail } });
-      if (existingMember) {
-        return res.status(409).json({ success: false, message: 'Email ini sudah terdaftar dalam data keanggotaan.' });
-      }
-    }
-
-    // Buat akun User dengan status pending/active terbatas agar bisa login memantau status
-    let createdUser = null;
-    if (UserModel) {
-      const baseUsername = cleanEmail.split('@')[0].replace(/[^a-z0-9._]/g, '') + '_' + Math.floor(100 + Math.random() * 900);
-      const rawPass = (password && password.trim().length >= 6) ? password.trim() : 'GbkAnggota2026';
-      let hashedPassword = rawPass;
-      try {
-        const bcrypt = require('bcryptjs');
-        hashedPassword = await bcrypt.hash(rawPass, 10);
-      } catch (e) {
-        try {
-          const bcryptNative = require('bcrypt');
-          hashedPassword = await bcryptNative.hash(rawPass, 10);
-        } catch (e2) {}
-      }
-
-      const userPayload = {
-        username: baseUsername,
-        email: cleanEmail,
-        full_name: full_name.trim(),
-        status: 'pending'
-      };
-      if (UserModel.rawAttributes.password) userPayload.password = hashedPassword;
-      if (UserModel.rawAttributes.password_hash) userPayload.password_hash = hashedPassword;
-
-      createdUser = await UserModel.create(userPayload);
-
-      // Kaitkan ke role anggota / viewer non-admin jika tabel Role tersedia
-      if (RoleModel && createdUser.addRole) {
-        const memberRole = await RoleModel.findOne({
-          where: { [db.Sequelize.Op.or]: [{ slug: 'member' }, { slug: 'anggota' }, { slug: 'viewer' }] }
-        });
-        if (memberRole) await createdUser.addRole(memberRole);
-      }
-    }
-
-    // Simpan file pas foto ke frontend/uploads/avatars
-    let savedPhotoUrl = null;
-    const fileKey = createdUser ? ('member-' + createdUser.id) : ('reg-' + Date.now());
-    if (photo_base64 && typeof photo_base64 === 'string' && photo_base64.startsWith('data:image/')) {
-      const matches = photo_base64.match(/^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/);
-      if (matches) {
-        const ext = matches[1] === 'jpeg' ? 'jpg' : matches[1];
-        const fileName = fileKey + '.' + ext;
-        fs.writeFileSync(path.join(AVATAR_DIR, fileName), Buffer.from(matches[2], 'base64'));
-        savedPhotoUrl = '/uploads/avatars/' + fileName + '?v=' + Date.now();
-      }
-    }
-
-    if (createdUser && savedPhotoUrl && UserModel.rawAttributes.avatar_url) {
-      createdUser.avatar_url = savedPhotoUrl;
-      await createdUser.save();
-    }
-
-    // Simpan ke tabel Members dengan status pending agar muncul di menu Verifikasi Admin
-    const regCode = 'GBK-' + new Date().getFullYear() + '-' + String(createdUser ? createdUser.id : Math.floor(1000 + Math.random() * 9000)).padStart(4, '0');
-    if (MemberModel) {
-      const attrs = MemberModel.rawAttributes || {};
-      const mPayload = {};
-      if (attrs.user_id && createdUser) mPayload.user_id = createdUser.id;
-      if (attrs.member_code) mPayload.member_code = regCode;
-      if (attrs.registration_number) mPayload.registration_number = regCode;
-      if (attrs.no_anggota) mPayload.no_anggota = regCode;
-      if (attrs.full_name) mPayload.full_name = full_name.trim();
-      if (attrs.nama_lengkap) mPayload.nama_lengkap = full_name.trim();
-      if (attrs.nik && nik) mPayload.nik = nik.trim();
-      if (attrs.email) mPayload.email = cleanEmail;
-      if (attrs.phone) mPayload.phone = phone.trim();
-      if (attrs.no_hp) mPayload.no_hp = phone.trim();
-      if (attrs.address && address) mPayload.address = address.trim();
-      if (attrs.alamat && address) mPayload.alamat = address.trim();
-      if (attrs.birth_place && birth_place) mPayload.birth_place = birth_place.trim();
-      if (attrs.birth_date && birth_date) mPayload.birth_date = birth_date;
-      if (attrs.occupation && occupation) mPayload.occupation = occupation.trim();
-      if (attrs.status) mPayload.status = 'pending';
-      if (savedPhotoUrl) {
-        if (attrs.photo_url) mPayload.photo_url = savedPhotoUrl;
-        else if (attrs.foto) mPayload.foto = savedPhotoUrl;
-      }
-      await MemberModel.create(mPayload);
-    }
-
-    return res.status(201).json({
-      success: true,
-      message: 'Pendaftaran berhasil dikirim dan sedang menunggu verifikasi Admin Sekretariat.',
-      data: {
-        registration_code: regCode,
-        full_name: full_name.trim(),
-        email: cleanEmail,
-        status: 'PENDING'
-      }
-    });
-  } catch (err) {
-    console.error('Error registerMemberPublic:', err);
-    return res.status(500).json({ success: false, message: 'Gagal memproses pendaftaran: ' + err.message });
   }
 };
