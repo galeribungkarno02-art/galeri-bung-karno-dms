@@ -293,3 +293,53 @@ exports.registerMemberPublic = async (req, res) => {
     return res.status(500).json({ success: false, message: err.message });
   }
 };
+
+
+exports.getMemberDocumentsForAdmin = async (req, res) => {
+  try {
+    const memberId = parseInt(req.params.memberId, 10);
+    if (isNaN(memberId)) {
+      return res.status(400).json({ success: false, message: 'ID Anggota tidak valid.' });
+    }
+
+    const MemberModel = db.Member || db.members;
+    const UserModel = db.User || db.users;
+
+    const member = MemberModel ? await MemberModel.findByPk(memberId) : null;
+    let userId = member && member.user_id ? member.user_id : null;
+
+    if (!userId && member && member.email && UserModel) {
+      const u = await UserModel.findOne({ where: { email: member.email } });
+      if (u) userId = u.id;
+    }
+
+    const idsToCheck = [userId, memberId].filter(Boolean);
+    const docs = { ktp: null, npwp: null, kk: null, buku_rekening: null };
+
+    for (const type of DOC_TYPES) {
+      if (member) {
+        const col = member[type + '_url'] || member['foto_' + type] || member[type + '_file'];
+        if (col) {
+          docs[type] = col;
+          continue;
+        }
+      }
+      for (const idVal of idsToCheck) {
+        let found = false;
+        for (const ext of ['jpg', 'jpeg', 'png', 'webp', 'pdf']) {
+          const fp = path.join(DOC_DIR, 'member-' + idVal + '-' + type + '.' + ext);
+          if (fs.existsSync(fp)) {
+            docs[type] = '/uploads/documents/member-' + idVal + '-' + type + '.' + ext + '?v=' + Math.floor(fs.statSync(fp).mtimeMs);
+            found = true;
+            break;
+          }
+        }
+        if (found) break;
+      }
+    }
+
+    return res.json({ success: true, data: docs });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};

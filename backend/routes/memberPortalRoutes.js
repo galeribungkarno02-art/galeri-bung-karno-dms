@@ -11,5 +11,7 @@ router.get('/verify/:code', memberPortalController.verifyMemberPublic);
 
 router.post('/register', memberPortalController.registerMemberPublic);
 
+router.get('/admin-docs/:memberId', memberPortalController.getMemberDocumentsForAdmin);
+
 module.exports = router;
 
