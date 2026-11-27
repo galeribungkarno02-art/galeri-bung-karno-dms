@@ -14,6 +14,33 @@
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#7a1c1c">
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
+
+  <style id="gbk-modal-scroll-fix">
+    .modal-content,
+    .modal-box,
+    .modal-container {
+      max-height: 92vh !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    .modal-body,
+    .modal-content > form,
+    .modal-box > form,
+    .modal-container > form {
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      max-height: calc(92vh - 65px) !important;
+      overscroll-behavior: contain;
+    }
+    /* Cegah scrollbar kedua di dalam form/kolom */
+    .modal-body form,
+    .modal-body .row,
+    .modal-body [class*="col-"] {
+      overflow-y: visible !important;
+      max-height: none !important;
+    }
+  </style>
 </head>
 <body>
   <div id="gbk-global-loader">
@@ -60,7 +87,7 @@
   </div>
 
   <div class="modal fade" id="memberModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-dialog modal-xl">
       <div class="modal-content">
         <div class="modal-header" style="background-color: var(--gbk-maroon); color: #fff;">
           <h5 class="modal-title h6 fw-bold" id="memberModalTitle">Formulir Pendaftaran Anggota Baru</h5>
