@@ -9,5 +9,7 @@ router.put('/me', authGuard, memberPortalController.updateMyProfile);
 
 router.get('/verify/:code', memberPortalController.verifyMemberPublic);
 
+router.post('/register', memberPortalController.registerMemberPublic);
+
 module.exports = router;
 

@@ -129,3 +129,128 @@ exports.verifyMemberPublic = async (req, res) => {
     return res.status(500).json({ success: false, message: 'Gagal memverifikasi keanggotaan.' });
   }
 };
+
+
+exports.registerMemberPublic = async (req, res) => {
+  try {
+    const { full_name, nik, email, phone, address, birth_place, birth_date, occupation, password, photo_base64 } = req.body;
+    if (!full_name || !email || !phone) {
+      return res.status(400).json({ success: false, message: 'Nama lengkap, email, dan nomor WhatsApp wajib diisi.' });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    const UserModel = db.User || db.users;
+    const MemberModel = db.Member || db.members;
+    const RoleModel = db.Role || db.roles;
+
+    // Cek apakah email sudah terdaftar di User atau Member
+    if (UserModel) {
+      const existingUser = await UserModel.findOne({ where: { email: cleanEmail } });
+      if (existingUser) {
+        return res.status(409).json({ success: false, message: 'Email ini sudah terdaftar. Silakan langsung masuk (Login).' });
+      }
+    }
+    if (MemberModel && MemberModel.rawAttributes && MemberModel.rawAttributes.email) {
+      const existingMember = await MemberModel.findOne({ where: { email: cleanEmail } });
+      if (existingMember) {
+        return res.status(409).json({ success: false, message: 'Email ini sudah terdaftar dalam data keanggotaan.' });
+      }
+    }
+
+    // Buat akun User dengan status pending/active terbatas agar bisa login memantau status
+    let createdUser = null;
+    if (UserModel) {
+      const baseUsername = cleanEmail.split('@')[0].replace(/[^a-z0-9._]/g, '') + '_' + Math.floor(100 + Math.random() * 900);
+      const rawPass = (password && password.trim().length >= 6) ? password.trim() : 'GbkAnggota2026';
+      let hashedPassword = rawPass;
+      try {
+        const bcrypt = require('bcryptjs');
+        hashedPassword = await bcrypt.hash(rawPass, 10);
+      } catch (e) {
+        try {
+          const bcryptNative = require('bcrypt');
+          hashedPassword = await bcryptNative.hash(rawPass, 10);
+        } catch (e2) {}
+      }
+
+      const userPayload = {
+        username: baseUsername,
+        email: cleanEmail,
+        full_name: full_name.trim(),
+        status: 'pending'
+      };
+      if (UserModel.rawAttributes.password) userPayload.password = hashedPassword;
+      if (UserModel.rawAttributes.password_hash) userPayload.password_hash = hashedPassword;
+
+      createdUser = await UserModel.create(userPayload);
+
+      // Kaitkan ke role anggota / viewer non-admin jika tabel Role tersedia
+      if (RoleModel && createdUser.addRole) {
+        const memberRole = await RoleModel.findOne({
+          where: { [db.Sequelize.Op.or]: [{ slug: 'member' }, { slug: 'anggota' }, { slug: 'viewer' }] }
+        });
+        if (memberRole) await createdUser.addRole(memberRole);
+      }
+    }
+
+    // Simpan file pas foto ke frontend/uploads/avatars
+    let savedPhotoUrl = null;
+    const fileKey = createdUser ? ('member-' + createdUser.id) : ('reg-' + Date.now());
+    if (photo_base64 && typeof photo_base64 === 'string' && photo_base64.startsWith('data:image/')) {
+      const matches = photo_base64.match(/^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/);
+      if (matches) {
+        const ext = matches[1] === 'jpeg' ? 'jpg' : matches[1];
+        const fileName = fileKey + '.' + ext;
+        fs.writeFileSync(path.join(AVATAR_DIR, fileName), Buffer.from(matches[2], 'base64'));
+        savedPhotoUrl = '/uploads/avatars/' + fileName + '?v=' + Date.now();
+      }
+    }
+
+    if (createdUser && savedPhotoUrl && UserModel.rawAttributes.avatar_url) {
+      createdUser.avatar_url = savedPhotoUrl;
+      await createdUser.save();
+    }
+
+    // Simpan ke tabel Members dengan status pending agar muncul di menu Verifikasi Admin
+    const regCode = 'GBK-' + new Date().getFullYear() + '-' + String(createdUser ? createdUser.id : Math.floor(1000 + Math.random() * 9000)).padStart(4, '0');
+    if (MemberModel) {
+      const attrs = MemberModel.rawAttributes || {};
+      const mPayload = {};
+      if (attrs.user_id && createdUser) mPayload.user_id = createdUser.id;
+      if (attrs.member_code) mPayload.member_code = regCode;
+      if (attrs.registration_number) mPayload.registration_number = regCode;
+      if (attrs.no_anggota) mPayload.no_anggota = regCode;
+      if (attrs.full_name) mPayload.full_name = full_name.trim();
+      if (attrs.nama_lengkap) mPayload.nama_lengkap = full_name.trim();
+      if (attrs.nik && nik) mPayload.nik = nik.trim();
+      if (attrs.email) mPayload.email = cleanEmail;
+      if (attrs.phone) mPayload.phone = phone.trim();
+      if (attrs.no_hp) mPayload.no_hp = phone.trim();
+      if (attrs.address && address) mPayload.address = address.trim();
+      if (attrs.alamat && address) mPayload.alamat = address.trim();
+      if (attrs.birth_place && birth_place) mPayload.birth_place = birth_place.trim();
+      if (attrs.birth_date && birth_date) mPayload.birth_date = birth_date;
+      if (attrs.occupation && occupation) mPayload.occupation = occupation.trim();
+      if (attrs.status) mPayload.status = 'pending';
+      if (savedPhotoUrl) {
+        if (attrs.photo_url) mPayload.photo_url = savedPhotoUrl;
+        else if (attrs.foto) mPayload.foto = savedPhotoUrl;
+      }
+      await MemberModel.create(mPayload);
+    }
+
+    return res.status(201).json({
+      success: true,
+      message: 'Pendaftaran berhasil dikirim dan sedang menunggu verifikasi Admin Sekretariat.',
+      data: {
+        registration_code: regCode,
+        full_name: full_name.trim(),
+        email: cleanEmail,
+        status: 'PENDING'
+      }
+    });
+  } catch (err) {
+    console.error('Error registerMemberPublic:', err);
+    return res.status(500).json({ success: false, message: 'Gagal memproses pendaftaran: ' + err.message });
+  }
+};
