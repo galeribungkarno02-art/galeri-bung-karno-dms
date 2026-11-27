@@ -213,6 +213,9 @@
           <a id="btnWaConfirm" href="#" target="_blank" rel="noopener" class="btn btn-success rounded-pill fw-bold py-2">
             <i class="bi bi-whatsapp me-1"></i> Kirim Konfirmasi ke WhatsApp Sekretariat
           </a>
+            <a id="btnWaConfirm2" href="#" target="_blank" rel="noopener" class="btn btn-outline-success w-100 mt-2 fw-semibold">
+              <i class="bi bi-whatsapp me-1"></i> Konfirmasi via WhatsApp Admin 2
+            </a>
           <a href="/pages/login.html" class="btn btn-danger rounded-pill fw-semibold">Masuk ke Portal Anggota</a>
         </div>
       </div>
@@ -303,6 +306,8 @@
         const waBtn = document.getElementById('btnWaConfirm');
         if (waBtn) {
           waBtn.href = 'https://wa.me/6281369859363?text=' + encodeURIComponent(waText + "\n\n*Kelengkapan Dokumen:*\n" + buildRegDocsSummary());
+          const btnWa2 = document.getElementById("btnWaConfirm2");
+          if (btnWa2) btnWa2.href = waBtn.href.replace("6281369859363", "6288297066188");
         }
         document.getElementById('registerForm').classList.add('d-none');
         document.getElementById('registerSuccessBox').classList.remove('d-none');
