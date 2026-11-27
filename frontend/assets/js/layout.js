@@ -1,17 +1,29 @@
 (function enforceMemberPortalGuard() {
   try {
-    const rawUser = localStorage.getItem('gbk_user') || localStorage.getItem('user');
-    if (!rawUser) return;
-    const u = JSON.parse(rawUser);
-    const roles = (u.roles || []).map(r => (r.slug || r.name || r).toString().toLowerCase());
-    const roleStr = (u.role || '').toString().toLowerCase();
-    const isAdmin = roles.some(r => r.includes('admin') || r.includes('staff') || r.includes('sekretaris') || r.includes('bendahara'))
-                 || roleStr.includes('admin') || roleStr.includes('staff');
-    if (!isAdmin && !window.location.pathname.includes('member-portal.html')) {
+    const isMemberOnly = (function isRegularMember() {
+  try {
+    const raw = localStorage.getItem('gbk_user') || localStorage.getItem('user') || localStorage.getItem('userData') || '{}';
+    const u = JSON.parse(raw);
+    const roleStr = [
+      u.role, u.role_name, u.slug, u.level, u.jabatan,
+      ...(Array.isArray(u.roles) ? u.roles.map(r => (typeof r === 'string' ? r : (r.slug || r.name || ''))) : [])
+    ].filter(Boolean).join(' ').toLowerCase();
+
+    if (!roleStr) return false;
+    if (roleStr.includes('admin') || roleStr.includes('super') || roleStr.includes('staff') || roleStr.includes('sekretaris') || roleStr.includes('bendahara')) {
+      return false;
+    }
+    return roleStr.includes('anggota') || roleStr.includes('member') || roleStr.includes('viewer');
+  } catch (e) {
+    return false;
+  }
+})();
+    if (isMemberOnly && !window.location.pathname.includes('member-portal.html')) {
       window.location.replace('/pages/member-portal.html');
     }
   } catch (e) {}
 })();
+
 const GBK_LAYOUT = {
   hasPermission(user, permCode) {
     if (!user) return false;

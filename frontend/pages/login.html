@@ -57,16 +57,24 @@
   <script src="/assets/js/api.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      if (GBK_API.getToken()) { window.location.href = ((() => {
+      if (GBK_API.getToken()) { window.location.href = ((function isRegularMember() {
   try {
-    const u = JSON.parse(localStorage.getItem('gbk_user') || localStorage.getItem('user') || '{}');
-    const roles = (u.roles || []).map(r => (r.slug || r.name || r).toString().toLowerCase());
-    const roleStr = (u.role || '').toString().toLowerCase();
-    const isAdmin = roles.some(r => r.includes('admin') || r.includes('staff') || r.includes('sekretaris') || r.includes('bendahara'))
-                 || roleStr.includes('admin') || roleStr.includes('staff');
-    return isAdmin ? '/pages/dashboard.html' : '/pages/member-portal.html';
-  } catch (e) { return '/pages/dashboard.html'; }
-})()); return; }
+    const raw = localStorage.getItem('gbk_user') || localStorage.getItem('user') || localStorage.getItem('userData') || '{}';
+    const u = JSON.parse(raw);
+    const roleStr = [
+      u.role, u.role_name, u.slug, u.level, u.jabatan,
+      ...(Array.isArray(u.roles) ? u.roles.map(r => (typeof r === 'string' ? r : (r.slug || r.name || ''))) : [])
+    ].filter(Boolean).join(' ').toLowerCase();
+
+    if (!roleStr) return false;
+    if (roleStr.includes('admin') || roleStr.includes('super') || roleStr.includes('staff') || roleStr.includes('sekretaris') || roleStr.includes('bendahara')) {
+      return false;
+    }
+    return roleStr.includes('anggota') || roleStr.includes('member') || roleStr.includes('viewer');
+  } catch (e) {
+    return false;
+  }
+})() ? '/pages/member-portal.html' : '/pages/dashboard.html'); return; }
       const params = new URLSearchParams(window.location.search);
       if (params.get('reason') === 'session_expired') document.getElementById('session-alert').classList.remove('d-none');
       const passInput = document.getElementById('password');
@@ -87,16 +95,24 @@
           });
           GBK_API.setSession(res.data.token, res.data.user);
           await Swal.fire({ icon: 'success', title: 'Login Berhasil', text: `Selamat datang, ${res.data.user.full_name}`, timer: 1100, showConfirmButton: false });
-          window.location.href = ((() => {
+          window.location.href = ((function isRegularMember() {
   try {
-    const u = JSON.parse(localStorage.getItem('gbk_user') || localStorage.getItem('user') || '{}');
-    const roles = (u.roles || []).map(r => (r.slug || r.name || r).toString().toLowerCase());
-    const roleStr = (u.role || '').toString().toLowerCase();
-    const isAdmin = roles.some(r => r.includes('admin') || r.includes('staff') || r.includes('sekretaris') || r.includes('bendahara'))
-                 || roleStr.includes('admin') || roleStr.includes('staff');
-    return isAdmin ? '/pages/dashboard.html' : '/pages/member-portal.html';
-  } catch (e) { return '/pages/dashboard.html'; }
-})());
+    const raw = localStorage.getItem('gbk_user') || localStorage.getItem('user') || localStorage.getItem('userData') || '{}';
+    const u = JSON.parse(raw);
+    const roleStr = [
+      u.role, u.role_name, u.slug, u.level, u.jabatan,
+      ...(Array.isArray(u.roles) ? u.roles.map(r => (typeof r === 'string' ? r : (r.slug || r.name || ''))) : [])
+    ].filter(Boolean).join(' ').toLowerCase();
+
+    if (!roleStr) return false;
+    if (roleStr.includes('admin') || roleStr.includes('super') || roleStr.includes('staff') || roleStr.includes('sekretaris') || roleStr.includes('bendahara')) {
+      return false;
+    }
+    return roleStr.includes('anggota') || roleStr.includes('member') || roleStr.includes('viewer');
+  } catch (e) {
+    return false;
+  }
+})() ? '/pages/member-portal.html' : '/pages/dashboard.html');
         } catch (err) {
           Swal.fire({ icon: 'error', title: 'Login Gagal', text: err.message, confirmButtonColor: '#800000' });
           btn.disabled = false;
