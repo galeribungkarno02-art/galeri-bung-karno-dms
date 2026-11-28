@@ -9,6 +9,16 @@ const apiRoutes = require('./routes/index');
 
 const app = express();
 
+
+// gbkQrRedirectHandler: Alihkan URL hasil scan QR KTA ke halaman visual verify-member.html
+app.get(['/verify', '/verify/:code', '/verify-member', '/verify-member/:code', '/api/v1/verify/:code', '/api/verify/:code'], (req, res) => {
+  const codeParam = req.params.code || req.query.code || req.query.id || '';
+  const targetUrl = codeParam
+    ? '/pages/verify-member.html?code=' + encodeURIComponent(codeParam)
+    : '/pages/verify-member.html';
+  return res.redirect(302, targetUrl);
+});
+
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(cors({ origin: env.app.url, credentials: true }));
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, max: 300 }));
