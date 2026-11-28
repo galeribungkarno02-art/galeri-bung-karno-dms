@@ -60,6 +60,31 @@
 })();
 </script>
 
+
+<script id="gbk-kta-shortcut">
+window.addEventListener('DOMContentLoaded', function() {
+  try {
+    const p = window.location.pathname.toLowerCase();
+    if (p.includes('admin-attendance') || p.includes('admin-kta-mass-print') || p.includes('verify-member')) return;
+
+    const rawUser = localStorage.getItem('user') || localStorage.getItem('adminUser') || sessionStorage.getItem('user');
+    if (rawUser) {
+      const u = JSON.parse(rawUser);
+      if (String(u.role || '').toLowerCase() === 'petugas_piket') return;
+    }
+
+    if (!document.getElementById('btn-shortcut-kta-a4')) {
+      const btn = document.createElement('a');
+      btn.id = 'btn-shortcut-kta-a4';
+      btn.href = '/pages/admin-kta-mass-print.html';
+      btn.textContent = 'Cetak Massal KTA (A4)';
+      btn.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:99999;background:#facc15;color:#450a0a;padding:11px 18px;border-radius:999px;font-family:sans-serif;font-weight:800;font-size:13px;text-decoration:none;border:2px solid #7f1d1d;box-shadow:0 6px 18px rgba(0,0,0,0.28);';
+      document.body.appendChild(btn);
+    }
+  } catch (e) {}
+});
+</script>
+
 </head>
 <body>
   <div id="gbk-global-loader"><div class="spinner-border" style="color: var(--gbk-maroon);"></div></div>
