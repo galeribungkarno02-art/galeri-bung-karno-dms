@@ -62,6 +62,23 @@
     background: #7f1d1d;
   }
 </style>
+
+<script id="gbk-rbac-guard">
+(function() {
+  try {
+    const rawUser = localStorage.getItem('user') || localStorage.getItem('adminUser') || sessionStorage.getItem('user');
+    if (!rawUser) return;
+    const user = JSON.parse(rawUser);
+    const role = String(user.role || '').toLowerCase();
+    const page = window.location.pathname.toLowerCase();
+
+    if (role === 'petugas_piket' && !page.includes('admin-attendance') && !page.includes('verify-member')) {
+      window.location.replace('/pages/admin-attendance.html');
+    }
+  } catch (e) {}
+})();
+</script>
+
 </head>
 <body>
   <div class="verify-card">

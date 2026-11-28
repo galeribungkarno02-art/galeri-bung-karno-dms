@@ -109,7 +109,24 @@ window.cetakRekapAbsensiPDF = function() {
       th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
       th { background: #7f1d1d; color: #fff; }
       .ttd { margin-top: 32px; text-align: right; font-size: 12px; }
-    </style></head><body>
+    </style>
+<script id="gbk-rbac-guard">
+(function() {
+  try {
+    const rawUser = localStorage.getItem('user') || localStorage.getItem('adminUser') || sessionStorage.getItem('user');
+    if (!rawUser) return;
+    const user = JSON.parse(rawUser);
+    const role = String(user.role || '').toLowerCase();
+    const page = window.location.pathname.toLowerCase();
+
+    if (role === 'petugas_piket' && !page.includes('admin-attendance') && !page.includes('verify-member')) {
+      window.location.replace('/pages/admin-attendance.html');
+    }
+  } catch (e) {}
+})();
+</script>
+
+</head><body>
       <div class="kop">
         <h2>SOEKARNO CENTRE & MUSEUM DAN GALERI BUNG KARNO</h2>
         <p>Desa Bumi Jawa, Kec. Batanghari Nuban, Kab. Lampung Timur, Lampung</p>
