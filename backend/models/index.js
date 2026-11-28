@@ -1,3 +1,27 @@
-﻿const { Sequelize } = require('sequelize');
+const { Sequelize } = require('sequelize');
 const { sequelize } = require('../config/database');
-module.exports = { Sequelize, sequelize };
+
+const Role = require('./Role')(sequelize);
+const Permission = require('./Permission')(sequelize);
+const RolePermission = require('./RolePermission')(sequelize);
+const User = require('./User')(sequelize);
+const LoginAttempt = require('./LoginAttempt')(sequelize);
+const PasswordReset = require('./PasswordReset')(sequelize);
+const AuditLog = require('./AuditLog')(sequelize);
+
+Role.hasMany(User, { foreignKey: 'role_id', as: 'users' });
+User.belongsTo(Role, { foreignKey: 'role_id', as: 'role' });
+
+Role.belongsToMany(Permission, { through: RolePermission, foreignKey: 'role_id', otherKey: 'permission_id', as: 'permissions' });
+Permission.belongsToMany(Role, { through: RolePermission, foreignKey: 'permission_id', otherKey: 'role_id', as: 'roles' });
+
+User.hasMany(LoginAttempt, { foreignKey: 'user_id', as: 'loginAttempts' });
+LoginAttempt.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
+
+User.hasMany(PasswordReset, { foreignKey: 'user_id', as: 'passwordResets' });
+PasswordReset.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
+
+User.hasMany(AuditLog, { foreignKey: 'user_id', as: 'auditLogs' });
+AuditLog.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
+
+module.exports = { Sequelize, sequelize, Role, Permission, RolePermission, User, LoginAttempt, PasswordReset, AuditLog };

@@ -1,236 +1,188 @@
-(function enforceMemberPortalGuard() {
-  try {
-    const isMemberOnly = (function isRegularMember() {
-  try {
-    const raw = localStorage.getItem('gbk_user') || localStorage.getItem('user') || localStorage.getItem('userData') || '{}';
-    const u = JSON.parse(raw);
-    const roleStr = [
-      u.role, u.role_name, u.slug, u.level, u.jabatan,
-      ...(Array.isArray(u.roles) ? u.roles.map(r => (typeof r === 'string' ? r : (r.slug || r.name || ''))) : [])
-    ].filter(Boolean).join(' ').toLowerCase();
+const GBK_MENU_ITEMS = [
+  { id: 'dashboard', label: '1. Dashboard', icon: 'fa-gauge-high', href: '/pages/dashboard.html', section: 'UTAMA', permission: null, ready: true },
+  { id: 'members', label: '2. Data Anggota', icon: 'fa-users', href: '/pages/members.html', section: 'KEANGGOTAAN', permission: 'members.view', ready: false, phase: 'Phase 4' },
+  { id: 'member-register', label: '3. Pendaftaran Anggota', icon: 'fa-user-plus', href: '/pages/members.html?action=create', section: 'KEANGGOTAAN', permission: 'members.manage', ready: false, phase: 'Phase 4' },
+  { id: 'member-card', label: '4. Kartu Anggota Digital', icon: 'fa-id-card', href: '/pages/member-card.html', section: 'KEANGGOTAAN', permission: 'self.profile', ready: false, phase: 'Phase 5' },
+  { id: 'management', label: '5. Data Pengurus', icon: 'fa-user-tie', href: '/pages/management.html', section: 'ORGANISASI', permission: 'members.view', ready: false, phase: 'Phase 6' },
+  { id: 'organization', label: '6. Struktur Organisasi', icon: 'fa-sitemap', href: '/pages/organization.html', section: 'ORGANISASI', permission: 'members.view', ready: false, phase: 'Phase 6' },
+  { id: 'letters-in', label: '7. Surat Masuk', icon: 'fa-envelope-open-text', href: '/pages/letters.html?tab=in', section: 'ADMINISTRASI', permission: 'administration.manage', ready: false, phase: 'Phase 7' },
+  { id: 'letters-out', label: '8. Surat Keluar', icon: 'fa-paper-plane', href: '/pages/letters.html?tab=out', section: 'ADMINISTRASI', permission: 'administration.manage', ready: false, phase: 'Phase 7' },
+  { id: 'dispositions', label: '9. Disposisi Surat', icon: 'fa-share-nodes', href: '/pages/letters.html?tab=dispositions', section: 'ADMINISTRASI', permission: 'administration.manage', ready: false, phase: 'Phase 7' },
+  { id: 'documents', label: '10. Arsip Digital', icon: 'fa-folder-open', href: '/pages/documents.html', section: 'ADMINISTRASI', permission: 'administration.manage', ready: false, phase: 'Phase 7' },
+  { id: 'activities', label: '11. Kegiatan dan Agenda', icon: 'fa-calendar-days', href: '/pages/activities.html', section: 'KEGIATAN & KEUANGAN', permission: 'activities.manage', ready: false, phase: 'Phase 8' },
+  { id: 'participants', label: '12. Data Peserta Kegiatan', icon: 'fa-clipboard-user', href: '/pages/activities.html?tab=participants', section: 'KEGIATAN & KEUANGAN', permission: 'activities.manage', ready: false, phase: 'Phase 8' },
+  { id: 'finance', label: '13. Keuangan Organisasi', icon: 'fa-wallet', href: '/pages/finance.html', section: 'KEGIATAN & KEUANGAN', permission: 'finance.manage', ready: false, phase: 'Phase 9' },
+  { id: 'announcements', label: '14. Pengumuman', icon: 'fa-bullhorn', href: '/pages/announcements.html', section: 'INFORMASI & LAPORAN', permission: null, ready: false, phase: 'Phase 10' },
+  { id: 'notifications', label: '15. Notifikasi', icon: 'fa-bell', href: '/pages/announcements.html?tab=notifications', section: 'INFORMASI & LAPORAN', permission: null, ready: false, phase: 'Phase 10' },
+  { id: 'reports', label: '16. Laporan', icon: 'fa-file-chart-column', href: '/pages/reports.html', section: 'INFORMASI & LAPORAN', permission: 'reports.view', ready: false, phase: 'Phase 11' },
+  { id: 'users', label: '17. Manajemen Pengguna', icon: 'fa-users-gear', href: '/pages/settings.html?tab=users', section: 'SISTEM & KEAMANAN', permission: 'users.manage', ready: false, phase: 'Phase 12' },
+  { id: 'settings', label: '18. Pengaturan', icon: 'fa-sliders', href: '/pages/settings.html', section: 'SISTEM & KEAMANAN', permission: 'users.manage', ready: false, phase: 'Phase 12' },
+  { id: 'backups', label: '19. Backup Database', icon: 'fa-database', href: '/pages/settings.html?tab=backups', section: 'SISTEM & KEAMANAN', permission: 'system.backup', ready: false, phase: 'Phase 12' },
+  { id: 'audit-logs', label: '20. Audit Log', icon: 'fa-shield-halved', href: '/pages/settings.html?tab=audit', section: 'SISTEM & KEAMANAN', permission: 'users.manage', ready: false, phase: 'Phase 12' },
+];
 
-    if (!roleStr) return false;
-    if (roleStr.includes('admin') || roleStr.includes('super') || roleStr.includes('staff') || roleStr.includes('sekretaris') || roleStr.includes('bendahara')) {
-      return false;
-    }
-    return roleStr.includes('anggota') || roleStr.includes('member') || roleStr.includes('viewer');
-  } catch (e) {
-    return false;
+async function initGbkLayout(activeMenuId, pageTitle, breadcrumbItems = []) {
+  const token = GbkApi.getToken();
+  if (!token) {
+    window.location.replace('/pages/login.html');
+    return null;
   }
-})();
-    if (isMemberOnly && !window.location.pathname.includes('member-portal.html')) {
-      window.location.replace('/pages/member-portal.html');
-    }
-  } catch (e) {}
-})();
 
-const GBK_LAYOUT = {
-  hasPermission(user, permCode) {
-    if (!user) return false;
-    if (user.role === 'SUPER_ADMIN') return true;
-    if (!permCode) return true;
-    return Array.isArray(user.permissions) && user.permissions.includes(permCode);
-  },
+  // Terapkan tema tersimpan
+  const savedTheme = localStorage.getItem('gbk_theme') || 'light';
+  document.documentElement.setAttribute('data-theme', savedTheme);
 
-  async init(activeKey, pageTitle, breadcrumbs = []) {
-    const loader = document.getElementById('gbk-global-loader');
-    const token = GBK_API.getToken();
-
-    if (!token) {
-      window.location.href = '/pages/login.html';
-      return null;
-    }
-
-    try {
-      const res = await GBK_API.request('/auth/me');
-      const user = res.data;
-
-      this.renderSidebar(user, activeKey);
-      this.renderNavbar(user, pageTitle, breadcrumbs);
-      this.bindEvents();
-
-      if (loader) {
-        loader.style.opacity = '0';
-        setTimeout(() => { loader.style.display = 'none'; }, 200);
-      }
-      return user;
-    } catch (error) {
-      GBK_API.clearToken();
-      window.location.href = '/pages/login.html';
-      return null;
-    }
-  },
-
-  renderSidebar(user, activeKey) {
-    const container = document.getElementById('gbk-sidebar-container');
-    if (!container) return;
-
-    const menuSections = [
-      {
-        heading: 'UTAMA',
-        items: [
-          { key: 'dashboard', label: 'Dashboard Utama', icon: 'fa-gauge-high', href: '/pages/dashboard.html', perm: 'dashboard.view' }
-        ]
-      },
-      {
-        heading: 'KEANGGOTAAN & ORGANISASI',
-        items: [
-          { key: 'members', label: 'Data Anggota', icon: 'fa-users', href: '/pages/members.html', perm: 'members.view' },
-          { key: 'member-card', label: 'Kartu Anggota Digital', icon: 'fa-id-card', href: '/pages/member-card.html', perm: 'cards.manage' },
-          { key: 'management', label: 'Data Pengurus', icon: 'fa-user-tie', href: '/pages/management.html', perm: 'management.manage' },
-          { key: 'organization', label: 'Struktur Organisasi', icon: 'fa-sitemap', href: '/pages/organization.html', perm: 'management.manage' }
-        ]
-      },
-      {
-        heading: 'ADMINISTRASI & ARSIP',
-        items: [
-          { key: 'letters-in', label: 'Surat Masuk', icon: 'fa-envelope-open-text', href: '/pages/letters.html', perm: 'letters.manage' },
-          { key: 'letters-out', label: 'Surat Keluar', icon: 'fa-paper-plane', href: '/pages/letters.html?tab=out', perm: 'letters.manage' },
-          { key: 'dispositions', label: 'Disposisi Surat', icon: 'fa-share-nodes', href: '/pages/letters.html?tab=disposition', perm: 'letters.manage' },
-          { key: 'archives', label: 'Arsip Dokumen', icon: 'fa-folder-open', href: '/pages/archives.html', perm: 'archives.view' }
-        ]
-      },
-      {
-        heading: 'PROGRAM & KEUANGAN',
-        items: [
-          { key: 'activities', label: 'Kegiatan & Absensi', icon: 'fa-calendar-check', href: '/pages/activities.html', perm: 'activities.view' },
-          { key: 'finance', label: 'Keuangan & Kas', icon: 'fa-wallet', href: '/pages/finance.html', perm: 'finance.view' }
-        ]
-      },
-      {
-        heading: 'PENGATURAN SISTEM',
-        items: [
-          { key: 'users', label: 'Pengguna & Role', icon: 'fa-users-gear', href: '/pages/users.html', perm: 'users.manage' },
-          { key: 'profile', label: 'Profil Akun Saya', icon: 'fa-user-circle', href: '/pages/profile.html', perm: null }
-        ]
-      }
-    ];
-
-    const navHtml = menuSections.map((sec) => {
-      const visibleItems = sec.items.filter((item) => this.hasPermission(user, item.perm));
-      if (!visibleItems.length) return '';
-
-      const links = visibleItems.map((item) => {
-        const isActive = item.key === activeKey ? 'active' : '';
-        return `
-          <a href="${item.href}" class="gbk-nav-link ${isActive}">
-            <i class="fa-solid ${item.icon} fa-fw"></i>
-            <span>${item.label}</span>
-          </a>
-        `;
-      }).join('');
-
-      return `
-        <div class="gbk-nav-heading">${sec.heading}</div>
-        ${links}
-      `;
-    }).join('');
-
-    container.innerHTML = `
-      <aside class="gbk-sidebar" id="gbk-sidebar">
-        <div class="gbk-sidebar-brand">
-          <div class="gbk-brand-emblem">GBK</div>
-          <div>
-            <div class="fw-bold text-white" style="font-size:0.9rem;line-height:1.15;">GALERI BUNG KARNO</div>
-            <div style="font-size:0.65rem;color:var(--gbk-gold);letter-spacing:0.05em;">DIGITAL MANAGEMENT</div>
-          </div>
-        </div>
-        <nav class="gbk-sidebar-nav">
-          ${navHtml}
-          <div class="gbk-nav-heading">PORTAL PUBLIK</div>
-          <a href="/pages/verify-card.html" target="_blank" class="gbk-nav-link">
-            <i class="fa-solid fa-qrcode fa-fw"></i>
-            <span>Verifikasi KTA Publik</span>
-          </a>
-        </nav>
-      </aside>
-      <div class="gbk-sidebar-backdrop" id="gbk-sidebar-backdrop"></div>
-    `;
-  },
-
-  renderNavbar(user, pageTitle, breadcrumbs) {
-    const container = document.getElementById('gbk-navbar-container');
-    if (!container) return;
-
-    const initial = (user.full_name || user.username || 'U').charAt(0).toUpperCase();
-    const crumbHtml = breadcrumbs.length
-      ? `<nav aria-label="breadcrumb"><ol class="breadcrumb mb-0 small" style="font-size:0.75rem;">
-          <li class="breadcrumb-item"><a href="/pages/dashboard.html" class="text-decoration-none text-muted">Beranda</a></li>
-          ${breadcrumbs.map((b, idx) => idx === breadcrumbs.length - 1
-            ? `<li class="breadcrumb-item active fw-semibold">${b}</li>`
-            : `<li class="breadcrumb-item text-muted">${b}</li>`
-          ).join('')}
-        </ol></nav>`
-      : '';
-
-    container.innerHTML = `
-      <header class="gbk-navbar">
-        <div class="d-flex align-items-center gap-3">
-          <button class="btn btn-sm btn-outline-secondary d-lg-none" id="gbk-sidebar-toggle" type="button">
-            <i class="fa-solid fa-bars"></i>
-          </button>
-          <div>
-            <h1 class="h6 fw-bold mb-0" style="color: var(--gbk-maroon);">${pageTitle}</h1>
-            ${crumbHtml}
-          </div>
-        </div>
-
-        <div class="dropdown">
-          <button class="btn btn-sm btn-light border dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
-            <span class="rounded-circle text-white fw-bold d-inline-flex align-items-center justify-content-center" style="width:26px;height:26px;background:var(--gbk-maroon);font-size:0.75rem;">${initial}</span>
-            <span class="d-none d-sm-inline fw-semibold small">${user.full_name}</span>
-          </button>
-          <ul class="dropdown-menu dropdown-menu-end shadow-sm small">
-            <li class="px-3 py-2 border-bottom">
-              <div class="fw-bold">${user.full_name}</div>
-              <div class="text-muted" style="font-size:0.75rem;">${user.role_name || user.role}</div>
-            </li>
-            <li>
-              <a class="dropdown-item py-2" href="/pages/profile.html">
-                <i class="fa-solid fa-user-circle me-2 text-secondary"></i>Profil Akun Saya
-              </a>
-            </li>
-            ${this.hasPermission(user, 'users.manage') ? `
-            <li>
-              <a class="dropdown-item py-2" href="/pages/users.html">
-                <i class="fa-solid fa-users-gear me-2 text-secondary"></i>Manajemen Pengguna & Role
-              </a>
-            </li>` : ''}
-            <li><hr class="dropdown-divider my-1" /></li>
-            <li>
-              <button class="dropdown-item py-2 text-danger fw-semibold" id="gbk-btn-logout" type="button">
-                <i class="fa-solid fa-right-from-bracket me-2"></i>Keluar (Logout)
-              </button>
-            </li>
-          </ul>
-        </div>
-      </header>
-    `;
-  },
-
-  bindEvents() {
-    const toggleBtn = document.getElementById('gbk-sidebar-toggle');
-    const sidebar = document.getElementById('gbk-sidebar');
-    const backdrop = document.getElementById('gbk-sidebar-backdrop');
-
-    if (toggleBtn && sidebar && backdrop) {
-      toggleBtn.addEventListener('click', () => {
-        sidebar.classList.toggle('show');
-        backdrop.classList.toggle('show');
-      });
-      backdrop.addEventListener('click', () => {
-        sidebar.classList.remove('show');
-        backdrop.classList.remove('show');
-      });
-    }
-
-    const logoutBtn = document.getElementById('gbk-btn-logout');
-    if (logoutBtn) {
-      logoutBtn.addEventListener('click', () => {
-        GBK_API.clearToken();
-        window.location.href = '/pages/login.html';
-      });
-    }
+  // Verifikasi sesi aktif ke server
+  let currentUser = GbkApi.getUser();
+  try {
+    const meRes = await GbkApi.request('/api/auth/me');
+    currentUser = meRes.user;
+    localStorage.setItem('gbk_current_user', JSON.stringify(currentUser));
+  } catch (_) {
+    return null;
   }
-};
 
+  const userPermissions = currentUser.permissions || [];
+  const isSuperAdmin = currentUser.role === 'SUPER_ADMIN';
+
+  // Filter menu sesuai RBAC
+  const allowedMenus = GBK_MENU_ITEMS.filter((item) => {
+    if (!item.permission || isSuperAdmin) return true;
+    return userPermissions.includes(item.permission);
+  });
+
+  // Render Sidebar
+  const sidebarNav = document.getElementById('gbkSidebarMenu');
+  if (sidebarNav) {
+    let lastSection = '';
+    let html = '';
+    allowedMenus.forEach((item) => {
+      if (item.section !== lastSection) {
+        html += '<div class="sidebar-section-label">' + item.section + '</div>';
+        lastSection = item.section;
+      }
+      const isActive = item.id === activeMenuId ? ' active' : '';
+      const badge = item.ready ? '' : '<span class="sidebar-badge-soon">' + item.phase + '</span>';
+      html += '<a href="' + item.href + '" class="sidebar-link' + isActive + '" data-ready="' + item.ready + '" data-phase="' + (item.phase || '') + '" data-label="' + item.label + '">' +
+        '<i class="fa-solid ' + item.icon + '"></i>' +
+        '<span>' + item.label + '</span>' +
+        badge +
+        '</a>';
+    });
+    sidebarNav.innerHTML = html;
+
+    sidebarNav.querySelectorAll('a[data-ready="false"]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        Swal.fire({
+          icon: 'info',
+          title: link.dataset.label,
+          text: 'Modul ini dijadwalkan untuk dibangun secara bertahap pada ' + link.dataset.phase + ' sesuai roadmap GBK-DMS.',
+          confirmButtonColor: '#7b1113',
+        });
+      });
+    });
+  }
+
+  // Render Info Pengguna di Topbar
+  const userNameEl = document.getElementById('topbarUserName');
+  const userRoleEl = document.getElementById('topbarUserRole');
+  if (userNameEl) userNameEl.textContent = currentUser.full_name;
+  if (userRoleEl) userRoleEl.textContent = currentUser.roleName || currentUser.role;
+
+  // Render Breadcrumb
+  const bcEl = document.getElementById('gbkBreadcrumb');
+  if (bcEl) {
+    const items = ['<li class="breadcrumb-item"><a href="/pages/dashboard.html" class="text-decoration-none" style="color:var(--gbk-maroon);">GBK-DMS</a></li>'];
+    breadcrumbItems.forEach((bc, idx) => {
+      if (idx === breadcrumbItems.length - 1) {
+        items.push('<li class="breadcrumb-item active" aria-current="page">' + bc + '</li>');
+      } else {
+        items.push('<li class="breadcrumb-item">' + bc + '</li>');
+      }
+    });
+    bcEl.innerHTML = items.join('');
+  }
+
+  // Toggle Sidebar Mobile
+  const sidebarEl = document.getElementById('gbkSidebar');
+  const backdropEl = document.getElementById('gbkSidebarBackdrop');
+  const btnToggle = document.getElementById('btnToggleSidebar');
+  if (btnToggle && sidebarEl && backdropEl) {
+    btnToggle.addEventListener('click', () => {
+      sidebarEl.classList.toggle('show');
+      backdropEl.classList.toggle('show');
+    });
+    backdropEl.addEventListener('click', () => {
+      sidebarEl.classList.remove('show');
+      backdropEl.classList.remove('show');
+    });
+  }
+
+  // Toggle Dark Mode
+  const btnTheme = document.getElementById('btnToggleTheme');
+  if (btnTheme) {
+    const updateThemeIcon = () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      btnTheme.innerHTML = current === 'dark' ? '<i class="fa-solid fa-sun text-warning"></i>' : '<i class="fa-solid fa-moon"></i>';
+    };
+    updateThemeIcon();
+    btnTheme.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('gbk_theme', next);
+      updateThemeIcon();
+    });
+  }
+
+  // Tombol Logout
+  const btnLogout = document.getElementById('btnLogoutApp');
+  if (btnLogout) {
+    btnLogout.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const confirm = await Swal.fire({
+        title: 'Keluar dari Sistem?',
+        text: 'Sesi Anda akan diakhiri dan dicatat pada Audit Log.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#7b1113',
+        cancelButtonText: 'Batal',
+        confirmButtonText: 'Ya, Keluar',
+      });
+      if (confirm.isConfirmed) {
+        await GbkApi.logout();
+      }
+    });
+  }
+
+  // Form Ganti Password Modal
+  const formChangePass = document.getElementById('formChangePassword');
+  if (formChangePass) {
+    formChangePass.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const currentPassword = document.getElementById('cpCurrentPassword').value;
+      const newPassword = document.getElementById('cpNewPassword').value;
+      const confirmPassword = document.getElementById('cpConfirmPassword').value;
+
+      if (newPassword !== confirmPassword) {
+        Swal.fire({ icon: 'error', title: 'Tidak Cocok', text: 'Konfirmasi kata sandi baru tidak sama.', confirmButtonColor: '#7b1113' });
+        return;
+      }
+
+      try {
+        const res = await GbkApi.request('/api/auth/change-password', {
+          method: 'POST',
+          body: JSON.stringify({ currentPassword, newPassword }),
+        });
+        formChangePass.reset();
+        const modalEl = document.getElementById('modalChangePassword');
+        bootstrap.Modal.getInstance(modalEl)?.hide();
+        Swal.fire({ icon: 'success', title: 'Berhasil', text: res.message, confirmButtonColor: '#7b1113' });
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Gagal Mengubah Kata Sandi', text: err.message, confirmButtonColor: '#7b1113' });
+      }
+    });
+  }
+
+  return currentUser;
+}

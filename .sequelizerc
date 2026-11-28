@@ -1,7 +1,7 @@
-﻿const path = require('path');
+const path = require('path');
 module.exports = {
-  config: path.resolve('backend', 'config', 'sequelize.config.js'),
+  config: path.resolve('backend', 'config', 'sequelizeCli.js'),
   'models-path': path.resolve('backend', 'models'),
   'seeders-path': path.resolve('database', 'seeds'),
-  'migrations-path': path.resolve('database', 'migrations')
+  'migrations-path': path.resolve('database', 'migrations'),
 };

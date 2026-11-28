@@ -1,80 +1,63 @@
-﻿const GBK_API = {
-  baseUrl: '/api/v1',
-  tokenKey: 'gbk_auth_token',
-  userKey: 'gbk_auth_user',
-
+const GbkApi = {
   getToken() {
-    return localStorage.getItem(this.tokenKey);
-  },
-
-  setToken(token) {
-    localStorage.setItem(this.tokenKey, token);
-  },
-
-  clearToken() {
-    localStorage.removeItem(this.tokenKey);
+    return localStorage.getItem('gbk_access_token');
   },
 
   getUser() {
     try {
-      const raw = localStorage.getItem(this.userKey);
+      const raw = localStorage.getItem('gbk_current_user');
       return raw ? JSON.parse(raw) : null;
-    } catch {
+    } catch (_) {
       return null;
     }
   },
 
-  setSession(token, user) {
-    if (token) localStorage.setItem(this.tokenKey, token);
-    if (user) localStorage.setItem(this.userKey, JSON.stringify(user));
+  saveSession(token, user) {
+    localStorage.setItem('gbk_access_token', token);
+    localStorage.setItem('gbk_current_user', JSON.stringify(user));
   },
 
   clearSession() {
-    localStorage.removeItem(this.tokenKey);
-    localStorage.removeItem(this.userKey);
+    localStorage.removeItem('gbk_access_token');
+    localStorage.removeItem('gbk_current_user');
   },
 
   async request(endpoint, options = {}) {
     const token = this.getToken();
-    const isFormData = options.body instanceof FormData;
-
     const headers = {
-      ...(options.headers || {})
+      ...(options.body && !(options.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
+      ...(token ? { Authorization: 'Bearer ' + token } : {}),
+      ...(options.headers || {}),
     };
 
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-
-    if (!isFormData && !headers['Content-Type']) {
-      headers['Content-Type'] = 'application/json';
-    }
-
-    const response = await fetch(`${this.baseUrl}${endpoint}`, {
+    const response = await fetch(endpoint, {
       ...options,
-      headers
+      headers,
     });
 
-    const contentType = response.headers.get('content-type') || '';
-    let payload = null;
+    const data = await response.json().catch(() => ({}));
 
-    if (contentType.includes('application/json')) {
-      payload = await response.json();
-    } else {
-      const text = await response.text();
-      payload = { success: response.ok, message: text || `HTTP Error ${response.status}` };
-    }
-
-    if (response.status === 401 && !endpoint.includes('/auth/login')) {
+    if (response.status === 401 && !endpoint.includes('/api/auth/login')) {
       this.clearSession();
-      window.location.href = '/pages/login.html';
-      throw new Error('Sesi Anda telah berakhir. Silakan login kembali.');
+      window.location.replace('/pages/login.html');
+      throw new Error(data.message || 'Sesi berakhir. Silakan masuk kembali.');
     }
 
-    if (!response.ok || (payload && payload.success === false)) {
-      throw new Error((payload && payload.message) || `Permintaan gagal (${response.status})`);
+    if (!response.ok) {
+      const err = new Error(data.message || 'Permintaan ke server gagal.');
+      err.status = response.status;
+      err.details = data.errors || null;
+      throw err;
     }
 
-    return payload;
-  }
+    return data;
+  },
+
+  async logout() {
+    try {
+      await this.request('/api/auth/logout', { method: 'POST' });
+    } catch (_) {}
+    this.clearSession();
+    window.location.replace('/pages/login.html');
+  },
 };

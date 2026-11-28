@@ -1,4 +1,4 @@
-﻿const path = require('path');
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -19,6 +19,7 @@ app.use(
         scriptSrc: ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net', 'https://cdnjs.cloudflare.com'],
         fontSrc: ["'self'", 'https://cdnjs.cloudflare.com', 'https://fonts.gstatic.com'],
         imgSrc: ["'self'", 'data:', 'blob:'],
+        connectSrc: ["'self'"],
       },
     },
   })
@@ -31,15 +32,23 @@ app.use(
   })
 );
 app.use(compression());
-if (env.nodeEnv === 'development') app.use(morgan('dev'));
+
+if (env.nodeEnv === 'development') {
+  app.use(morgan('dev'));
+}
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
+// Rute REST API Utama
 app.use('/api', apiRoutes);
 
+// Penyajian File Statis Frontend
 const frontendPath = path.resolve(__dirname, '../frontend');
 app.use(express.static(frontendPath));
-app.get('/', (req, res) => res.sendFile(path.join(frontendPath, 'index.html')));
+
+app.get('/', (req, res) => {
+  res.sendFile(path.join(frontendPath, 'index.html'));
+});
 
 app.use(notFoundHandler);
 app.use(globalErrorHandler);
