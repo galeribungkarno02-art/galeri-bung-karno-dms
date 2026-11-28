@@ -181,15 +181,16 @@
       const role = String((user && (user.role || user.jabatan_sistem || user.jabatan || user.level || user.type)) || '').toLowerCase().trim();
       const uname = String((user && (user.username || user.email || user.nama || user.name)) || '').toLowerCase().trim();
 
-      // Hanya akun murni petugas piket yang ke Pos Absensi
-      if ((role === 'petugas' || role === 'petugas_piket' || role === 'scanner' || role.includes('petugas')) && !role.includes('admin')) {
-        window.location.replace('/pages/admin-attendance.html');
-        return;
-      }
+      const isStrictPetugas =
+        uname === 'petugas' ||
+        uname === 'petugas_piket' ||
+        role === 'petugas' ||
+        role === 'petugas_piket' ||
+        role === 'scanner' ||
+        (role.includes('petugas') && !role.includes('admin'));
 
-      // Semua akun admin / pengurus langsung masuk ke Portal Admin (Dasbor Utama)
-      if (role.includes('admin') || role.includes('super') || role.includes('pengurus') || uname.startsWith('admin') || !String(endpointUsed || '').includes('attendance')) {
-        window.location.replace('/pages/admin-dashboard.html');
+      if (isStrictPetugas) {
+        window.location.replace('/pages/admin-attendance.html');
         return;
       }
 
@@ -223,7 +224,7 @@
         }
 
         // 2. Autentikasi akun staf/admin/petugas/anggota melalui endpoint login backend
-        const endpoints = ["/piket-login","/api/piket-login","/api/v1/attendance/piket-login","/api/v1/piket-login","/api/v1/member-portal/piket-login","/login","/api/login","/api/v1/attendance/login","/api/v1/login","/api/v1/member-portal/login"];
+        const endpoints = ["/piket-login","/api/piket-login","/api/v1/piket-login","/api/v1/member-portal/piket-login","/login","/api/login","/api/v1/login","/api/v1/member-portal/login","/api/v1/attendance/piket-login","/api/v1/attendance/login"];
         let loggedIn = false;
         let lastError = 'Email/Username atau kata sandi tidak sesuai.';
 
@@ -254,7 +255,7 @@
               if (tokenVal) {
                 ['token', 'adminToken', 'gbk_token', 'gbk_admin_token'].forEach(k => localStorage.setItem(k, tokenVal));
               }
-              ['user', 'adminUser', 'gbk_user', 'gbk_admin'].forEach(k => localStorage.setItem(k, JSON.stringify(userObj)));
+              ['user', 'adminUser', 'gbk_user', 'gbk_admin'].forEach(k => localStorage.setItem(k, JSON.stringify({ ...userObj, role: userObj.role || 'admin' })));
               showAlert('Login berhasil! Mengarahkan ke portal Anda...', false);
               loggedIn = true;
               setTimeout(() => redirectByRole(userObj, ep), 450);
