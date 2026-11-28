@@ -266,7 +266,6 @@
           const v2 = sessionStorage.getItem(k);
           if (v2 && v2 !== 'null' && v2 !== 'undefined') return v2;
         }
-        // Cek seluruh kunci storage yang mengandung kata 'token' atau berisi JWT (eyJ...)
         for (const store of [localStorage, sessionStorage]) {
           for (let i = 0; i < store.length; i++) {
             const key = store.key(i);
@@ -301,7 +300,7 @@
             try {
               const endpoints = ['/api/v1/attendance/piket-login', '/api/v1/auth/login', '/api/auth/login'];
               let loginOk = false;
-              let lastErr = 'Email atau kata sandi Admin salah.';
+              let lastErr = 'ID Petugas atau kata sandi salah.';
 
               for (const ep of endpoints) {
                 try {
@@ -346,6 +345,43 @@
       let camRunning = false;
       let lastCode = '';
       let lastTime = 0;
+      window.gbkCanDeleteAtt = false;
+
+      // Terapkan Matriks Hak Akses Role pada UI
+      try {
+        const u = JSON.parse(localStorage.getItem('gbk_user') || localStorage.getItem('user') || '{}');
+        let rawRole = String(u.role || u.member_type || u.jabatan || '').toLowerCase();
+        let displayName = u.full_name || u.name || '';
+
+        if (token && token.split('.').length === 3) {
+          const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+          if (!rawRole) rawRole = String(payload.role || payload.member_type || '').toLowerCase();
+          if (!displayName) displayName = payload.full_name || payload.email || '';
+        }
+
+        let roleLabel = 'ADMIN SEKRETARIAT';
+        let isPiketOnly = false;
+        window.gbkCanDeleteAtt = true;
+
+        if (/(super|pimpinan|presiden|ketua)/.test(rawRole)) {
+          roleLabel = 'SUPER ADMIN';
+          window.gbkCanDeleteAtt = true;
+        } else if (/(piket|pos|petugas|keamanan)/.test(rawRole)) {
+          roleLabel = displayName ? ('PIKET • ' + displayName.toUpperCase()) : 'PETUGAS PIKET';
+          isPiketOnly = true;
+          window.gbkCanDeleteAtt = false;
+        }
+
+        const badgeEl = document.getElementById('activeRoleBadge');
+        if (badgeEl) badgeEl.textContent = roleLabel;
+
+        if (isPiketOnly) {
+          const exportBtn = document.getElementById('btnExportLiveCsv');
+          if (exportBtn) exportBtn.style.display = 'none';
+          const dashLink = document.getElementById('btnTopbarDashLink');
+          if (dashLink) dashLink.style.display = 'none';
+        }
+      } catch (e) {}
 
       function updateClock() {
         const el = document.getElementById('liveWibClock');
@@ -394,6 +430,10 @@
         return (h > 0 ? h + ' jam ' : '') + m + ' mnt';
       }
 
+      function escHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
       function updateStats() {
         const todayYmd = toYmd(new Date());
         const activeCount = allRows.filter(r => r.status === 'checked_in').length;
@@ -428,22 +468,24 @@
 
         tbody.innerHTML = filteredRows.map(r => {
           const isActive = r.status === 'checked_in';
+          const safeName = escHtml(r.full_name || 'Anggota');
+          const actionBtns =
+            (isActive
+              ? '<button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 fw-bold btnAdminForceCheckout me-1" data-id="' + r.id + '" data-name="' + safeName + '" style="font-size:0.72rem;"><i class="bi bi-check2-circle me-1"></i>Selesai</button>'
+              : '') +
+            (window.gbkCanDeleteAtt
+              ? '<button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 btnAdminDeleteAtt" data-id="' + r.id + '" data-name="' + safeName + '" title="Hapus Log (Admin)" style="font-size:0.72rem;"><i class="bi bi-trash"></i></button>'
+              : (!isActive ? '<span class="text-muted" style="font-size:0.72rem;">-</span>' : ''));
+
           return '<tr class="' + (isActive ? 'table-success bg-opacity-10' : '') + '">' +
-            '<td class="fw-bold text-danger">' + (r.member_code || '-') + '</td>' +
-            '<td class="fw-bold text-dark">' + (r.full_name || '-') + '</td>' +
-            '<td>' + (r.shift_label || '-') + '</td>' +
+            '<td class="fw-bold text-danger">' + escHtml(r.member_code || '-') + '</td>' +
+            '<td class="fw-bold text-dark">' + safeName + '</td>' +
+            '<td>' + escHtml(r.shift_label || '-') + '</td>' +
             '<td>' + fmtDt(r.check_in_at) + '</td>' +
             '<td>' + (r.check_out_at ? fmtDt(r.check_out_at) : '<span class="text-muted">-</span>') + '</td>' +
             '<td>' + fmtDur(r.duration_minutes) + '</td>' +
             '<td><span class="badge ' + (isActive ? 'bg-success' : 'bg-secondary') + '">' + (isActive ? 'Hadir / Bertugas' : 'Selesai') + '</span></td>' +
-            '<td class="text-center">' +
-              (isActive
-                ? '<button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 fw-bold btnAdminForceCheckout me-1" data-id="' + r.id + '" data-name="' + (r.full_name || 'Anggota').replace(/"/g, '&quot;') + '" style="font-size:0.72rem;"><i class="bi bi-check2-circle me-1"></i>Selesai</button>'
-                : '') +
-              (window.gbkCanDeleteAtt
-                ? '<button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 btnAdminDeleteAtt" data-id="' + r.id + '" data-name="' + (r.full_name || 'Anggota').replace(/"/g, '&quot;') + '" title="Hapus Log (Admin)" style="font-size:0.72rem;"><i class="bi bi-trash"></i></button>'
-                : (!isActive ? '<span class="text-muted" style="font-size:0.72rem;">-</span>' : '')) +
-            '</td>' +
+            '<td class="text-center">' + actionBtns + '</td>' +
           '</tr>';
         }).join('');
       }
@@ -486,140 +528,11 @@
           if (json && json.success) {
             playBeep();
             alertBox.className = (json.action === 'checked_in' ? 'alert alert-success' : 'alert alert-warning') + ' py-2 px-3 small fw-bold mb-3';
-            alertBox.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> ' + json.message;
-            await 
-      document.addEventListener('click', async (e) => {
-        const btn = e.target.closest('.btnAdminForceCheckout');
-        if (!btn) return;
-        const attId = btn.getAttribute('data-id');
-        const memberName = btn.getAttribute('data-name') || 'anggota ini';
-        if (!confirm('Tandai tugas selesai (Check-Out manual) untuk ' + memberName + ' sekarang?')) return;
-
-        btn.disabled = true;
-        try {
-          const res = await fetch('/api/v1/attendance/admin-checkout/' + encodeURIComponent(attId), {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ' + token
-            }
-          });
-          const json = await res.json();
-          if (json && json.success) {
-            await 
-      (function applyUiRoleMatrix() {
-        try {
-          const u = JSON.parse(localStorage.getItem('gbk_user') || localStorage.getItem('user') || '{}');
-          let rawRole = String(u.role || u.member_type || u.jabatan || '').toLowerCase();
-
-          if (!rawRole && token && token.split('.').length === 3) {
-            const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-            rawRole = String(payload.role || payload.member_type || '').toLowerCase();
-          }
-
-          let roleLabel = 'ADMIN SEKRETARIAT';
-          window.gbkCanDeleteAtt = true;
-          let isPiketOnly = false;
-          window.gbkCanDeleteAtt = false;
-
-          if (/(super|pimpinan|presiden|ketua)/.test(rawRole)) {
-            roleLabel = 'SUPER ADMIN';
-            window.gbkCanDeleteAtt = true;
-          } else if (/(piket|pos|petugas|keamanan)/.test(rawRole)) {
-            roleLabel = 'PETUGAS PIKET';
-            isPiketOnly = true;
-            window.gbkCanDeleteAtt = false;
-          }
-
-          const badgeEl = document.getElementById('activeRoleBadge');
-          if (badgeEl) badgeEl.textContent = roleLabel;
-
-          // Sesuai matriks: Petugas Piket tidak memiliki akses Export CSV
-          if (isPiketOnly) {
-            const dashLink = document.getElementById('btnTopbarDashLink');
-            if (dashLink) dashLink.style.display = 'none';
-            const exportBtn = document.getElementById('btnExportLiveCsv');
-            if (exportBtn) exportBtn.style.display = 'none';
-          }
-        } catch (e) {}
-      })();
-
-      
-      document.addEventListener('click', async (e) => {
-        const delBtn = e.target.closest('.btnAdminDeleteAtt');
-        if (!delBtn) return;
-        const attId = delBtn.getAttribute('data-id');
-        const memberName = delBtn.getAttribute('data-name') || 'anggota ini';
-        if (!confirm('Hapus permanen catatan absensi milik ' + memberName + '?')) return;
-
-        delBtn.disabled = true;
-        try {
-          const res = await fetch('/api/v1/attendance/' + encodeURIComponent(attId), {
-            method: 'DELETE',
-            headers: { 'Authorization': 'Bearer ' + token }
-          });
-          const json = await res.json();
-          if (json && json.success) {
-            await 
-      const switchShiftBtn = document.getElementById('btnSwitchPiketShift');
-      if (switchShiftBtn) {
-        switchShiftBtn.addEventListener('click', async () => {
-          if (!confirm('Akhiri sesi petugas saat ini untuk berganti shift (Petugas 1 / Petugas 2)?')) return;
-
-          if (qrScanner && camRunning) {
-            try {
-              await qrScanner.stop();
-              qrScanner.clear();
-            } catch (e) {}
-            camRunning = false;
-          }
-
-          const tokenKeys = ['gbk_token', 'token', 'auth_token', 'admin_token', 'accessToken', 'access_token', 'jwt', 'gbk_user', 'user'];
-          tokenKeys.forEach(k => {
-            localStorage.removeItem(k);
-            sessionStorage.removeItem(k);
-          });
-
-          for (const store of [localStorage, sessionStorage]) {
-            const toRemove = [];
-            for (let i = 0; i < store.length; i++) {
-              const k = store.key(i);
-              const v = store.getItem(k) || '';
-              if (/token|user|auth/i.test(k) || v.startsWith('eyJ')) toRemove.push(k);
-            }
-            toRemove.forEach(k => store.removeItem(k));
-          }
-
-          window.location.reload();
-        });
-      }
-
-      loadAttendanceData();
-          } else {
-            alert((json && json.message) || 'Akses ditolak: Anda tidak memiliki izin menghapus log absensi.');
-          }
-        } catch (err) {
-          alert('Terjadi kesalahan jaringan saat menghapus log.');
-        } finally {
-          delBtn.disabled = false;
-        }
-      });
-
-      loadAttendanceData();
-          } else {
-            alert((json && json.message) || 'Gagal melakukan check-out manual.');
-          }
-        } catch (err) {
-          alert('Terjadi kesalahan jaringan saat memproses check-out.');
-        } finally {
-          btn.disabled = false;
-        }
-      });
-
-      loadAttendanceData();
+            alertBox.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> ' + escHtml(json.message);
+            await loadAttendanceData();
           } else {
             alertBox.className = 'alert alert-danger py-2 px-3 small fw-bold mb-3';
-            alertBox.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-1"></i> ' + ((json && json.message) || 'QR Code tidak terdaftar.');
+            alertBox.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-1"></i> ' + escHtml((json && json.message) || 'QR Code tidak terdaftar.');
           }
         } catch (err) {
           alertBox.className = 'alert alert-danger py-2 px-3 small mb-3';
@@ -641,7 +554,7 @@
           document.getElementById('btnStartAdminCam').style.display = 'none';
           document.getElementById('btnStopAdminCam').style.display = 'inline-block';
         } catch (err) {
-          alert('Kamera tidak dapat diakses. Pastikan izin kamera aktif atau gunakan kolom Input Manual.');
+          alert('Kamera tidak dapat diakses. Pastikan izin kamera browser aktif atau gunakan kolom Input Manual.');
         }
       });
 
@@ -696,6 +609,94 @@
         a.download = 'pos-absensi-qr-gbk.csv';
         a.click();
       });
+
+      document.addEventListener('click', async (e) => {
+        const btn = e.target.closest('.btnAdminForceCheckout');
+        if (btn) {
+          const attId = btn.getAttribute('data-id');
+          const memberName = btn.getAttribute('data-name') || 'anggota ini';
+          if (!confirm('Tandai tugas selesai (Check-Out manual) untuk ' + memberName + ' sekarang?')) return;
+
+          btn.disabled = true;
+          try {
+            const res = await fetch('/api/v1/attendance/admin-checkout/' + encodeURIComponent(attId), {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + token
+              }
+            });
+            const json = await res.json();
+            if (json && json.success) {
+              await loadAttendanceData();
+            } else {
+              alert((json && json.message) || 'Gagal melakukan check-out manual.');
+            }
+          } catch (err) {
+            alert('Terjadi kesalahan jaringan saat memproses check-out.');
+          } finally {
+            btn.disabled = false;
+          }
+        }
+
+        const delBtn = e.target.closest('.btnAdminDeleteAtt');
+        if (delBtn) {
+          const attId = delBtn.getAttribute('data-id');
+          const memberName = delBtn.getAttribute('data-name') || 'anggota ini';
+          if (!confirm('Hapus permanen catatan absensi milik ' + memberName + '?')) return;
+
+          delBtn.disabled = true;
+          try {
+            const res = await fetch('/api/v1/attendance/' + encodeURIComponent(attId), {
+              method: 'DELETE',
+              headers: { 'Authorization': 'Bearer ' + token }
+            });
+            const json = await res.json();
+            if (json && json.success) {
+              await loadAttendanceData();
+            } else {
+              alert((json && json.message) || 'Akses ditolak: Anda tidak memiliki izin menghapus log absensi.');
+            }
+          } catch (err) {
+            alert('Terjadi kesalahan jaringan saat menghapus log.');
+          } finally {
+            delBtn.disabled = false;
+          }
+        }
+      });
+
+      const switchShiftBtn = document.getElementById('btnSwitchPiketShift');
+      if (switchShiftBtn) {
+        switchShiftBtn.addEventListener('click', async () => {
+          if (!confirm('Akhiri sesi petugas saat ini untuk berganti shift (Petugas 1 / Petugas 2)?')) return;
+
+          if (qrScanner && camRunning) {
+            try {
+              await qrScanner.stop();
+              qrScanner.clear();
+            } catch (e) {}
+            camRunning = false;
+          }
+
+          const tokenKeys = ['gbk_token', 'token', 'auth_token', 'admin_token', 'accessToken', 'access_token', 'jwt', 'gbk_user', 'user'];
+          tokenKeys.forEach(k => {
+            localStorage.removeItem(k);
+            sessionStorage.removeItem(k);
+          });
+
+          for (const store of [localStorage, sessionStorage]) {
+            const toRemove = [];
+            for (let i = 0; i < store.length; i++) {
+              const k = store.key(i);
+              const v = store.getItem(k) || '';
+              if (/token|user|auth/i.test(k) || v.startsWith('eyJ')) toRemove.push(k);
+            }
+            toRemove.forEach(k => store.removeItem(k));
+          }
+
+          window.location.reload();
+        });
+      }
 
       loadAttendanceData();
       setInterval(loadAttendanceData, 15000);
