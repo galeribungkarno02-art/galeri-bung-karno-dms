@@ -218,7 +218,7 @@
         }
 
         // 2. Autentikasi akun staf/admin/petugas/anggota melalui endpoint login backend
-        const endpoints = ['/api/auth/login', '/api/login'];
+        const endpoints = ["/api/admin/login","/api/attendance/login","/api/petugas/login","/api/auth/login","/api/login","/api/v1/attendance/piket-login","/api/v1/auth/login","/api/attendance/piket-login"];
         let loggedIn = false;
         let lastError = 'Email/Username atau kata sandi tidak sesuai.';
 
@@ -239,11 +239,9 @@
             if (res.ok && (data.token || data.user || data.data)) {
               const userObj = data.user || data.data || { email: idVal, role: data.role || 'admin' };
               if (data.token) {
-                localStorage.setItem('token', data.token);
-                localStorage.setItem('adminToken', data.token);
+                ["token","adminToken","gbk_token","gbk_admin_token"].forEach(k => localStorage.setItem(k, data.token));
               }
-              localStorage.setItem('user', JSON.stringify(userObj));
-              localStorage.setItem('adminUser', JSON.stringify(userObj));
+              ["user","adminUser","gbk_user","gbk_admin","userData","memberUser","adminToken"].forEach(k => localStorage.setItem(k, JSON.stringify(userObj)));
               showAlert('Login berhasil! Mengarahkan ke portal Anda...', false);
               loggedIn = true;
               setTimeout(() => redirectByRole(userObj), 500);
