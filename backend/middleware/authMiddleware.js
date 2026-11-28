@@ -3,6 +3,7 @@ const env = require('../config/environment');
 const { User, Role, Permission } = require('../models');
 
 async function authenticate(req, res, next) {
+  if ((req.originalUrl || req.url || '').includes('piket-login')) return next();
   try {
     let token = null;
     if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
