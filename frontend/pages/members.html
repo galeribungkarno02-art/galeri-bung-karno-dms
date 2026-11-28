@@ -154,13 +154,17 @@ window.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
-
 <style id="gbk-anggota-dir-style">
   #gbk-anggota-directory {
     display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 64px;
+    z-index: 9990;
     background: #e3e2d3;
-    min-height: 100vh;
-    padding-bottom: 92px;
+    overflow-y: auto;
     font-family: 'Segoe UI', Roboto, Arial, sans-serif;
     color: #1c1917;
   }
@@ -171,7 +175,7 @@ window.addEventListener('DOMContentLoaded', function() {
     position: sticky;
     top: 0;
     z-index: 40;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.16);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.18);
   }
   .gbk-ang-title-row {
     display: flex;
@@ -183,9 +187,9 @@ window.addEventListener('DOMContentLoaded', function() {
     background: transparent;
     border: none;
     color: #fff;
-    font-size: 20px;
+    font-size: 22px;
     cursor: pointer;
-    padding: 4px 6px;
+    padding: 2px 6px;
     line-height: 1;
   }
   .gbk-ang-title-row h2 {
@@ -193,6 +197,7 @@ window.addEventListener('DOMContentLoaded', function() {
     font-size: 18px;
     font-weight: 700;
     letter-spacing: 0.2px;
+    color: #ffffff;
   }
   .gbk-ang-tabs {
     display: flex;
@@ -210,25 +215,24 @@ window.addEventListener('DOMContentLoaded', function() {
     padding: 10px 12px;
     cursor: pointer;
     white-space: nowrap;
-    transition: all 0.2s;
   }
   .gbk-ang-tab.active {
     color: #ffffff;
     border-bottom-color: #facc15;
   }
   .gbk-ang-body {
-    max-width: 680px;
+    max-width: 640px;
     margin: 0 auto;
-    padding: 16px 14px;
+    padding: 16px 14px 36px;
   }
   .gbk-ang-search-box {
     background: #ffffff;
     border-radius: 12px;
-    padding: 11px 14px;
+    padding: 12px 14px;
     display: flex;
     align-items: center;
     gap: 10px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.07);
     margin-bottom: 16px;
   }
   .gbk-ang-search-box input {
@@ -245,7 +249,7 @@ window.addEventListener('DOMContentLoaded', function() {
     padding: 16px;
     margin-bottom: 14px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    border: 1px solid rgba(0,0,0,0.04);
+    border: 1px solid rgba(0,0,0,0.05);
   }
   .gbk-ang-card-top {
     display: flex;
@@ -253,11 +257,11 @@ window.addEventListener('DOMContentLoaded', function() {
     gap: 14px;
   }
   .gbk-ang-photo {
-    width: 68px;
-    height: 82px;
+    width: 72px;
+    height: 86px;
     border-radius: 10px;
     object-fit: cover;
-    background: linear-gradient(180deg, #dc2626 50%, #ffffff 50%);
+    background: linear-gradient(180deg, #dc2626 52%, #ffffff 52%);
     border: 1px solid #d6d3d1;
     flex-shrink: 0;
   }
@@ -267,7 +271,7 @@ window.addEventListener('DOMContentLoaded', function() {
   }
   .gbk-ang-name {
     margin: 2px 0 8px;
-    font-size: 15px;
+    font-size: 15.5px;
     font-weight: 800;
     color: #18181b;
     text-transform: uppercase;
@@ -293,7 +297,7 @@ window.addEventListener('DOMContentLoaded', function() {
     font-weight: 500;
     padding: 6px 14px;
     border-radius: 8px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
   }
   .gbk-ang-gender-pill strong {
     color: #18181b;
@@ -301,132 +305,44 @@ window.addEventListener('DOMContentLoaded', function() {
   }
 </style>
 <script id="gbk-anggota-dir-script">
-window.addEventListener('DOMContentLoaded', function() {
-  try {
-    const page = window.location.pathname.toLowerCase();
-    if (page.includes('admin-attendance') || page.includes('admin-kta-mass-print')) return;
+(function() {
+  let anggotaData = [];
+  let activeTier = 'SEMUA';
+  let loaded = false;
 
-    const dirHtml = `
-      <div id="gbk-anggota-directory">
-        <div class="gbk-ang-header">
-          <div class="gbk-ang-title-row">
-            <button type="button" class="gbk-ang-back" id="gbkAngBackBtn" title="Kembali">←</button>
-            <h2>Anggota Galeri Bung Karno</h2>
-          </div>
-          <div class="gbk-ang-tabs" id="gbkAngTabs">
-            <button type="button" class="gbk-ang-tab active" data-tier="SEMUA">Semua</button>
-            <button type="button" class="gbk-ang-tab" data-tier="PUSAT">Pengurus Pusat</button>
-            <button type="button" class="gbk-ang-tab" data-tier="PROVINSI">Provinsi</button>
-            <button type="button" class="gbk-ang-tab" data-tier="DESA">Wali Desa / Kab</button>
-          </div>
+  const fallbackSample = [
+    { full_name: 'DEWI AYU GEMBIROWATI SOEKARNO PUTRI', region: 'PUSAT • LAMPUNG TIMUR', tier: 'PUSAT', gender: 'Perempuan', kta_number: 'GBK-0001' },
+    { full_name: 'AHMAD KHOIRUDIN', region: 'BATANGHARI NUBAN, LAMPUNG TIMUR', tier: 'PUSAT', gender: 'Laki-Laki', kta_number: 'GBK-0002' }
+  ];
+
+  function ensureDirectoryDom() {
+    if (document.getElementById('gbk-anggota-directory')) return;
+    const container = document.createElement('div');
+    container.id = 'gbk-anggota-directory';
+    container.innerHTML = `
+      <div class="gbk-ang-header">
+        <div class="gbk-ang-title-row">
+          <button type="button" class="gbk-ang-back" id="gbkAngBackBtn" title="Kembali">&#8592;</button>
+          <h2>Anggota Galeri Bung Karno</h2>
         </div>
-        <div class="gbk-ang-body">
-          <div class="gbk-ang-search-box">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#57534e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <input type="text" id="gbkAngSearchInput" placeholder="Cari nama, wilayah, jabatan, atau No. KTA..." />
-          </div>
-          <div id="gbkAngCardsList"></div>
+        <div class="gbk-ang-tabs" id="gbkAngTabs">
+          <button type="button" class="gbk-ang-tab active" data-tier="SEMUA">Semua</button>
+          <button type="button" class="gbk-ang-tab" data-tier="PUSAT">Pengurus Pusat</button>
+          <button type="button" class="gbk-ang-tab" data-tier="PROVINSI">Provinsi</button>
+          <button type="button" class="gbk-ang-tab" data-tier="DESA">Wali Desa / Kab</button>
         </div>
       </div>
+      <div class="gbk-ang-body">
+        <div class="gbk-ang-search-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#57534e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="gbkAngSearchInput" placeholder="Cari nama, wilayah, jabatan, atau No. KTA..." />
+        </div>
+        <div id="gbkAngCardsList"></div>
+      </div>
     `;
+    document.body.appendChild(container);
 
-    if (!document.getElementById('gbk-anggota-directory')) {
-      const wrap = document.createElement('div');
-      wrap.innerHTML = dirHtml.trim();
-      const targetRoot = document.querySelector('main, #app, .main-content') || document.body;
-      targetRoot.appendChild(wrap.firstElementChild);
-    }
-
-    let anggotaData = [];
-    let activeTier = 'SEMUA';
-
-    const fallbackSample = [
-      { full_name: 'DEWI AYU GEMBIROWATI SOEKARNO PUTRI', region: 'PUSAT • LAMPUNG TIMUR', tier: 'PUSAT', gender: 'Perempuan', kta_number: 'GBK-0001' },
-      { full_name: 'AHMAD KHOIRUDIN', region: 'BATANGHARI NUBAN, LAMPUNG TIMUR', tier: 'PUSAT', gender: 'Laki-Laki', kta_number: 'GBK-0002' }
-    ];
-
-    async function fetchAnggota() {
-      const token = localStorage.getItem('token') || sessionStorage.getItem('token') || '';
-      const endpoints = ['/api/v1/members/public', '/api/v1/members', '/api/members'];
-      for (const ep of endpoints) {
-        try {
-          const res = await fetch(ep, { headers: token ? { 'Authorization': 'Bearer ' + token } : {} });
-          if (!res.ok) continue;
-          const json = await res.json();
-          const list = Array.isArray(json) ? json : (json.data || json.members || json.rows || []);
-          if (list.length > 0) {
-            anggotaData = list;
-            renderCards();
-            return;
-          }
-        } catch (e) {}
-      }
-      anggotaData = fallbackSample;
-      renderCards();
-    }
-
-    function detectTier(item) {
-      const raw = String(item.tier || item.tingkat || item.position || item.jabatan || item.address || '').toUpperCase();
-      if (raw.includes('PUSAT') || raw.includes('KETUA') || raw.includes('SEKRETARIS') || raw.includes('PENGURUS')) return 'PUSAT';
-      if (raw.includes('PROVINSI') || raw.includes('DPD')) return 'PROVINSI';
-      return 'DESA';
-    }
-
-    function formatGender(g) {
-      const s = String(g || '').trim().toUpperCase();
-      if (s === 'L' || s.includes('LAKI') || s === 'MALE') return 'Laki-Laki';
-      if (s === 'P' || s.includes('PEREMPUAN') || s === 'WANITA' || s === 'FEMALE') return 'Perempuan';
-      return g || 'Laki-Laki';
-    }
-
-    function renderCards() {
-      const container = document.getElementById('gbkAngCardsList');
-      if (!container) return;
-      const q = (document.getElementById('gbkAngSearchInput')?.value || '').toLowerCase().trim();
-
-      const filtered = anggotaData.filter(m => {
-        const nama = String(m.full_name || m.name || m.nama || '').toLowerCase();
-        const wil = String(m.address || m.domisili || m.region || m.jabatan || m.position || '').toLowerCase();
-        const kta = String(m.kta_number || m.no_kta || '').toLowerCase();
-        const matchQuery = !q || nama.includes(q) || wil.includes(q) || kta.includes(q);
-        const matchTier = activeTier === 'SEMUA' || detectTier(m) === activeTier;
-        return matchQuery && matchTier;
-      });
-
-      if (filtered.length === 0) {
-        container.innerHTML = '<div style="text-align:center;padding:32px 16px;color:#57534e;font-size:14px;">Data anggota tidak ditemukan untuk kata kunci tersebut.</div>';
-        return;
-      }
-
-      const defaultAvatar = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="144" viewBox="0 0 120 144"><rect width="120" height="72" fill="#dc2626"/><rect y="72" width="120" height="72" fill="#ffffff"/><circle cx="60" cy="54" r="22" fill="#1c1917"/><path d="M26 128c0-20 15-34 34-34s34 14 34 34" fill="#1c1917"/></svg>');
-
-      container.innerHTML = filtered.map(m => {
-        const nama = (m.full_name || m.name || m.nama || 'ANGGOTA GBK').toUpperCase();
-        const wilayah = (m.address || m.domisili || m.region || m.position || m.jabatan || 'LAMPUNG TIMUR').toUpperCase();
-        const kta = m.kta_number || m.no_kta || '';
-        const badgeText = kta ? `Wilayah ${wilayah} • ${kta}` : `Wilayah ${wilayah}`;
-        const gender = formatGender(m.gender || m.jenis_kelamin);
-        const photo = m.photo_url || m.foto || defaultAvatar;
-
-        return `
-          <div class="gbk-ang-card">
-            <div class="gbk-ang-card-top">
-              <img class="gbk-ang-photo" src="${photo}" alt="${nama}" onerror="this.src='${defaultAvatar}'" />
-              <div class="gbk-ang-info">
-                <div class="gbk-ang-name">${nama}</div>
-                <div class="gbk-ang-badge">${badgeText}</div>
-              </div>
-            </div>
-            <div>
-              <span class="gbk-ang-gender-pill">Jenis Kelamin: <strong>${gender}</strong></span>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    document.getElementById('gbkAngSearchInput')?.addEventListener('input', renderCards);
-
+    document.getElementById('gbkAngSearchInput').addEventListener('input', renderCards);
     document.querySelectorAll('#gbkAngTabs .gbk-ang-tab').forEach(btn => {
       btn.addEventListener('click', function() {
         document.querySelectorAll('#gbkAngTabs .gbk-ang-tab').forEach(b => b.classList.remove('active'));
@@ -435,51 +351,121 @@ window.addEventListener('DOMContentLoaded', function() {
         renderCards();
       });
     });
+    document.getElementById('gbkAngBackBtn').addEventListener('click', function() {
+      container.style.display = 'none';
+    });
+  }
 
-    function showAnggotaDirectory() {
-      document.querySelectorAll('section, .tab-pane, .tab-content > div, [data-tab-content], #gbk-kantor-panel').forEach(el => {
-        if (el.id !== 'gbk-anggota-directory' && !el.contains(document.getElementById('gbk-anggota-directory'))) {
-          el.style.display = 'none';
+  async function fetchAnggota() {
+    loaded = true;
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token') || '';
+    const endpoints = ['/api/v1/members/public', '/api/v1/members', '/api/members'];
+    for (const ep of endpoints) {
+      try {
+        const res = await fetch(ep, { headers: token ? { 'Authorization': 'Bearer ' + token } : {} });
+        if (!res.ok) continue;
+        const json = await res.json();
+        const list = Array.isArray(json) ? json : (json.data || json.members || json.rows || []);
+        if (list.length > 0) {
+          anggotaData = list;
+          renderCards();
+          return;
         }
-      });
-      const dir = document.getElementById('gbk-anggota-directory');
-      if (dir) {
-        dir.style.display = 'block';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-      if (anggotaData.length === 0) fetchAnggota();
+      } catch (e) {}
+    }
+    anggotaData = fallbackSample;
+    renderCards();
+  }
+
+  function detectTier(item) {
+    const raw = String(item.tier || item.tingkat || item.position || item.jabatan || item.address || '').toUpperCase();
+    if (raw.includes('PUSAT') || raw.includes('KETUA') || raw.includes('SEKRETARIS') || raw.includes('PENGURUS')) return 'PUSAT';
+    if (raw.includes('PROVINSI') || raw.includes('DPD')) return 'PROVINSI';
+    return 'DESA';
+  }
+
+  function formatGender(g) {
+    const s = String(g || '').trim().toUpperCase();
+    if (s === 'L' || s.includes('LAKI') || s === 'MALE') return 'Laki-Laki';
+    if (s === 'P' || s.includes('PEREMPUAN') || s === 'WANITA' || s === 'FEMALE') return 'Perempuan';
+    return g || 'Laki-Laki';
+  }
+
+  function renderCards() {
+    const container = document.getElementById('gbkAngCardsList');
+    if (!container) return;
+    const q = (document.getElementById('gbkAngSearchInput')?.value || '').toLowerCase().trim();
+
+    const filtered = anggotaData.filter(m => {
+      const nama = String(m.full_name || m.name || m.nama || '').toLowerCase();
+      const wil = String(m.address || m.domisili || m.region || m.jabatan || m.position || '').toLowerCase();
+      const kta = String(m.kta_number || m.no_kta || '').toLowerCase();
+      const matchQuery = !q || nama.includes(q) || wil.includes(q) || kta.includes(q);
+      const matchTier = activeTier === 'SEMUA' || detectTier(m) === activeTier;
+      return matchQuery && matchTier;
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = '<div style="text-align:center;padding:32px 16px;color:#57534e;font-size:14px;">Data anggota tidak ditemukan untuk kata kunci tersebut.</div>';
+      return;
     }
 
-    function hideAnggotaDirectory() {
+    const defaultAvatar = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="144" viewBox="0 0 120 144"><rect width="120" height="72" fill="#dc2626"/><rect y="72" width="120" height="72" fill="#ffffff"/><circle cx="60" cy="54" r="22" fill="#1c1917"/><path d="M26 128c0-20 15-34 34-34s34 14 34 34" fill="#1c1917"/></svg>');
+
+    container.innerHTML = filtered.map(m => {
+      const nama = (m.full_name || m.name || m.nama || 'ANGGOTA GBK').toUpperCase();
+      const wilayah = (m.address || m.domisili || m.region || m.position || m.jabatan || 'LAMPUNG TIMUR').toUpperCase();
+      const kta = m.kta_number || m.no_kta || '';
+      const badgeText = kta ? `Wilayah ${wilayah} • ${kta}` : `Wilayah ${wilayah}`;
+      const gender = formatGender(m.gender || m.jenis_kelamin);
+      const photo = m.photo_url || m.foto || defaultAvatar;
+
+      return `
+        <div class="gbk-ang-card">
+          <div class="gbk-ang-card-top">
+            <img class="gbk-ang-photo" src="${photo}" alt="${nama}" onerror="this.src='${defaultAvatar}'" />
+            <div class="gbk-ang-info">
+              <div class="gbk-ang-name">${nama}</div>
+              <div class="gbk-ang-badge">${badgeText}</div>
+            </div>
+          </div>
+          <div>
+            <span class="gbk-ang-gender-pill">Jenis Kelamin: <strong>${gender}</strong></span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.openGbkAnggotaDirectory = function() {
+    ensureDirectoryDom();
+    const dir = document.getElementById('gbk-anggota-directory');
+    if (dir) {
+      dir.style.display = 'block';
+      dir.scrollTop = 0;
+    }
+    if (!loaded || anggotaData.length === 0) fetchAnggota();
+  };
+
+  // Tangkap klik global pada tombol tab "KTA" atau "Anggota" (meski dirender belakangan oleh JS)
+  document.addEventListener('click', function(ev) {
+    const page = window.location.pathname.toLowerCase();
+    if (page.includes('admin-attendance') || page.includes('admin-kta-mass-print')) return;
+
+    const target = ev.target.closest('a, button, [role="tab"], nav div, nav li, .bottom-nav div, .nav-item');
+    if (!target) return;
+
+    const label = (target.textContent || '').replace(/s+/g, ' ').trim();
+    if (/^(kta|anggota)$/i.test(label)) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      window.openGbkAnggotaDirectory();
+    } else if (/^(beranda|home|kantor|dokumen|profil)$/i.test(label)) {
       const dir = document.getElementById('gbk-anggota-directory');
       if (dir) dir.style.display = 'none';
     }
-
-    document.getElementById('gbkAngBackBtn')?.addEventListener('click', function() {
-      hideAnggotaDirectory();
-      const homeTab = Array.from(document.querySelectorAll('a, button, div, li')).find(el =>
-        el.children.length <= 3 && /^(beranda|home|utama)$/i.test((el.textContent || '').trim())
-      );
-      if (homeTab) homeTab.click();
-    });
-
-    // Kaitkan tombol tab "Anggota" atau "KTA" di navigasi bawah/atas
-    document.querySelectorAll('a, button, div, li').forEach(el => {
-      const txt = (el.textContent || '').trim();
-      if (el.children.length <= 3 && /^(anggota|kta)$/i.test(txt)) {
-        el.addEventListener('click', function(ev) {
-          ev.preventDefault();
-          ev.stopPropagation();
-          showAnggotaDirectory();
-        }, true);
-      } else if (el.children.length <= 3 && /^(beranda|home|kantor|dokumen|profil)$/i.test(txt)) {
-        el.addEventListener('click', function() {
-          hideAnggotaDirectory();
-        }, true);
-      }
-    });
-  } catch (e) {}
-});
+  }, true);
+})();
 </script>
 
 </head>
