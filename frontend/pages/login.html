@@ -190,7 +190,7 @@
         (role.includes('petugas') && !role.includes('admin'));
 
       if (isStrictPetugas) {
-        window.location.replace('/pages/admin-attendance.html');
+        (String(localStorage.getItem('user')||'').toLowerCase().includes('"petugas"') ? window.location.replace('/pages/admin-attendance.html') : window.location.replace('/pages/admin-dashboard.html'));
         return;
       }
 
