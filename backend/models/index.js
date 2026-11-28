@@ -10,6 +10,7 @@ const PasswordReset = require('./PasswordReset')(sequelize);
 const AuditLog = require('./AuditLog')(sequelize);
 const Member = require('./Member')(sequelize);
 const MemberDocument = require('./MemberDocument')(sequelize);
+const MemberCard = require('./MemberCard')(sequelize);
 
 Role.hasMany(User, { foreignKey: 'role_id', as: 'users' });
 User.belongsTo(Role, { foreignKey: 'role_id', as: 'role' });
@@ -33,6 +34,10 @@ Member.belongsTo(User, { foreignKey: 'created_by', as: 'creator' });
 Member.hasMany(MemberDocument, { foreignKey: 'member_id', as: 'documents' });
 MemberDocument.belongsTo(Member, { foreignKey: 'member_id', as: 'member' });
 
+Member.hasMany(MemberCard, { foreignKey: 'member_id', as: 'cards' });
+MemberCard.belongsTo(Member, { foreignKey: 'member_id', as: 'member' });
+MemberCard.belongsTo(User, { foreignKey: 'issued_by', as: 'issuer' });
+
 module.exports = {
   Sequelize,
   sequelize,
@@ -45,4 +50,5 @@ module.exports = {
   AuditLog,
   Member,
   MemberDocument,
+  MemberCard,
 };
