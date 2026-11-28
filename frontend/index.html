@@ -566,6 +566,31 @@ window.addEventListener('DOMContentLoaded', function() {
   }
 })();
 </script>
+
+<script id="gbk-session-timeout-guard">
+(function() {
+  setTimeout(function() {
+    const bodyTxt = (document.body && document.body.innerText) || '';
+    if (bodyTxt.includes('Memeriksa sesi pengguna')) {
+      const rawUser = localStorage.getItem('user') || localStorage.getItem('adminUser') || localStorage.getItem('memberUser');
+      const token = localStorage.getItem('token') || localStorage.getItem('adminToken');
+      if (rawUser && token) {
+        try {
+          const u = JSON.parse(rawUser);
+          const role = String(u.role || u.jabatan_sistem || '').toLowerCase();
+          if (role.includes('petugas') && !role.includes('admin')) {
+            window.location.replace('/pages/admin-attendance.html');
+            return;
+          }
+          window.location.replace('/pages/admin-dashboard.html');
+          return;
+        } catch (_) {}
+      }
+      window.location.replace('/pages/login.html');
+    }
+  }, 1500);
+})();
+</script>
 </body>
 </html>
 
