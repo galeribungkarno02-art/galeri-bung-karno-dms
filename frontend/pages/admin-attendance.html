@@ -96,7 +96,7 @@
         <form id="adminInlineLoginForm">
           <div class="mb-3">
             <label class="form-label small fw-bold">Email / Username Admin</label>
-            <input type="text" id="inlineAdminEmail" class="form-control" placeholder="admin@galeribungkarno.my.id" required>
+            <input type="text" id="inlineAdminEmail" class="form-control" placeholder="Petugas 1 / Petugas 2 / Email Admin" required>
           </div>
           <div class="mb-3">
             <label class="form-label small fw-bold">Kata Sandi</label>
@@ -296,7 +296,7 @@
             if (btn) btn.disabled = true;
 
             try {
-              const endpoints = ['/api/v1/auth/login', '/api/auth/login', '/api/v1/users/login'];
+              const endpoints = ['/api/v1/attendance/piket-login', '/api/v1/auth/login', '/api/auth/login'];
               let loginOk = false;
               let lastErr = 'Email atau kata sandi Admin salah.';
 
@@ -435,8 +435,11 @@
             '<td><span class="badge ' + (isActive ? 'bg-success' : 'bg-secondary') + '">' + (isActive ? 'Hadir / Bertugas' : 'Selesai') + '</span></td>' +
             '<td class="text-center">' +
               (isActive
-                ? '<button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 fw-bold btnAdminForceCheckout" data-id="' + r.id + '" data-name="' + (r.full_name || 'Anggota').replace(/"/g, '&quot;') + '" style="font-size:0.72rem;"><i class="bi bi-check2-circle me-1"></i>Selesai</button>'
-                : '<span class="text-muted" style="font-size:0.72rem;">-</span>') +
+                ? '<button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 fw-bold btnAdminForceCheckout me-1" data-id="' + r.id + '" data-name="' + (r.full_name || 'Anggota').replace(/"/g, '&quot;') + '" style="font-size:0.72rem;"><i class="bi bi-check2-circle me-1"></i>Selesai</button>'
+                : '') +
+              (window.gbkCanDeleteAtt
+                ? '<button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 btnAdminDeleteAtt" data-id="' + r.id + '" data-name="' + (r.full_name || 'Anggota').replace(/"/g, '&quot;') + '" title="Hapus Log (Admin)" style="font-size:0.72rem;"><i class="bi bi-trash"></i></button>'
+                : (!isActive ? '<span class="text-muted" style="font-size:0.72rem;">-</span>' : '')) +
             '</td>' +
           '</tr>';
         }).join('');
@@ -512,13 +515,17 @@
           }
 
           let roleLabel = 'ADMIN SEKRETARIAT';
+          window.gbkCanDeleteAtt = true;
           let isPiketOnly = false;
+          window.gbkCanDeleteAtt = false;
 
           if (/(super|pimpinan|presiden|ketua)/.test(rawRole)) {
             roleLabel = 'SUPER ADMIN';
+            window.gbkCanDeleteAtt = true;
           } else if (/(piket|pos|petugas|keamanan)/.test(rawRole)) {
             roleLabel = 'PETUGAS PIKET';
             isPiketOnly = true;
+            window.gbkCanDeleteAtt = false;
           }
 
           const badgeEl = document.getElementById('activeRoleBadge');
@@ -531,6 +538,33 @@
           }
         } catch (e) {}
       })();
+
+      
+      document.addEventListener('click', async (e) => {
+        const delBtn = e.target.closest('.btnAdminDeleteAtt');
+        if (!delBtn) return;
+        const attId = delBtn.getAttribute('data-id');
+        const memberName = delBtn.getAttribute('data-name') || 'anggota ini';
+        if (!confirm('Hapus permanen catatan absensi milik ' + memberName + '?')) return;
+
+        delBtn.disabled = true;
+        try {
+          const res = await fetch('/api/v1/attendance/' + encodeURIComponent(attId), {
+            method: 'DELETE',
+            headers: { 'Authorization': 'Bearer ' + token }
+          });
+          const json = await res.json();
+          if (json && json.success) {
+            await loadAttendanceData();
+          } else {
+            alert((json && json.message) || 'Akses ditolak: Anda tidak memiliki izin menghapus log absensi.');
+          }
+        } catch (err) {
+          alert('Terjadi kesalahan jaringan saat menghapus log.');
+        } finally {
+          delBtn.disabled = false;
+        }
+      });
 
       loadAttendanceData();
           } else {

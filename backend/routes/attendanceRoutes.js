@@ -410,4 +410,61 @@ router.delete('/:id', allowAttendanceRoles('super_admin', 'admin'), async (req, 
   }
 });
 
+
+// POST Login Khusus Pos Absensi (Mendukung Username "Petugas 1", "Petugas 2", maupun Email Admin)
+router.post('/piket-login', async (req, res) => {
+  try {
+    const bcrypt = require('bcryptjs');
+    const loginId = String(req.body.email || req.body.username || '').trim();
+    const password = String(req.body.password || '');
+
+    if (!loginId || !password) {
+      return res.status(400).json({ success: false, message: 'ID Petugas dan kata sandi wajib diisi.' });
+    }
+
+    const [tables] = await db.sequelize.query("SHOW TABLES");
+    const tableNames = tables.map(t => Object.values(t)[0]);
+    const userTable = tableNames.find(t => /^(users|admins|user)$/i.test(t)) || 'users';
+    const [cols] = await db.sequelize.query(`DESCRIBE \`${userTable}\``);
+    const colNames = cols.map(c => c.Field);
+
+    const whereClauses = ['LOWER(email) = LOWER(:loginId)'];
+    if (colNames.includes('username')) whereClauses.push('LOWER(username) = LOWER(:loginId)');
+    if (colNames.includes('full_name')) whereClauses.push('LOWER(full_name) = LOWER(:loginId)');
+    if (colNames.includes('name')) whereClauses.push('LOWER(name) = LOWER(:loginId)');
+
+    const [users] = await db.sequelize.query(
+      `SELECT * FROM \`${userTable}\` WHERE ${whereClauses.join(' OR ')} LIMIT 1`,
+      { replacements: { loginId } }
+    );
+
+    if (!users || users.length === 0) {
+      return res.status(401).json({ success: false, message: 'Akun "' + loginId + '" tidak ditemukan di database.' });
+    }
+
+    const user = users[0];
+    const isMatch = await bcrypt.compare(password, user.password || '');
+    if (!isMatch) {
+      return res.status(401).json({ success: false, message: 'Kata sandi salah. Gunakan: PetugasGbk' });
+    }
+
+    const secret = process.env.JWT_SECRET || 'gbk_secret_key_2026';
+    const payload = {
+      id: user.id,
+      email: user.email,
+      full_name: user.full_name || user.name || loginId,
+      role: user.role || 'petugas_piket'
+    };
+    const token = jwt.sign(payload, secret, { expiresIn: '24h' });
+
+    return res.json({
+      success: true,
+      token,
+      user: payload
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Error login: ' + err.message });
+  }
+});
+
 module.exports = router;
