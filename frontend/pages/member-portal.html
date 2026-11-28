@@ -728,6 +728,63 @@ window.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
+
+<script id="gbk-kantor-tab-enhancer">
+window.addEventListener('DOMContentLoaded', function() {
+  try {
+    const bodyHtml = document.body.innerHTML;
+    if (!/Absens*24J/i.test(bodyHtml)) return;
+
+    // 1. Ganti seluruh teks "Absen 24J" pada tab bawah menjadi "Kantor"
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (/Absens*24J/i.test(node.nodeValue)) {
+        node.nodeValue = node.nodeValue.replace(/Absens*24J/gi, 'Kantor');
+      }
+    }
+
+    // 2. Sisipkan panel tampilan Kantor jika belum ada di halaman
+    if (!document.getElementById('gbk-kantor-panel')) {
+      const wrapper = document.createElement('div');
+      wrapper.innerHTML = "\n<div id=\"gbk-kantor-panel\" style=\"display:none;max-width:960px;margin:18px auto 90px;padding:0 16px;font-family:'Segoe UI',Arial,sans-serif;color:#1e293b;\">\n  <div style=\"background:linear-gradient(135deg,#7f1d1d 0%,#991b1b 70%,#b91c1c 100%);color:#fff;border-radius:16px;padding:24px;box-shadow:0 8px 24px rgba(127,29,29,0.22);margin-bottom:18px;\">\n    <div style=\"display:inline-block;background:rgba(250,204,21,0.18);border:1px solid #facc15;color:#fde047;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;letter-spacing:0.6px;margin-bottom:10px;\">\n      SEKRETARIAT RESMI &amp; PUSAT INFORMASI\n    </div>\n    <h2 style=\"margin:0 0 6px;font-size:20px;line-height:1.3;\">SOEKARNO CENTRE &amp; MUSEUM DAN GALERI BUNG KARNO</h2>\n    <p style=\"margin:0;font-size:13px;color:#fecaca;\">Kawasan Terpadu Gedung Garuda (5.000 m²) • Pusat Studi Kebangsaan, Sejarah &amp; Pemberdayaan Desa</p>\n  </div>\n\n  <div style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin-bottom:18px;\">\n    <div style=\"background:#fff;border:1px solid #e2e8f0;border-left:4px solid #991b1b;border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,0.04);\">\n      <div style=\"font-size:12px;font-weight:700;color:#991b1b;text-transform:uppercase;margin-bottom:6px;\">Alamat Kantor &amp; Galeri</div>\n      <div style=\"font-size:14px;font-weight:600;color:#0f172a;margin-bottom:4px;\">Gedung Garuda — Kompleks Soekarno Centre</div>\n      <div style=\"font-size:13px;color:#475569;line-height:1.5;\">Jl. Nusantara Raya, Desa Bumi Jawa, Kec. Batanghari Nuban, Kab. Lampung Timur, Provinsi Lampung</div>\n    </div>\n\n    <div style=\"background:#fff;border:1px solid #e2e8f0;border-left:4px solid #d97706;border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,0.04);\">\n      <div style=\"font-size:12px;font-weight:700;color:#b45309;text-transform:uppercase;margin-bottom:6px;\">Jam Operasional Layanan</div>\n      <div style=\"font-size:13px;color:#334155;line-height:1.6;\">\n        <strong>Senin – Jumat:</strong> 08.00 – 16.00 WIB (Administrasi &amp; Kunjungan)<br>\n        <strong>Sabtu – Minggu:</strong> 09.00 – 15.00 WIB (Kunjungan Galeri &amp; Edukasi)<br>\n        <strong>Pos Piket &amp; Keamanan:</strong> Siaga 24 Jam\n      </div>\n    </div>\n\n    <div style=\"background:#fff;border:1px solid #e2e8f0;border-left:4px solid #15803d;border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,0.04);\">\n      <div style=\"font-size:12px;font-weight:700;color:#15803d;text-transform:uppercase;margin-bottom:6px;\">Unit Pelayanan Sekretariat</div>\n      <div style=\"font-size:13px;color:#334155;line-height:1.6;\">\n        • Pelayanan Administrasi &amp; Validasi KTA<br>\n        • Reservasi Kunjungan Rombongan &amp; Studi Sejarah<br>\n        • Sekretariat Program Empat Pilar Gerakan Desa\n      </div>\n    </div>\n  </div>\n\n  <div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,0.04);margin-bottom:18px;\">\n    <h3 style=\"margin:0 0 10px;font-size:15px;color:#7f1d1d;border-bottom:1px solid #f1f5f9;padding-bottom:8px;\">Struktur &amp; Tata Kelola Kelembagaan</h3>\n    <div style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;font-size:13px;\">\n      <div style=\"background:#f8fafc;padding:12px;border-radius:8px;\">\n        <div style=\"color:#64748b;font-size:11px;font-weight:600;\">PEMRAKARSA &amp; PENGELOLA UTAMA</div>\n        <div style=\"font-weight:700;color:#0f172a;margin-top:3px;\">Dewi Ayu Gembirowati Soekarno Putri</div>\n        <div style=\"color:#475569;font-size:12px;\">Soekarno Centre &amp; Galeri Bung Karno</div>\n      </div>\n      <div style=\"background:#f8fafc;padding:12px;border-radius:8px;\">\n        <div style=\"color:#64748b;font-size:11px;font-weight:600;\">FASILITAS KAWASAN</div>\n        <div style=\"font-weight:700;color:#0f172a;margin-top:3px;\">Ruang Pamer Arsip, Aula Dialog Kebangsaan &amp; Sekretariat</div>\n        <div style=\"color:#475569;font-size:12px;\">Terintegrasi di Kawasan Gedung Garuda</div>\n      </div>\n    </div>\n  </div>\n\n  <div style=\"display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:14px 18px;\">\n    <div style=\"font-size:13px;color:#7f1d1d;\">\n      <strong>Butuh konfirmasi kunjungan atau layanan surat resmi?</strong><br>\n      <span style=\"font-size:12px;color:#991b1b;\">Gunakan peta lokasi langsung atau hubungi meja sekretariat kantor.</span>\n    </div>\n    <div style=\"display:flex;flex-wrap:wrap;gap:8px;\">\n      <a href=\"https://maps.google.com/?q=Desa+Bumi+Jawa+Batanghari+Nuban+Lampung+Timur\" target=\"_blank\" rel=\"noopener\" style=\"background:#7f1d1d;color:#fff;text-decoration:none;padding:9px 14px;border-radius:8px;font-size:12px;font-weight:700;\">Buka Peta Lokasi Kantor</a>\n      <a href=\"/pages/verify-member.html\" style=\"background:#fff;color:#7f1d1d;border:1px solid #7f1d1d;text-decoration:none;padding:9px 14px;border-radius:8px;font-size:12px;font-weight:700;\">Cek Validasi KTA</a>\n    </div>\n  </div>\n</div>\n";
+      const mainContainer = document.querySelector('main, #app, .main-content') || document.body;
+      mainContainer.appendChild(wrapper.firstElementChild);
+    }
+
+    // 3. Ikat tombol tab "Kantor" agar menampilkan panel Kantor yang profesional
+    const buildingSvg = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><path d="M9 22v-4h6v4"></path><path d="M8 6h.01"></path><path d="M16 6h.01"></path><path d="M12 6h.01"></path><path d="M12 10h.01"></path><path d="M12 14h.01"></path><path d="M16 10h.01"></path><path d="M16 14h.01"></path><path d="M8 10h.01"></path><path d="M8 14h.01"></path></svg>';
+
+    document.querySelectorAll('a, button, div, li').forEach(function(el) {
+      if (el.children.length <= 3 && (el.textContent || '').trim() === 'Kantor') {
+        const svg = el.querySelector('svg');
+        if (svg) svg.outerHTML = buildingSvg;
+
+        el.removeAttribute('href');
+        el.style.cursor = 'pointer';
+        el.addEventListener('click', function(ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+
+          // Sembunyikan section tab lain jika memakai sistem tab SPA
+          document.querySelectorAll('section, .tab-pane, .tab-content > div, [data-tab-content]').forEach(function(sec) {
+            if (sec.id !== 'gbk-kantor-panel' && !sec.contains(document.getElementById('gbk-kantor-panel'))) {
+              sec.style.display = 'none';
+            }
+          });
+
+          const panel = document.getElementById('gbk-kantor-panel');
+          if (panel) {
+            panel.style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }, true);
+      }
+    });
+  } catch (e) {}
+});
+</script>
+
 </head>
 <body>
 <div class="app-shell">
@@ -1542,7 +1599,7 @@ window.addEventListener('DOMContentLoaded', function() {
     </button>
     <button type="button" class="gbk-nav-btn" data-target="viewAbsensi" onclick="switchPortalTab('viewAbsensi')">
       <i class="bi bi-clock-history"></i>
-      <span>Absen 24J</span>
+      <span>Kantor</span>
     </button>
     <button type="button" class="gbk-nav-btn" data-target="viewDokumen" onclick="switchPortalTab('viewDokumen')">
       <i class="bi bi-folder2-open"></i>
