@@ -1,349 +1,633 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal Anggota - Galeri Bung Karno</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Portal Anggota — Galeri Bung Karno Digital Management</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#7a1c1c">
-  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --gbk-red: #7a1c1c;
-      --gbk-dark: #4a0e0e;
-      --gbk-gold: #d4af37;
+      --gbk-maroon-dark: #681212;
+      --gbk-maroon: #8B1515;
+      --gbk-red: #A81C1C;
+      --gbk-gold: #D97706;
+      --gbk-gold-bright: #F59E0B;
+      --gbk-cream: #F5F1E8;
+      --gbk-text: #1F2937;
     }
+
+    * { box-sizing: border-box; }
     body {
-      background-color: #f4f5f7;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      padding-bottom: 80px;
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #E5E0D5;
+      color: var(--gbk-text);
+      padding-bottom: 86px;
+      overflow-x: hidden;
     }
-    .member-header {
-      background: linear-gradient(135deg, var(--gbk-red) 0%, var(--gbk-dark) 100%);
-      color: #fff;
-      padding: 1.25rem 1rem 3.5rem;
-      border-bottom-left-radius: 24px;
-      border-bottom-right-radius: 24px;
-    }
-    .kta-card {
-      background: linear-gradient(135deg, #1f1f1f 0%, #3a1010 55%, #7a1c1c 100%);
-      color: #fff;
-      border-radius: 18px;
-      border: 1.5px solid var(--gbk-gold);
-      box-shadow: 0 12px 24px rgba(122, 28, 28, 0.25);
-      margin-top: -2.75rem;
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--gbk-cream);
       position: relative;
-      overflow: hidden;
+      box-shadow: 0 0 35px rgba(0,0,0,0.1);
     }
-    .kta-badge {
-      background-color: var(--gbk-gold);
-      color: #2b0909;
-      font-weight: 700;
-      font-size: 0.7rem;
-      letter-spacing: 0.5px;
-      padding: 4px 10px;
-      border-radius: 50px;
+
+    /* HEADER BERANDA GRADASI MERAH MARUN */
+    .gbk-top-hero-bg {
+      background: linear-gradient(180deg, #7A1414 0%, #9E1C1C 62%, #F5F1E8 100%);
+      padding: 18px 16px 12px 16px;
+      color: #FFFFFF;
     }
-    .avatar-circle {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      border: 2px solid var(--gbk-gold);
-      background-color: rgba(255, 255, 255, 0.12);
+
+    /* HEADER SUB-HALAMAN (SAAT MEMBUKA KTA / ABSENSI / DOKUMEN / PROFIL) */
+    .gbk-subpage-header {
+      background: linear-gradient(135deg, #7A1414 0%, #9E1C1C 100%);
+      padding: 14px 16px;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 1020;
+      box-shadow: 0 3px 12px rgba(104, 18, 18, 0.25);
+    }
+    .gbk-back-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.12);
+      color: #FFFFFF;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.75rem;
-      font-weight: 700;
-      color: var(--gbk-gold);
-      object-fit: cover;
+      font-size: 1.1rem;
+      cursor: pointer;
     }
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #fff;
-      border-top: 1px solid #e5e7eb;
+
+    .gbk-brand-row {
       display: flex;
-      justify-content: space-around;
-      padding: 8px 0;
-      z-index: 1030;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
     }
-    .bottom-nav button {
+
+    .gbk-emblem {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #B91C1C, #7F1D1D);
+      border: 2px solid #F59E0B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FCD34D;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+
+    .gbk-title-group { flex: 1; min-width: 0; }
+    .gbk-title-group h1 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      line-height: 1.2;
+    }
+    .gbk-title-group p {
+      font-size: 0.76rem;
+      margin: 2px 0 0 0;
+      color: rgba(255,255,255,0.88);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gbk-avatar-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid #FCD34D;
+      overflow: hidden;
+      background: #450A0A;
+      color: #FCD34D;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .gbk-avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* HERO BANNER */
+    .gbk-hero-banner {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      height: 185px;
+      background: linear-gradient(135deg, #3B0707 0%, #7F1D1D 50%, #991B1B 100%);
+      box-shadow: 0 10px 24px rgba(104, 18, 18, 0.28);
+    }
+    .gbk-hero-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.35), transparent 55%),
+                  linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(15,15,15,0.84) 100%);
+      z-index: 1;
+    }
+    .gbk-hero-content {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .gbk-hero-date { font-size: 0.72rem; font-weight: 600; color: #E5E7EB; margin-bottom: 4px; }
+    .gbk-hero-headline { font-size: 1.05rem; font-weight: 800; line-height: 1.3; color: #FFFFFF; margin: 0; }
+    .gbk-hero-headline span { color: #FBBF24; }
+
+    /* DOTS INDICATOR */
+    .gbk-dots {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin: 10px 0 14px 0;
+    }
+    .gbk-dots span { width: 6px; height: 6px; border-radius: 99px; background: #CBD5E1; }
+    .gbk-dots span.active { width: 22px; background: #8B1515; }
+
+    /* 4 IKON MENU UTAMA 3D */
+    .gbk-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 0 20px;
+    }
+    .gbk-quick-item {
+      background: transparent;
+      border: none;
+      padding: 0;
+      text-align: center;
+      cursor: pointer;
+    }
+    .gbk-quick-icon-box {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 6px auto;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #8B1515 0%, #5C0D0D 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      box-shadow: 0 6px 14px rgba(127, 29, 29, 0.22), inset 0 2px 4px rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FDE68A;
+      font-size: 1.55rem;
+      transition: transform 0.15s ease;
+    }
+    .gbk-quick-item:active .gbk-quick-icon-box { transform: scale(0.94); }
+    .gbk-quick-label { font-size: 0.74rem; font-weight: 700; color: #1F2937; line-height: 1.2; }
+
+    /* SECTION HEADER */
+    .gbk-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 16px;
+      margin: 14px 0 10px 0;
+    }
+    .gbk-section-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #111827;
+      border-left: 3.5px solid #8B1515;
+      padding-left: 8px;
+      margin: 0;
+    }
+    .gbk-section-link {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #D97706;
+      text-decoration: none;
       background: none;
       border: none;
-      color: #6c757d;
-      font-size: 0.75rem;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    /* KARTU LAYANAN PUTIH */
+    .gbk-mobile-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      margin: 12px 16px;
+      padding: 15px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+      border: 1px solid rgba(0, 0, 0, 0.04);
+    }
+
+    /* KARTU KTA DIGITAL */
+    .kta-digital-card {
+      background: linear-gradient(135deg, #681212 0%, #991B1B 58%, #450A0A 100%);
+      border: 2px solid #F59E0B;
+      border-radius: 16px;
+      padding: 16px;
+      color: #FFFFFF;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(104, 18, 18, 0.25);
+    }
+
+    /* SISTEM TAB HALAMAN TERPISAH */
+    .portal-view {
+      display: none;
+      animation: fadeInTab 0.18s ease-out;
+    }
+    .portal-view.active {
+      display: block;
+    }
+    @keyframes fadeInTab {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* BOTTOM NAVIGATION BAR */
+    .gbk-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 66px;
+      background: #8B1515;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 1040;
+      box-shadow: 0 -4px 18px rgba(0,0,0,0.18);
+      border-top: 1px solid rgba(252, 211, 77, 0.25);
+    }
+    .gbk-nav-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255,255,255,0.72);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
-    }
-    .bottom-nav button.active {
-      color: var(--gbk-red);
+      justify-content: center;
+      font-size: 0.65rem;
       font-weight: 600;
+      gap: 2px;
+      cursor: pointer;
+      padding: 4px 8px;
+      transition: color 0.15s ease;
     }
-    .bottom-nav i {
-      font-size: 1.25rem;
+    .gbk-nav-btn i { font-size: 1.25rem; }
+    .gbk-nav-btn.active { color: #FDE68A; font-weight: 800; }
+    .gbk-nav-home-fab {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #8B1515;
+      border: 4px solid #F5F1E8;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      margin-top: -26px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.22);
     }
+    .gbk-nav-btn.active .gbk-nav-home-fab {
+      background: #B91C1C;
+      border-color: #FDE68A;
+    }
+
+    /* STYLE HALAMAN PROFIL ANGGOTA (SEPERTI REFERENSI) */
+    .gbk-profile-hero {
+      background: linear-gradient(180deg, #7A1414 0%, #991B1B 100%);
+      color: #FFFFFF;
+      padding: 18px 16px 22px 16px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 8px 20px rgba(122, 20, 20, 0.22);
+    }
+    .gbk-profile-avatar-wrap {
+      position: relative;
+      width: 72px;
+      height: 78px;
+      flex-shrink: 0;
+    }
+    .gbk-profile-avatar-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2.5px solid #FDE68A;
+      overflow: hidden;
+      background: #450A0A;
+      color: #FDE68A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin: 0 auto;
+    }
+    .gbk-profile-avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .gbk-verified-pill {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #16A34A;
+      color: #FFFFFF;
+      font-size: 0.56rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 99px;
+      white-space: nowrap;
+      border: 1.5px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .gbk-pill-btn-maroon {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #FFFFFF;
+      border-radius: 99px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      cursor: pointer;
+    }
+    .gbk-pill-btn-gold {
+      background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+      border: none;
+      color: #FFFFFF;
+      border-radius: 99px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35);
+      cursor: pointer;
+    }
+    .gbk-circle-shortcut {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      margin: 0 auto 6px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
   </style>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 </head>
 <body>
+<div class="app-shell">
 
-  <!-- Header Khusus Anggota -->
-  <header class="member-header">
-    <div class="container" style="max-width: 600px;">
-      <div class="d-flex justify-content-between align-items-center">
-        <div>
-          <div class="small text-warning fw-semibold">SOEKARNO CENTRE & GALERI BUNG KARNO</div>
-          <h1 class="h5 fw-bold mb-0">Portal Keanggotaan</h1>
+  <!-- HALAMAN LOGIN (MUNCUL HANYA JIKA BELUM MASUK) -->
+  <div id="loginSection" class="p-3" style="display:none;">
+    <div class="gbk-top-hero-bg rounded-4 mb-3">
+      <div class="gbk-brand-row mb-0">
+        <div class="gbk-emblem"><i class="bi bi-bank2"></i></div>
+        <div class="gbk-title-group">
+          <h1>#GaleriBungKarno</h1>
+          <p>Digital Management System • Portal Anggota</p>
         </div>
-        <button id="btnLogout" class="btn btn-sm btn-outline-light rounded-pill px-3">
-          <i class="bi bi-box-arrow-right me-1"></i> Keluar
+      </div>
+    </div>
+    <div class="gbk-mobile-card mx-0">
+      <h6 class="fw-bold text-danger mb-1">Masuk ke Portal Anggota</h6>
+      <p class="small text-muted mb-3">Gunakan email dan kata sandi keanggotaan Anda.</p>
+      <form id="memberLoginForm">
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Email Anggota</label>
+          <input type="email" id="loginEmail" class="form-control" placeholder="nama@email.com" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Kata Sandi</label>
+          <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-danger w-100 fw-bold py-2" style="background:#8B1515;">
+          <i class="bi bi-box-arrow-in-right me-1"></i> MASUK PORTAL
         </button>
+      </form>
+      <div class="text-center mt-3 small">
+        Belum terdaftar sebagai anggota?
+        <a href="/pages/register-member.html" class="fw-bold text-danger text-decoration-none">Daftar Online Sekarang</a>
       </div>
     </div>
-  </header>
+  </div>
 
-  <main class="container" style="max-width: 600px;">
-    <!-- Kartu Tanda Anggota (KTA) Digital -->
-    <section id="digitalKtaCard" class="kta-card p-3 p-sm-4 mb-4">
-      <div class="d-flex justify-content-between align-items-start mb-3">
-        <div>
-          <span class="kta-badge">KARTU ANGGOTA DIGITAL</span>
-          <div class="small text-white-50 mt-1" id="memberNumber">No. Anggota: Memuat...</div>
-        </div>
-        <span class="badge bg-success-subtle text-success border border-success" id="memberStatus">AKTIF</span>
-      </div>
+  <!-- KONTEN UTAMA PORTAL (TERBAGI MENJADI 5 HALAMAN BERSIH) -->
+  <div id="portalMainContent">
 
-      <div class="d-flex align-items-center gap-3">
-        <div id="avatarWrapper">
-          <div class="avatar-circle" id="avatarInitial">A</div>
+    <!-- ===================================================================
+         1. HALAMAN BERANDA UTAMA (BERSIH SEPERTI GAMBAR REFERENSI)
+         =================================================================== -->
+    <div id="viewHome" class="portal-view active">
+      <div class="gbk-top-hero-bg">
+        <div class="gbk-brand-row">
+          <div class="gbk-emblem"><i class="bi bi-bank2"></i></div>
+          <div class="gbk-title-group">
+            <h1>#GaleriBungKarno</h1>
+            <p id="headerMemberSubtitle">Digital Management • Portal Anggota</p>
+          </div>
+          <button type="button" class="gbk-avatar-btn" onclick="switchPortalTab('viewProfil')" title="Profil & Bantuan">
+            <img id="headerAvatarImg" src="" alt="Foto" style="display:none;">
+            <span id="headerAvatarInitial">GBK</span>
+          </button>
         </div>
-        <div class="flex-grow-1">
-          <h2 class="h5 fw-bold mb-1" id="memberName">Memuat Nama...</h2>
-          <div class="small text-warning" id="memberRole">Anggota Terdaftar</div>
-          <div class="small text-white-50 mt-1" id="memberRegion">Desa Bumi Jawa, Lampung Timur</div>
-        </div>
-      </div>
 
-            <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top border-light border-opacity-25">
-        <div class="small">
-          <div class="text-warning fw-semibold"><i class="bi bi-qr-code-scan me-1"></i> QR Verifikasi Acara</div>
-          <div class="text-white-50" style="font-size: 0.72rem;">Ketuk kode QR untuk memperbesar saat pemindaian</div>
-        </div>
-        <div id="ktaQrBox" role="button" title="Ketuk untuk memperbesar QR"
-             style="background:#fff; padding:6px; border-radius:10px; border:2px solid #d4af37; cursor:pointer;">
-        </div>
-      </div>
-      <hr class="border-light opacity-25 my-2">
-      <div class="d-flex justify-content-between align-items-center small">
-        <span class="text-white-50"><i class="bi bi-shield-check text-warning me-1"></i> Terverifikasi Sistem GBK-DMS</span>
-        <span class="text-warning fw-semibold" id="memberJoinDate">2026</span>
-      </div>
-    </section>
-
-    <!-- Tab Konten 1: Beranda & Agenda Kegiatan -->
-    <div id="tab-home">
-      
-    <div class="d-grid mb-3">
-      <button type="button" id="btnDownloadKta" class="btn btn-warning fw-bold rounded-pill py-2 shadow-sm text-dark">
-        <i class="bi bi-download me-1"></i> Unduh Kartu Anggota (PNG)
-      </button>
-    </div>
-    <div class="card border-0 shadow-sm rounded-4 mb-3">
-        <div class="card-body">
-          <h3 class="h6 fw-bold text-danger mb-3">
-            <i class="bi bi-calendar-event me-1"></i> Agenda & Kegiatan Galeri Terbaru
-          </h3>
-          <div id="eventList" class="list-group list-group-flush">
-            <div class="text-muted small py-2">Memuat jadwal kegiatan...</div>
+        <div class="gbk-hero-banner">
+          <div class="gbk-hero-content">
+            <div class="gbk-hero-date" id="heroBannerDate">Soekarno Centre • Lampung Timur</div>
+            <h2 class="gbk-hero-headline" id="heroBannerHeadline">
+              <span>Portal Digital Bung Karno</span><br>
+              Wadah Tunggal &amp; Manajemen Keanggotaan Terpadu
+            </h2>
           </div>
         </div>
       </div>
 
-      <div class="card border-0 shadow-sm rounded-4">
-        <div class="card-body">
-          <h3 class="h6 fw-bold text-dark mb-2">
-            <i class="bi bi-info-circle text-danger me-1"></i> Informasi Sekretariat
-          </h3>
-          <p class="small text-muted mb-0">
-            Jl. Nusantara Raya RT 020 RW 006, Dusun VI, Desa Bumi Jawa, Kec. Batanghari Nuban, Kab. Lampung Timur, Lampung 34372.
-          </p>
+      <div class="gbk-dots">
+        <span></span>
+        <span class="active"></span>
+        <span></span>
+      </div>
+
+      <!-- 4 MENU IKON 3D (MEMBUKA HALAMAN MASING-MASING) -->
+      <div class="gbk-quick-grid">
+        <button type="button" class="gbk-quick-item" onclick="switchPortalTab('viewAnggota')">
+          <div class="gbk-quick-icon-box"><i class="bi bi-people-fill"></i></div>
+          <div class="gbk-quick-label">Anggota</div>
+        </button>
+        <button type="button" class="gbk-quick-item" onclick="switchPortalTab('viewBerita')">
+          <div class="gbk-quick-icon-box"><i class="bi bi-newspaper"></i></div>
+          <div class="gbk-quick-label">Berita</div>
+        </button>
+        <button type="button" class="gbk-quick-item" onclick="switchPortalTab('viewPengurus')">
+          <div class="gbk-quick-icon-box"><i class="bi bi-diagram-3-fill"></i></div>
+          <div class="gbk-quick-label">Pengurus</div>
+        </button>
+      </div>
+
+      <div class="gbk-dots mt-3 mb-2">
+        <span class="active"></span>
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+
+      <!-- INFO & AGENDA TERBARU DI BERANDA (SEPERTI "BERITA TERBARU" DI REFERENSI) -->
+      <div class="gbk-section-head">
+        <h3 class="gbk-section-title">Info &amp; Agenda Terbaru</h3>
+        <button type="button" class="gbk-section-link" data-bs-toggle="collapse" data-bs-target="#gbkAgendaListCollapse">
+          Lihat Semua &gt;
+        </button>
+      </div>
+
+      <div id="gbkAgendaNotifWidget" class="px-3">
+        <!-- Banner Notifikasi Agenda Baru -->
+        <div id="gbkNewAgendaBanner" class="alert alert-warning border-warning shadow-sm mb-2 rounded-3" style="display:none; border-left: 5px solid #8B1515 !important;">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <div class="fw-bold text-danger small mb-1"><i class="bi bi-megaphone-fill me-1"></i> AGENDA BARU DARI ADMIN</div>
+              <div id="gbkBannerTitle" class="fw-bold text-dark" style="font-size:0.9rem;"></div>
+              <div id="gbkBannerMeta" class="small text-muted mt-1"></div>
+              <div id="gbkBannerDesc" class="small text-dark mt-1"></div>
+            </div>
+            <button type="button" id="btnMarkAgendaRead" class="btn btn-sm btn-danger text-nowrap" style="font-size:0.72rem; background:#8B1515;">Dibaca</button>
+          </div>
+        </div>
+
+        <!-- Kartu Berita/Agenda Terbaru dengan Panah Emas -->
+        <div class="gbk-mobile-card mx-0 mb-2 d-flex justify-content-between align-items-center" style="cursor:pointer;" data-bs-toggle="collapse" data-bs-target="#gbkAgendaListCollapse">
+          <div class="d-flex align-items-center gap-3 min-w-0">
+            <div class="rounded-3 d-flex align-items-center justify-content-center text-white position-relative flex-shrink-0" style="width:54px;height:54px;background:linear-gradient(135deg,#8B1515,#D97706);">
+              <i class="bi bi-calendar2-event-fill fs-4"></i>
+              <span id="gbkAgendaBadgeCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="display:none;font-size:0.65rem;">0</span>
+            </div>
+            <div class="min-w-0">
+              <div id="gbkLatestAgendaSub" class="fw-bold text-dark" style="font-size:0.86rem; line-height:1.3;">Memeriksa pembaruan agenda...</div>
+              <div class="text-muted mt-1" style="font-size:0.72rem;">Ketuk untuk melihat jadwal &amp; rincian kegiatan</div>
+            </div>
+          </div>
+          <span class="fw-bold fs-5 flex-shrink-0 ms-2" style="color:#D97706;">&#8599;</span>
+        </div>
+
+        <!-- Daftar Lengkap Agenda (Expandable) -->
+        <div class="collapse show" id="gbkAgendaListCollapse">
+          <div class="gbk-mobile-card mx-0 p-2">
+            <div id="gbkAgendaListBody" class="list-group list-group-flush small">
+              <div class="text-muted text-center py-2">Memuat daftar agenda kegiatan...</div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Tab Konten 2: Ubah Profil Mandiri -->
-    <div id="tab-profile" class="d-none">
-      <div class="card border-0 shadow-sm rounded-4">
-        <div class="card-body p-4">
-          <h3 class="h6 fw-bold text-danger mb-3">
-            <i class="bi bi-person-gear me-1"></i> Perbarui Data Pribadi
-          </h3>
-          <form id="profileForm">
-<div class="mb-3 text-center">
-    <div class="d-inline-block position-relative mb-2">
-      <img id="previewAvatarImg" src="" alt="Pas Foto" class="rounded-circle border border-2 border-danger d-none" style="width:92px;height:92px;object-fit:cover;">
-      <div id="previewAvatarPlaceholder" class="rounded-circle bg-light border border-2 border-danger d-flex align-items-center justify-content-center mx-auto text-danger fw-bold" style="width:92px;height:92px;font-size:1.75rem;"><i class="bi bi-person-bounding-box"></i></div>
-    </div>
-    <div>
-      <label for="inputAvatarFile" class="btn btn-outline-danger btn-sm rounded-pill px-3"><i class="bi bi-camera me-1"></i> Pilih / Ambil Pas Foto</label>
-      <input type="file" id="inputAvatarFile" accept="image/*" class="d-none">
-      <div class="form-text" style="font-size:0.75rem;">Disarankan foto formal 3x4 atau 4x6 (JPG/PNG)</div>
-    </div>
-  </div>
-            <div class="mb-3">
-              <label class="form-label small fw-semibold">Nama Lengkap</label>
-              <input type="text" class="form-control" id="inputFullName" required>
-            </div>
-            <div class="mb-3">
-              <label class="form-label small fw-semibold">Email Akun</label>
-              <input type="email" class="form-control bg-light" id="inputEmail" readonly>
-            </div>
-            <div class="mb-3">
-              <label class="form-label small fw-semibold">Nomor WhatsApp / HP</label>
-              <input type="text" class="form-control" id="inputPhone" placeholder="Contoh: 0812xxxxxxxx">
-            </div>
-            <div class="mb-3">
-              <label class="form-label small fw-semibold">Alamat Domisili</label>
-              <textarea class="form-control" id="inputAddress" rows="2" placeholder="Desa / Kecamatan / Kabupaten"></textarea>
-            </div>
-            
-            <hr class="my-3">
-            <div id="docUploadSection" class="mb-3">
-              <div class="small fw-bold text-danger mb-1"><i class="bi bi-folder-check me-1"></i> Dokumen Administrasi Keanggotaan</div>
-              <div class="text-muted mb-3" style="font-size:0.75rem;">Unggah foto jelas atau PDF (maks. 5MB per berkas) untuk verifikasi administrasi.</div>
-
-              <div class="row g-2">
-                <!-- 1. KTP -->
-                <div class="col-6">
-                  <div class="border rounded-3 p-2 bg-light h-100 d-flex flex-column justify-content-between">
-                    <div>
-                      <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="fw-semibold small text-dark">1. Foto KTP</span>
-                        <span id="badge_ktp" class="badge bg-secondary" style="font-size:0.65rem;">Belum Ada</span>
-                      </div>
-                      <div id="preview_ktp" class="mb-2 text-center"></div>
-                    </div>
-                    <div>
-                      <label for="file_ktp" class="btn btn-outline-danger btn-sm w-100 py-1" style="font-size:0.75rem;">
-                        <i class="bi bi-upload me-1"></i> Unggah KTP
-                      </label>
-                      <input type="file" id="file_ktp" accept="image/*,application/pdf" class="d-none doc-file-input" data-doc-type="ktp">
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 2. NPWP -->
-                <div class="col-6">
-                  <div class="border rounded-3 p-2 bg-light h-100 d-flex flex-column justify-content-between">
-                    <div>
-                      <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="fw-semibold small text-dark">2. Foto NPWP</span>
-                        <span id="badge_npwp" class="badge bg-secondary" style="font-size:0.65rem;">Belum Ada</span>
-                      </div>
-                      <div id="preview_npwp" class="mb-2 text-center"></div>
-                    </div>
-                    <div>
-                      <label for="file_npwp" class="btn btn-outline-danger btn-sm w-100 py-1" style="font-size:0.75rem;">
-                        <i class="bi bi-upload me-1"></i> Unggah NPWP
-                      </label>
-                      <input type="file" id="file_npwp" accept="image/*,application/pdf" class="d-none doc-file-input" data-doc-type="npwp">
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 3. Kartu Keluarga (KK) -->
-                <div class="col-6">
-                  <div class="border rounded-3 p-2 bg-light h-100 d-flex flex-column justify-content-between">
-                    <div>
-                      <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="fw-semibold small text-dark">3. Kartu Keluarga</span>
-                        <span id="badge_kk" class="badge bg-secondary" style="font-size:0.65rem;">Belum Ada</span>
-                      </div>
-                      <div id="preview_kk" class="mb-2 text-center"></div>
-                    </div>
-                    <div>
-                      <label for="file_kk" class="btn btn-outline-danger btn-sm w-100 py-1" style="font-size:0.75rem;">
-                        <i class="bi bi-upload me-1"></i> Unggah KK
-                      </label>
-                      <input type="file" id="file_kk" accept="image/*,application/pdf" class="d-none doc-file-input" data-doc-type="kk">
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 4. Buku Rekening -->
-                <div class="col-6">
-                  <div class="border rounded-3 p-2 bg-light h-100 d-flex flex-column justify-content-between">
-                    <div>
-                      <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="fw-semibold small text-dark">4. Buku Rekening</span>
-                        <span id="badge_buku_rekening" class="badge bg-secondary" style="font-size:0.65rem;">Belum Ada</span>
-                      </div>
-                      <div id="preview_buku_rekening" class="mb-2 text-center"></div>
-                    </div>
-                    <div>
-                      <label for="file_buku_rekening" class="btn btn-outline-danger btn-sm w-100 py-1" style="font-size:0.75rem;">
-                        <i class="bi bi-upload me-1"></i> Buku Rekening
-                      </label>
-                      <input type="file" id="file_buku_rekening" accept="image/*,application/pdf" class="d-none doc-file-input" data-doc-type="buku_rekening">
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-  
-            <button type="submit" class="btn btn-danger w-100 fw-semibold rounded-pill">
-              <i class="bi bi-save me-1"></i> Simpan Perubahan Profil
-            </button>
-          </form>
+    <!-- ===================================================================
+         2. HALAMAN KARTU TANDA ANGGOTA (KTA) DIGITAL
+         =================================================================== -->
+    <div id="viewKta" class="portal-view">
+      <div class="gbk-subpage-header">
+        <button type="button" class="gbk-back-btn" onclick="switchPortalTab('viewHome')"><i class="bi bi-arrow-left"></i></button>
+        <div>
+          <div class="fw-bold" style="font-size:0.98rem;">Kartu Anggota Digital (KTA)</div>
+          <div style="font-size:0.72rem; opacity:0.85;">Identitas Resmi &amp; QR Verifikasi</div>
         </div>
       </div>
-    </div>
-  </main>
 
-  <!-- Navigasi Bawah Mobile -->
-  <nav class="bottom-nav">
-    <button type="button" class="active" data-target="tab-home">
-      <i class="bi bi-person-badge"></i>
-      <span>Kartu & Agenda</span>
-    </button>
-    <button type="button" data-target="tab-profile">
-      <i class="bi bi-pencil-square"></i>
-      <span>Edit Profil</span>
-    </button>
-  </nav>
-
-  <!-- WIDGET NOTIFIKASI AGENDA DARI ADMIN -->
-  
-  <!-- KARTU ABSENSI KEHADIRAN / PIKET 24 JAM ANGGOTA -->
-  <div id="gbkAttendance24Card" class="container mt-3" style="max-width: 720px;">
-    <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
-      <div class="card-header text-white d-flex justify-content-between align-items-center py-2 px-3" style="background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%);">
-        <div class="fw-bold small">
-          <i class="bi bi-clock-history me-1"></i> ABSENSI ANGGOTA 24 JAM
+      <div class="gbk-mobile-card">
+        <div id="ktaCardCapture" class="kta-digital-card mb-3">
+          <div class="d-flex justify-content-between align-items-center border-bottom border-warning border-opacity-50 pb-2 mb-3">
+            <div>
+              <div class="fw-extrabold" style="font-size:0.86rem; color:#FDE68A;">GALERI BUNG KARNO</div>
+              <div style="font-size:0.66rem; opacity:0.9;">SOEKARNO CENTRE • LAMPUNG TIMUR</div>
+            </div>
+            <span class="badge bg-warning text-dark fw-bold" style="font-size:0.66rem;">KTA RESMI</span>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <img id="ktaPhoto" src="" alt="Pas Foto" class="rounded-2 border border-warning bg-white" style="width:74px;height:94px;object-fit:cover;">
+            <div class="flex-grow-1 min-w-0">
+              <div id="ktaNumber" class="fw-bold text-warning" style="font-size:0.78rem;">GBK-2026-0001</div>
+              <div id="ktaName" class="fw-bold text-white text-truncate" style="font-size:1rem;">Nama Anggota</div>
+              <div id="ktaRole" class="text-light opacity-75" style="font-size:0.74rem;">Anggota Aktif</div>
+              <div id="ktaAddress" class="text-light opacity-75 text-truncate mt-1" style="font-size:0.7rem;">Lampung Timur</div>
+            </div>
+            <div id="ktaQrCode" class="bg-white p-1 rounded-2 flex-shrink-0"></div>
+          </div>
         </div>
-        <span id="attLiveClock" class="badge bg-light text-danger fw-bold" style="font-size:0.75rem;">--:--:-- WIB</span>
+
+        <button type="button" id="btnDownloadKta" class="btn btn-danger w-100 fw-bold py-2" style="background:#8B1515;">
+          <i class="bi bi-download me-1"></i> UNDUH KARTU ANGGOTA (PNG)
+        </button>
+        <p class="small text-muted text-center mt-2 mb-0" style="font-size:0.72rem;">
+          Tunjukkan QR Code pada KTA ini saat pemindaian absensi atau verifikasi acara.
+        </p>
       </div>
-      <div class="card-body p-3 bg-white">
-        <div class="d-flex justify-content-between align-items-center mb-2">
+    </div>
+
+    <!-- ===================================================================
+         3. HALAMAN ABSENSI ANGGOTA 24 JAM & SCAN QR KAMERA HP
+         =================================================================== -->
+    <div id="viewAbsensi" class="portal-view">
+      <div class="gbk-subpage-header">
+        <button type="button" class="gbk-back-btn" onclick="switchPortalTab('viewHome')"><i class="bi bi-arrow-left"></i></button>
+        <div class="flex-grow-1">
+          <div class="fw-bold" style="font-size:0.98rem;">Absensi Anggota 24 Jam</div>
+          <div style="font-size:0.72rem; opacity:0.85;">Piket, Tugas &amp; Scan QR Kehadiran</div>
+        </div>
+        <span id="attLiveClock" class="badge bg-warning text-dark fw-bold" style="font-size:0.74rem;">--:--:-- WIB</span>
+      </div>
+
+      <div id="gbkAttendance24Card" class="gbk-mobile-card">
+        <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
           <div>
             <div class="text-muted" style="font-size:0.72rem;">Status Kehadiran Saat Ini</div>
             <div id="attStatusText" class="fw-bold text-secondary" style="font-size:0.9rem;">Memeriksa status absensi...</div>
-            <div id="attActiveSince" class="small text-muted" style="font-size:0.74rem;"></div>
+            <div id="attActiveSince" class="small text-muted" style="font-size:0.73rem;"></div>
           </div>
           <span id="attStatusBadge" class="badge bg-secondary">Standby</span>
         </div>
 
         <div id="attCheckInControls" class="row g-2 mt-1">
-          <div class="col-12 col-sm-5">
+          <div class="col-12">
+            <label class="form-label small fw-semibold text-muted mb-1">Pilih Shift / Jenis Kegiatan</label>
             <select id="attShiftSelect" class="form-select form-select-sm">
               <option value="Piket Pagi / Siang">Piket Pagi / Siang</option>
               <option value="Piket Sore / Malam">Piket Sore / Malam</option>
@@ -351,7 +635,7 @@
               <option value="Kegiatan / Acara Galeri">Kegiatan / Acara Galeri</option>
             </select>
           </div>
-          <div class="col-12 col-sm-7">
+          <div class="col-12">
             <input type="text" id="attNotesInput" class="form-control form-control-sm" placeholder="Catatan / lokasi tugas (opsional)...">
           </div>
           <div class="col-12">
@@ -361,13 +645,9 @@
           </div>
         </div>
 
-        
-        <!-- PANEL LAPORAN ABSEN PULANG KE WHATSAPP ADMIN -->
         <div id="attCheckoutReportBox" class="alert alert-success border-success mt-2 mb-0 p-2" style="display:none;">
-          <div class="fw-bold small text-success mb-1">
-            <i class="bi bi-check-circle-fill me-1"></i> Absensi Pulang Tercatat! Kirim Laporan ke Admin:
-          </div>
-          <div id="attCheckoutReportPreview" class="small text-dark mb-2" style="font-size:0.75rem;"></div>
+          <div class="fw-bold small text-success mb-1"><i class="bi bi-check-circle-fill me-1"></i> Absensi Pulang Tercatat! Kirim Laporan:</div>
+          <div id="attCheckoutReportPreview" class="small text-dark mb-2" style="font-size:0.74rem;"></div>
           <div class="d-grid gap-1">
             <a id="btnSendAttWa1" href="#" target="_blank" rel="noopener" class="btn btn-success btn-sm fw-semibold">
               <i class="bi bi-whatsapp me-1"></i> Kirim Ringkasan ke WA Sekretariat
@@ -377,439 +657,439 @@
             </a>
           </div>
         </div>
-  
+
         <div id="attCheckOutControls" class="mt-2" style="display:none;">
-          <button type="button" id="btnAttCheckOut" class="btn btn-danger w-100 fw-bold py-2">
+          <button type="button" id="btnAttCheckOut" class="btn btn-danger w-100 fw-bold py-2" style="background:#8B1515;">
             <i class="bi bi-box-arrow-right me-1"></i> ABSEN PULANG / SELESAI TUGAS
           </button>
         </div>
 
-        
-        <!-- MODE ABSENSI CEPAT SCAN QR KARTU ANGGOTA (KAMERA HP) -->
-        <div class="mt-3 pt-2 border-top">
-          <button type="button" id="btnToggleQrScanner" class="btn btn-outline-danger btn-sm w-100 fw-semibold">
-            <i class="bi bi-qr-code-scan me-1"></i> Mode Scan QR Kartu Anggota (Kamera HP)
+        <!-- SCAN QR KARTU ANGGOTA -->
+        <div class="mt-3 pt-3 border-top">
+          <button type="button" id="btnToggleQrScanner" class="btn btn-outline-danger btn-sm w-100 fw-bold py-2">
+            <i class="bi bi-qr-code-scan me-1"></i> Scan QR Kartu Anggota (Kamera HP)
           </button>
-
           <div id="gbkQrScannerBox" class="mt-2 p-2 border rounded-3 bg-light" style="display:none;">
             <div class="d-flex justify-content-between align-items-center mb-2">
               <span class="fw-bold small text-danger"><i class="bi bi-camera-video-fill me-1"></i> Arahkan Kamera ke QR KTA</span>
-              <button type="button" id="btnCloseQrScanner" class="btn btn-sm btn-secondary py-0 px-2" style="font-size:0.72rem;">Tutup Kamera</button>
+              <button type="button" id="btnCloseQrScanner" class="btn btn-sm btn-secondary py-0 px-2" style="font-size:0.72rem;">Tutup</button>
             </div>
-            <div id="gbkQrReader" class="rounded overflow-hidden bg-dark" style="width:100%; min-height:240px;"></div>
+            <div id="gbkQrReader" class="rounded overflow-hidden bg-dark" style="width:100%; min-height:220px;"></div>
             <div id="gbkQrScanFeedback" class="alert mt-2 mb-2 py-2 px-2 small fw-semibold" style="display:none;"></div>
-
             <div class="input-group input-group-sm mt-1">
-              <input type="text" id="manualQrCodeInput" class="form-control" placeholder="Atau ketik No. Reg (misal: GBK-2026-0001)">
+              <input type="text" id="manualQrCodeInput" class="form-control" placeholder="Atau ketik No. Reg (GBK-2026-0001)">
               <button type="button" id="btnManualQrSubmit" class="btn btn-danger fw-semibold">Proses</button>
             </div>
           </div>
         </div>
-  
-        <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center">
-          <span class="small fw-semibold text-dark">Riwayat Absensi Terakhir</span>
-          <button type="button" class="btn btn-link btn-sm text-danger p-0 text-decoration-none" data-bs-toggle="collapse" data-bs-target="#attHistoryCollapse" style="font-size:0.75rem;">
-            Tampilkan Riwayat
-          </button>
+      </div>
+
+      <!-- RIWAYAT ABSENSI TERAKHIR -->
+      <div class="gbk-section-head">
+        <h3 class="gbk-section-title">Riwayat Absensi Terakhir</h3>
+      </div>
+      <div class="gbk-mobile-card p-2">
+        <div id="attHistoryList" class="list-group list-group-flush small">
+          <div class="text-muted text-center py-2">Belum ada riwayat absensi.</div>
         </div>
-        <div class="collapse mt-2" id="attHistoryCollapse">
-          <div id="attHistoryList" class="list-group list-group-flush small">
-            <div class="text-muted text-center py-2">Belum ada riwayat absensi.</div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         4. HALAMAN DOKUMEN ADMINISTRASI (KTP, NPWP, KK, BUKU REKENING)
+         =================================================================== -->
+    <div id="viewDokumen" class="portal-view">
+      <div class="gbk-subpage-header">
+        <button type="button" class="gbk-back-btn" onclick="switchPortalTab('viewHome')"><i class="bi bi-arrow-left"></i></button>
+        <div>
+          <div class="fw-bold" style="font-size:0.98rem;">Dokumen Administrasi</div>
+          <div style="font-size:0.72rem; opacity:0.85;">4 Berkas Wajib Keanggotaan</div>
+        </div>
+      </div>
+
+      <div class="gbk-mobile-card">
+        <p class="small text-muted mb-3">
+          Unggah foto jelas atau berkas PDF (maksimal 5MB per dokumen). Status berkas otomatis tersinkron ke Dasbor Admin.
+        </p>
+        <div class="row g-2" id="memberDocumentsGrid">
+          <div class="col-6">
+            <div class="border rounded-3 p-2 bg-light text-center h-100">
+              <div class="fw-bold small mb-1">1. KTP</div>
+              <div id="docPreview_ktp" class="small text-muted mb-2">Belum ada</div>
+              <input type="file" id="docInput_ktp" accept="image/*,application/pdf" class="d-none">
+              <label for="docInput_ktp" class="btn btn-outline-danger btn-sm w-100 py-1 fw-semibold" style="font-size:0.74rem;">Unggah KTP</label>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="border rounded-3 p-2 bg-light text-center h-100">
+              <div class="fw-bold small mb-1">2. NPWP</div>
+              <div id="docPreview_npwp" class="small text-muted mb-2">Belum ada</div>
+              <input type="file" id="docInput_npwp" accept="image/*,application/pdf" class="d-none">
+              <label for="docInput_npwp" class="btn btn-outline-danger btn-sm w-100 py-1 fw-semibold" style="font-size:0.74rem;">Unggah NPWP</label>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="border rounded-3 p-2 bg-light text-center h-100">
+              <div class="fw-bold small mb-1">3. Kartu Keluarga</div>
+              <div id="docPreview_kk" class="small text-muted mb-2">Belum ada</div>
+              <input type="file" id="docInput_kk" accept="image/*,application/pdf" class="d-none">
+              <label for="docInput_kk" class="btn btn-outline-danger btn-sm w-100 py-1 fw-semibold" style="font-size:0.74rem;">Unggah KK</label>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="border rounded-3 p-2 bg-light text-center h-100">
+              <div class="fw-bold small mb-1">4. Buku Rekening</div>
+              <div id="docPreview_buku_rekening" class="small text-muted mb-2">Belum ada</div>
+              <input type="file" id="docInput_buku_rekening" accept="image/*,application/pdf" class="d-none">
+              <label for="docInput_buku_rekening" class="btn btn-outline-danger btn-sm w-100 py-1 fw-semibold" style="font-size:0.74rem;">Buku Rekening</label>
+            </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <div id="gbkAgendaNotifWidget" class="container mt-3" style="max-width: 720px;">
-    <!-- Banner Notifikasi Agenda Baru yang Belum Dibaca -->
-    <div id="gbkNewAgendaBanner" class="alert alert-warning border-warning shadow-sm mb-2" style="display:none; border-left: 5px solid #991b1b !important;">
-      <div class="d-flex justify-content-between align-items-start gap-2">
-        <div>
-          <div class="fw-bold text-danger small mb-1">
-            <i class="bi bi-megaphone-fill me-1"></i> AGENDA BARU DARI SEKRETARIAT / ADMIN
-          </div>
-          <div id="gbkBannerTitle" class="fw-bold text-dark" style="font-size:0.95rem;"></div>
-          <div id="gbkBannerMeta" class="small text-muted mt-1"></div>
-          <div id="gbkBannerDesc" class="small text-dark mt-1"></div>
+        <!-- ===================================================================
+         5. HALAMAN PROFIL ANGGOTA (PROFESIONAL & REALISTIS SEPERTI REFERENSI)
+         =================================================================== -->
+    <div id="viewProfil" class="portal-view">
+      <!-- HEADER PROFIL MERAH MARUN -->
+      <div class="gbk-profile-hero">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <button type="button" class="gbk-back-btn" onclick="switchPortalTab('viewHome')"><i class="bi bi-arrow-left"></i></button>
+          <span class="fw-bold small" style="letter-spacing:0.03em; opacity:0.95;">PROFIL ANGGOTA</span>
+          <span style="width:36px;"></span>
         </div>
-        <button type="button" id="btnMarkAgendaRead" class="btn btn-sm btn-danger text-nowrap" style="font-size:0.75rem;">
-          Tandai Dibaca
+
+        <!-- BARIS IDENTITAS UTAMA -->
+        <div class="d-flex align-items-center gap-3 mb-3" style="cursor:pointer;" onclick="openEditProfileModal()">
+          <div class="gbk-profile-avatar-wrap">
+            <div class="gbk-profile-avatar-circle">
+              <img id="profAvatarImg" src="" alt="Foto Profil" style="display:none;">
+              <span id="profAvatarInitial">GBK</span>
+            </div>
+            <span class="gbk-verified-pill">TERVERIFIKASI</span>
+          </div>
+
+          <div class="flex-grow-1 min-w-0">
+            <div class="d-flex align-items-center justify-content-between gap-1">
+              <div id="profFullName" class="fw-extrabold text-uppercase text-truncate" style="font-size:1.02rem; letter-spacing:0.01em;">
+                ANGGOTA GALERI BUNG KARNO
+              </div>
+              <i class="bi bi-chevron-right opacity-75"></i>
+            </div>
+            <div id="profRoleLabel" class="small fw-semibold" style="color:#FDE68A; font-size:0.78rem;">
+              Anggota Aktif • Galeri Bung Karno
+            </div>
+            <div id="profRegionLabel" class="text-uppercase opacity-85 text-truncate mt-1" style="font-size:0.68rem;">
+              KAB. LAMPUNG TIMUR, LAMPUNG
+            </div>
+            <div id="profMaskedPhone" class="fw-semibold opacity-90 mt-1" style="font-size:0.76rem;">
+              +628***00
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 TOMBOL PIL CEPAT: KTA SAYA & TAMPILKAN QR -->
+        <div class="row g-2">
+          <div class="col-6">
+            <button type="button" class="gbk-pill-btn-maroon" onclick="switchPortalTab('viewKta')">
+              <i class="bi bi-person-vcard"></i>
+              <span>KTA SAYA</span>
+              <i class="bi bi-chevron-right" style="font-size:0.68rem;"></i>
+            </button>
+          </div>
+          <div class="col-6">
+            <button type="button" class="gbk-pill-btn-gold" onclick="openQuickQrModal()">
+              <i class="bi bi-qr-code"></i>
+              <span>Tampilkan QR</span>
+              <i class="bi bi-chevron-right" style="font-size:0.68rem;"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KARTU 1: 3 PINTASAN BULAT (EDIT PROFIL, ABSENSI 24J, AGENDA) -->
+      <div class="gbk-mobile-card mt-3">
+        <div class="row text-center g-2">
+          <div class="col-4" style="cursor:pointer;" onclick="openEditProfileModal()">
+            <div class="gbk-circle-shortcut" style="background:#FEE2E2; color:#991B1B;">
+              <i class="bi bi-person-gear"></i>
+            </div>
+            <div class="fw-bold text-dark" style="font-size:0.78rem;">Edit Profil</div>
+            <div class="fw-semibold" style="font-size:0.66rem; color:#991B1B;">Perbarui info</div>
+          </div>
+          <div class="col-4" style="cursor:pointer;" onclick="switchPortalTab('viewAbsensi')">
+            <div class="gbk-circle-shortcut" style="background:#FEF3C7; color:#D97706;">
+              <i class="bi bi-calendar2-check"></i>
+            </div>
+            <div class="fw-bold text-dark" style="font-size:0.78rem;">Absensi 24J</div>
+            <div class="fw-semibold" style="font-size:0.66rem; color:#D97706;">Catat hadir</div>
+          </div>
+          <div class="col-4" style="cursor:pointer;" onclick="switchPortalTab('viewHome')">
+            <div class="gbk-circle-shortcut" style="background:#DCFCE7; color:#15803D;">
+              <i class="bi bi-newspaper"></i>
+            </div>
+            <div class="fw-bold text-dark" style="font-size:0.78rem;">Agenda GBK</div>
+            <div class="fw-semibold" style="font-size:0.66rem; color:#15803D;">Info kegiatan</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KARTU 2: KTA SAYA & DOKUMEN ADMINISTRASI -->
+      <div class="gbk-mobile-card p-0 overflow-hidden">
+        <div class="d-flex align-items-center justify-content-between p-3 border-bottom" style="cursor:pointer;" onclick="switchPortalTab('viewKta')">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:38px;height:38px;background:#FFEDD5;color:#EA580C;">
+              <i class="bi bi-person-badge-fill fs-5"></i>
+            </div>
+            <div class="fw-bold text-dark" style="font-size:0.86rem;">KTA Saya (1/1)</div>
+          </div>
+          <span class="fw-bold" style="font-size:0.78rem; color:#EA580C;">Aktif ></span>
+        </div>
+
+        <div class="d-flex align-items-center justify-content-between p-3" style="cursor:pointer;" onclick="switchPortalTab('viewDokumen')">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:38px;height:38px;background:#DCFCE7;color:#16A34A;">
+              <i class="bi bi-folder-check fs-5"></i>
+            </div>
+            <div class="fw-bold text-dark" style="font-size:0.86rem;">Kelengkapan Dokumen</div>
+          </div>
+          <span id="profDocsRatioText" class="fw-bold" style="font-size:0.78rem; color:#16A34A;">4 Berkas ></span>
+        </div>
+      </div>
+
+      <!-- KARTU 3: SEMUA KTA (KARTU KEANGGOTAAN UTAMA) -->
+      <div class="gbk-mobile-card">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span style="width:14px;height:14px;border-radius:4px;background:#8B1515;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:0.6rem;">☰</span>
+          <span class="fw-extrabold text-dark" style="font-size:0.88rem;">Semua KTA</span>
+        </div>
+
+        <div class="d-flex align-items-center justify-content-between p-2 rounded-3 bg-light border" style="cursor:pointer;" onclick="switchPortalTab('viewKta')">
+          <div class="d-flex align-items-center gap-3 min-w-0">
+            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width:42px;height:42px;background:#FEF3C7;color:#D97706;">
+              <i class="bi bi-award-fill fs-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="d-flex align-items-center gap-2">
+                <span id="profCardHolderName" class="fw-bold text-dark text-truncate" style="font-size:0.84rem;">Nama Anggota</span>
+                <span class="badge rounded-pill" style="background:#FEF3C7;color:#B45309;font-size:0.62rem;">Utama</span>
+              </div>
+              <div id="profCardRegNo" class="text-muted fw-semibold" style="font-size:0.72rem;">GBK-2026-0001</div>
+              <div id="profCardSubInfo" class="text-muted text-truncate" style="font-size:0.68rem;">Anggota • Soekarno Centre Lampung Timur</div>
+            </div>
+          </div>
+          <i class="bi bi-chevron-right text-muted ms-2"></i>
+        </div>
+      </div>
+
+      <!-- KARTU 4: LAYANAN SEKRETARIAT & KELUAR AKUN -->
+      <div class="gbk-mobile-card">
+        <div class="fw-bold text-dark mb-2" style="font-size:0.84rem;">Layanan Bantuan Sekretariat</div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <a href="https://wa.me/6281369859363" target="_blank" rel="noopener" class="btn btn-success btn-sm w-100 fw-semibold">
+              <i class="bi bi-whatsapp me-1"></i> WA Admin 1
+            </a>
+          </div>
+          <div class="col-6">
+            <a href="https://wa.me/6288297066188" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm w-100 fw-semibold">
+              <i class="bi bi-whatsapp me-1"></i> WA Admin 2
+            </a>
+          </div>
+        </div>
+        <button type="button" id="btnLogoutMember" class="btn btn-outline-danger btn-sm w-100 fw-bold py-2">
+          <i class="bi bi-box-arrow-left me-1"></i> Keluar dari Akun
         </button>
       </div>
     </div>
 
-    <!-- Bar Ringkasan Jadwal & Tombol Lihat Semua Agenda -->
-    <div class="d-flex justify-content-between align-items-center bg-white border rounded-3 px-3 py-2 shadow-sm">
-      <div class="d-flex align-items-center gap-2">
-        <span class="position-relative d-inline-flex align-items-center justify-content-center bg-danger bg-opacity-10 text-danger rounded-circle" style="width:32px;height:32px;">
-          <i class="bi bi-bell-fill"></i>
-          <span id="gbkAgendaBadgeCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="display:none;font-size:0.65rem;">0</span>
-        </span>
-        <div>
-          <div class="fw-semibold text-dark" style="font-size:0.82rem;">Info & Agenda Kegiatan</div>
-          <div id="gbkLatestAgendaSub" class="text-muted" style="font-size:0.72rem;">Memeriksa pembaruan agenda...</div>
+    
+    <!-- ===================================================================
+         6. TAB VIEW BARU: DIREKTORI ANGGOTA GALERI BUNG KARNO
+         =================================================================== -->
+    <div id="viewAnggota" class="portal-view">
+      <div class="gbk-subpage-header">
+        <button type="button" class="gbk-back-btn" onclick="switchPortalTab('viewHome')"><i class="bi bi-arrow-left"></i></button>
+        <div class="flex-grow-1">
+          <div class="fw-bold" style="font-size:0.98rem;">Direktori Anggota</div>
+          <div style="font-size:0.72rem; opacity:0.85;">Jaringan Keanggotaan Galeri Bung Karno</div>
+        </div>
+        <span id="dirMemberCountBadge" class="badge bg-warning text-dark fw-bold">Aktif</span>
+      </div>
+
+      <div class="gbk-mobile-card">
+        <div class="input-group input-group-sm mb-3">
+          <span class="input-group-text bg-white"><i class="bi bi-search text-danger"></i></span>
+          <input type="text" id="searchDirMemberInput" class="form-control" placeholder="Cari nama atau nomor registrasi anggota...">
+        </div>
+        <div id="dirMemberListContainer" class="list-group list-group-flush small">
+          <div class="text-muted text-center py-3">Memuat daftar anggota terverifikasi...</div>
         </div>
       </div>
-      <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="collapse" data-bs-target="#gbkAgendaListCollapse" style="font-size:0.75rem;">
-        Lihat Agenda
-      </button>
     </div>
 
-    <!-- Daftar Riwayat Agenda Terbaru -->
-    <div class="collapse mt-2" id="gbkAgendaListCollapse">
-      <div class="card card-body p-2 shadow-sm border">
-        <div id="gbkAgendaListBody" class="list-group list-group-flush small">
-          <div class="text-muted text-center py-2">Memuat daftar agenda...</div>
+    <!-- ===================================================================
+         7. TAB VIEW BARU: BERITA & KEGIATAN GALERI BUNG KARNO
+         =================================================================== -->
+    <div id="viewBerita" class="portal-view">
+      <div class="gbk-subpage-header">
+        <button type="button" class="gbk-back-btn" onclick="switchPortalTab('viewHome')"><i class="bi bi-arrow-left"></i></button>
+        <div class="flex-grow-1">
+          <div class="fw-bold" style="font-size:0.98rem;">Berita &amp; Warta GBK</div>
+          <div style="font-size:0.72rem; opacity:0.85;">Informasi Kegiatan &amp; Pengumuman Resmi</div>
+        </div>
+      </div>
+
+      <div class="gbk-mobile-card">
+        <div id="tabBeritaListContainer" class="list-group list-group-flush small">
+          <div class="text-muted text-center py-3">Memuat berita &amp; agenda terbaru...</div>
         </div>
       </div>
     </div>
-  </div>
 
+    <!-- ===================================================================
+         8. TAB VIEW BARU: STRUKTUR PENGURUS SOEKARNO CENTRE & GBK
+         =================================================================== -->
+    <div id="viewPengurus" class="portal-view">
+      <div class="gbk-subpage-header">
+        <button type="button" class="gbk-back-btn" onclick="switchPortalTab('viewHome')"><i class="bi bi-arrow-left"></i></button>
+        <div class="flex-grow-1">
+          <div class="fw-bold" style="font-size:0.98rem;">Struktur Pengurus</div>
+          <div style="font-size:0.72rem; opacity:0.85;">Soekarno Centre &amp; Museum Galeri Bung Karno</div>
+        </div>
+      </div>
 
-  <script>
-  function findStoredToken() {
-    const knownKeys = ['gbk_auth_token', 'token', 'authToken', 'access_token', 'jwt'];
-    for (const k of knownKeys) {
-      const val = localStorage.getItem(k) || sessionStorage.getItem(k);
-      if (val && val.length > 15) return val.replace(/^"|"$/g, '');
-    }
-    for (let i = 0; i < localStorage.length; i++) {
-      const val = localStorage.getItem(localStorage.key(i));
-      if (val && val.startsWith('eyJ') && val.split('.').length === 3) return val;
-    }
-    return null;
-  }
+      <div class="gbk-mobile-card">
+        <div class="d-flex align-items-center gap-3 p-2 rounded-3 mb-2" style="background:#FEF2F2; border:1px solid #FECACA;">
+          <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold flex-shrink-0" style="width:46px;height:46px;background:#8B1515;">
+            <i class="bi bi-award-fill fs-5 text-warning"></i>
+          </div>
+          <div>
+            <span class="badge bg-danger mb-1" style="font-size:0.62rem; background:#8B1515 !important;">PEMrakarsa &amp; PIMPINAN</span>
+            <div class="fw-bold text-dark" style="font-size:0.86rem;">Dewi Ayu Gembirowati Soekarno Putri</div>
+            <div class="text-muted" style="font-size:0.72rem;">Inisiator &amp; Pengelola Soekarno Centre / Galeri Bung Karno</div>
+          </div>
+        </div>
 
-  function findStoredUser() {
-    const knownUserKeys = ['gbk_user', 'user', 'userData', 'profile'];
-    for (const k of knownUserKeys) {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(k) || sessionStorage.getItem(k) || 'null');
-        if (parsed && typeof parsed === 'object' && (parsed.username || parsed.full_name || parsed.email)) {
-          return parsed;
-        }
-      } catch (e) {}
-    }
-    return null;
-  }
-
-        function renderMemberQr(memberNo, displayName) {
-        if (typeof QRCode === 'undefined') return;
-        const verifyUrl = `${window.location.origin}/pages/verify-member.html?code=${encodeURIComponent(memberNo)}`;
-
-        const smallBox = document.getElementById('ktaQrBox');
-        const largeBox = document.getElementById('ktaQrLarge');
-        if (smallBox) {
-          smallBox.innerHTML = '';
-          new QRCode(smallBox, {
-            text: verifyUrl,
-            width: 64,
-            height: 64,
-            colorDark: '#230707',
-            colorLight: '#ffffff',
-            correctLevel: QRCode.CorrectLevel.M
-          });
-          smallBox.onclick = () => {
-            document.getElementById('modalMemberName').textContent = displayName;
-            document.getElementById('modalMemberNo').textContent = memberNo;
-            if (largeBox) {
-              largeBox.innerHTML = '';
-              new QRCode(largeBox, {
-                text: verifyUrl,
-                width: 210,
-                height: 210,
-                colorDark: '#230707',
-                colorLight: '#ffffff',
-                correctLevel: QRCode.CorrectLevel.H
-              });
-            }
-            const modalEl = document.getElementById('qrZoomModal');
-            if (modalEl && window.bootstrap) {
-              new bootstrap.Modal(modalEl).show();
-            }
-          };
-        }
-      }
-      let selectedPhotoBase64 = null;
-        selectedDocumentsBase64 = {};
-
-    let selectedDocumentsBase64 = {};
-
-    function renderDocumentPreviews(docsObj) {
-      if (!docsObj) return;
-      ['ktp', 'npwp', 'kk', 'buku_rekening'].forEach(type => {
-        const url = docsObj[type];
-        const badge = document.getElementById('badge_' + type);
-        const box = document.getElementById('preview_' + type);
-        if (!badge || !box) return;
-        if (url) {
-          badge.className = 'badge bg-success';
-          badge.textContent = 'Tersimpan';
-          if (url.toLowerCase().includes('.pdf') || url.startsWith('data:application/pdf')) {
-            box.innerHTML = '<a href="' + url + '" target="_blank" class="btn btn-link btn-sm p-0 text-danger text-decoration-none" style="font-size:0.75rem;"><i class="bi bi-file-earmark-pdf-fill me-1"></i>Lihat PDF</a>';
-          } else {
-            box.innerHTML = '<a href="' + url + '" target="_blank"><img src="' + url + '" alt="' + type + '" class="rounded border" style="width:100%;height:68px;object-fit:cover;"></a>';
-          }
-        }
-      });
-    }
-
-    document.querySelectorAll('.doc-file-input').forEach(inp => {
-      inp.addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        const docType = e.target.getAttribute('data-doc-type');
-        if (!file || !docType) return;
-
-        const badge = document.getElementById('badge_' + docType);
-        const box = document.getElementById('preview_' + docType);
-
-        if (file.type === 'application/pdf') {
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            selectedDocumentsBase64[docType] = ev.target.result;
-            if (badge) { badge.className = 'badge bg-warning text-dark'; badge.textContent = 'Siap Simpan'; }
-            if (box) { box.innerHTML = '<span class="small text-dark"><i class="bi bi-file-earmark-pdf text-danger me-1"></i>' + file.name.slice(0, 16) + '</span>'; }
-          };
-          reader.readAsDataURL(file);
-          return;
-        }
-
-        // Kompresi gambar dokumen agar terbaca jelas namun ringan diunggah dari HP
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            let w = img.width, h = img.height, max = 1280;
-            if (w > max || h > max) {
-              if (w > h) { h = Math.round(h * max / w); w = max; }
-              else { w = Math.round(w * max / h); h = max; }
-            }
-            canvas.width = w; canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-            selectedDocumentsBase64[docType] = dataUrl;
-            if (badge) { badge.className = 'badge bg-warning text-dark'; badge.textContent = 'Siap Simpan'; }
-            if (box) { box.innerHTML = '<img src="' + dataUrl + '" alt="Pratinjau" class="rounded border" style="width:100%;height:68px;object-fit:cover;">'; }
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    });
-  
-  function applyAvatarPhoto(url, ch) {
-    const w = document.getElementById('avatarWrapper');
-    const img = document.getElementById('previewAvatarImg');
-    const ph = document.getElementById('previewAvatarPlaceholder');
-    if (url) {
-      if (w) w.innerHTML = '<img src="' + url + '" alt="Foto" class="avatar-circle">';
-      if (img && ph) { img.src = url; img.classList.remove('d-none'); ph.classList.add('d-none'); }
-    } else {
-      if (w) w.innerHTML = '<div class="avatar-circle" id="avatarInitial">' + ch + '</div>';
-      if (img && ph) { img.classList.add('d-none'); ph.classList.remove('d-none'); }
-    }
-  }
-  document.getElementById('inputAvatarFile').addEventListener('change', (e) => {
-    const f = e.target.files && e.target.files[0];
-    if (!f) return;
-    const r = new FileReader();
-    r.onload = (ev) => {
-      const im = new Image();
-      im.onload = () => {
-        const c = document.createElement('canvas');
-        let w = im.width, h = im.height, m = 600;
-        if (w > m || h > m) { if (w > h) { h = Math.round(h * m / w); w = m; } else { w = Math.round(w * m / h); h = m; } }
-        c.width = w; c.height = h;
-        c.getContext('2d').drawImage(im, 0, 0, w, h);
-        selectedPhotoBase64 = c.toDataURL('image/jpeg', 0.85);
-        const img = document.getElementById('previewAvatarImg'), ph = document.getElementById('previewAvatarPlaceholder');
-        if (img && ph) { img.src = selectedPhotoBase64; img.classList.remove('d-none'); ph.classList.add('d-none'); }
-      };
-      im.src = ev.target.result;
-    };
-    r.readAsDataURL(f);
-  });
-function renderCard(user, member, avatarUrl = null) {
-    const displayName = (member && (member.full_name || member.nama_lengkap))
-                     || (user && (user.full_name || user.nama_lengkap || user.username))
-                     || 'Anggota Galeri';
-    const memberNo = (member && (member.member_code || member.registration_number || member.no_anggota))
-                  || (user && user.id ? `GBK-${String(user.id).padStart(4, '0')}` : 'GBK-0001');
-    const statusText = ((member && member.status) || (user && user.status) || 'AKTIF').toUpperCase();
-    const regionText = (member && (member.address || member.alamat)) || 'Desa Bumi Jawa, Lampung Timur';
-
-    document.getElementById('memberName').textContent = displayName;
-    document.getElementById('avatarInitial').textContent = displayName.trim().charAt(0).toUpperCase();
-applyAvatarPhoto(avatarUrl, displayName.trim().charAt(0).toUpperCase());
-    document.getElementById('memberNumber').textContent = 'No. Anggota: ' + memberNo;
-    document.getElementById('memberStatus').textContent = statusText;
-    document.getElementById('memberRegion').textContent = regionText;
-        renderMemberQr(memberNo, displayName);
-
-    document.getElementById('inputFullName').value = displayName;
-    document.getElementById('inputEmail').value = (user && user.email) || (member && member.email) || '';
-    document.getElementById('inputPhone').value = (member && (member.phone || member.no_hp)) || '';
-    document.getElementById('inputAddress').value = (member && (member.address || member.alamat)) || '';
-  }
-
-  const token = findStoredToken();
-  const cachedUser = findStoredUser();
-
-  if (!token && !cachedUser) {
-    window.location.href = '/pages/login.html';
-  } else if (cachedUser) {
-    renderCard(cachedUser, null);
-  }
-
-  async function loadMemberPortal() {
-    const eventList = document.getElementById('eventList');
-    if (!token) {
-      eventList.innerHTML = '<div class="text-muted small py-2">Belum ada agenda kegiatan terdekat.</div>';
-      return;
-    }
-    try {
-      const res = await fetch('/api/v1/member-portal/me', {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      if (res.status === 401 || res.status === 403) {
-        localStorage.clear();
-        sessionStorage.clear();
-        window.location.href = '/pages/login.html';
-        return;
-      }
-      const json = await res.json();
-      if (json.success && json.data) {
-        const { user, member, events } = json.data;
-        renderCard(user, member, json.data.avatar_url || null);
-            renderDocumentPreviews(json.data.documents || {});
-        if (events && events.length > 0) {
-          eventList.innerHTML = events.map(ev => `
-            <div class="list-group-item px-0">
-              <div class="fw-semibold text-dark small">${ev.title || ev.name || ev.nama_kegiatan || 'Kegiatan Galeri'}</div>
-              <div class="text-muted" style="font-size: 0.78rem;">
-                <i class="bi bi-calendar3 me-1"></i>${ev.event_date ? new Date(ev.event_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Jadwal Menyusul'}
-                ${ev.location ? ` • <i class="bi bi-geo-alt me-1"></i>${ev.location}` : ''}
-              </div>
+        <div class="list-group list-group-flush small mt-2">
+          <div class="list-group-item px-1 py-2 d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-bold text-dark">Sekretariat &amp; Administrasi Pusat</div>
+              <div class="text-muted" style="font-size:0.72rem;">Desa Bumi Jawa, Kec. Batanghari Nuban, Lampung Timur</div>
             </div>
-          `).join('');
-        } else {
-          eventList.innerHTML = '<div class="text-muted small py-2">Belum ada agenda kegiatan terdekat.</div>';
-        }
-      } else {
-        eventList.innerHTML = '<div class="text-muted small py-2">Belum ada agenda kegiatan terdekat.</div>';
-      }
-    } catch (err) {
-      eventList.innerHTML = '<div class="text-muted small py-2">Belum ada agenda kegiatan terdekat.</div>';
-    }
-  }
-
-  document.querySelectorAll('.bottom-nav button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const target = btn.getAttribute('data-target');
-      document.getElementById('tab-home').classList.toggle('d-none', target !== 'tab-home');
-      document.getElementById('tab-profile').classList.toggle('d-none', target !== 'tab-profile');
-    });
-  });
-
-  document.getElementById('profileForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const payload = {
-      full_name: document.getElementById('inputFullName').value,
-      phone: document.getElementById('inputPhone').value,
-      address: document.getElementById('inputAddress').value,
-photo_base64: selectedPhotoBase64,
-          documents_base64: selectedDocumentsBase64
-    };
-    const res = await fetch('/api/v1/member-portal/me', {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-    selectedPhotoBase64 = null;
-alert(data.message || 'Profil disimpan.');
-    loadMemberPortal();
-  });
-
-  document.getElementById('btnLogout').addEventListener('click', () => {
-    localStorage.clear();
-    sessionStorage.clear();
-    window.location.href = '/pages/login.html';
-  });
-
-  loadMemberPortal();
-
-  
-    async function downloadDigitalKtaPng() {
-      const btn = document.getElementById('btnDownloadKta');
-      const cardEl = document.getElementById('digitalKtaCard') || document.querySelector('#tab-home .card');
-      if (!cardEl || typeof html2canvas === 'undefined') {
-        alert('Modul pengunduh kartu sedang dimuat. Silakan coba beberapa detik lagi.');
-        return;
-      }
-
-      const origHtml = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Menyiapkan Gambar KTA...';
-
-      try {
-        const canvas = await html2canvas(cardEl, {
-          scale: 3,
-          useCORS: true,
-          allowTaint: true,
-          backgroundColor: null
-        });
-
-        const rawNo = (document.getElementById('memberNumber')?.textContent || 'GBK-KTA')
-          .replace('No. Anggota:', '').trim().replace(/[^a-zA-Z0-9-_]/g, '');
-        const link = document.createElement('a');
-        link.download = 'KTA-' + (rawNo || 'GaleriBungKarno') + '.png';
-        link.href = canvas.toDataURL('image/png');
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      } catch (err) {
-        console.error('Gagal mengunduh KTA:', err);
-        alert('Gagal menyimpan gambar kartu. Pastikan browser mengizinkan unduhan file.');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = origHtml;
-      }
-    }
-
-    const dlBtnEl = document.getElementById('btnDownloadKta');
-    if (dlBtnEl) dlBtnEl.addEventListener('click', downloadDigitalKtaPng);
-  
-
-      if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
-    });
-  }
-</script>
-  <!-- Modal Zoom QR Code untuk Pemindaian di Pintu Masuk Acara -->
-  <div class="modal fade" id="qrZoomModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-sm">
-      <div class="modal-content rounded-4 border-2 border-warning text-center p-3">
-        <div class="small fw-bold text-danger mb-1">PINDAI VERIFIKASI ANGGOTA</div>
-        <div class="fw-bold text-dark mb-2" id="modalMemberName">-</div>
-        <div class="d-flex justify-content-center my-2">
-          <div id="ktaQrLarge" class="p-2 bg-white border rounded-3"></div>
+            <a href="https://wa.me/6281369859363" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm py-0 px-2" style="font-size:0.7rem;">Kontak</a>
+          </div>
+          <div class="list-group-item px-1 py-2 d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-bold text-dark">Divisi Keanggotaan &amp; Digital Management</div>
+              <div class="text-muted" style="font-size:0.72rem;">Koordinasi KTA Digital, Pendataan &amp; Verifikasi Anggota</div>
+            </div>
+            <a href="https://wa.me/6288297066188" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm py-0 px-2" style="font-size:0.7rem;">Kontak</a>
+          </div>
+          <div class="list-group-item px-1 py-2">
+            <div class="fw-bold text-dark">Divisi Kegiatan, Museum &amp; Dialog Kebangsaan</div>
+            <div class="text-muted" style="font-size:0.72rem;">Penyelenggaraan Agenda Kebangsaan &amp; Edukasi Sejarah</div>
+          </div>
         </div>
-        <div class="small fw-semibold text-muted mb-3" id="modalMemberNo">-</div>
-        <button type="button" class="btn btn-danger btn-sm rounded-pill w-100" data-bs-dismiss="modal">Tutup</button>
       </div>
     </div>
-  </div>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
+    <!-- MODAL CEPAT TAMPILKAN QR KEANGGOTAAN -->
+    <div class="modal fade" id="quickQrModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content rounded-4 border-0 shadow">
+          <div class="modal-header text-white py-2 px-3" style="background:#8B1515;">
+            <h6 class="modal-title fw-bold small"><i class="bi bi-qr-code me-1"></i> QR Verifikasi Anggota</h6>
+            <button type="button" class="btn-close btn-close-white btn-sm" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body text-center p-3">
+            <div id="quickQrContainer" class="d-inline-block p-2 bg-white border rounded-3 mb-2"></div>
+            <div id="quickQrName" class="fw-bold text-dark small">Anggota GBK</div>
+            <div id="quickQrCodeText" class="text-danger fw-bold" style="font-size:0.78rem;">GBK-2026-0001</div>
+            <div class="text-muted mt-1" style="font-size:0.7rem;">Arahkan ke pemindai petugas piket untuk absensi atau verifikasi acara.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL EDIT PROFIL SINGKAT -->
+    <div class="modal fade" id="editProfileModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+          <div class="modal-header text-white py-2 px-3" style="background:#8B1515;">
+            <h6 class="modal-title fw-bold small"><i class="bi bi-person-gear me-1"></i> Perbarui Informasi Profil</h6>
+            <button type="button" class="btn-close btn-close-white btn-sm" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body p-3">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Nama Lengkap</label>
+              <input type="text" id="editProfName" class="form-control form-control-sm">
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Nomor WhatsApp / HP</label>
+              <input type="text" id="editProfPhone" class="form-control form-control-sm" placeholder="0812...">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Alamat Domisili</label>
+              <textarea id="editProfAddress" rows="2" class="form-control form-control-sm"></textarea>
+            </div>
+            <button type="button" id="btnSaveQuickProfile" class="btn btn-danger btn-sm w-100 fw-bold py-2" style="background:#8B1515;">
+              Simpan Perubahan Profil
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAVIGATION BAR (5 TOMBOL AKTIF UNTUK MASING-MASING HALAMAN) -->
+  <nav class="gbk-bottom-nav">
+    <button type="button" class="gbk-nav-btn active" data-target="viewHome" onclick="switchPortalTab('viewHome')">
+      <div class="gbk-nav-home-fab"><i class="bi bi-house-door-fill"></i></div>
+    </button>
+    <button type="button" class="gbk-nav-btn" data-target="viewKta" onclick="switchPortalTab('viewKta')">
+      <i class="bi bi-person-vcard"></i>
+      <span>KTA</span>
+    </button>
+    <button type="button" class="gbk-nav-btn" data-target="viewAbsensi" onclick="switchPortalTab('viewAbsensi')">
+      <i class="bi bi-clock-history"></i>
+      <span>Absen 24J</span>
+    </button>
+    <button type="button" class="gbk-nav-btn" data-target="viewDokumen" onclick="switchPortalTab('viewDokumen')">
+      <i class="bi bi-folder2-open"></i>
+      <span>Dokumen</span>
+    </button>
+    <button type="button" class="gbk-nav-btn" data-target="viewProfil" onclick="switchPortalTab('viewProfil')">
+      <i class="bi bi-person-circle"></i>
+      <span>Profil</span>
+    </button>
+  </nav>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  function switchPortalTab(viewId) {
+    document.querySelectorAll('.portal-view').forEach(el => el.classList.remove('active'));
+    const target = document.getElementById(viewId);
+    if (target) target.classList.add('active');
+
+    document.querySelectorAll('.gbk-nav-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-target') === viewId);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  (function setHeroToday() {
+    const el = document.getElementById('heroBannerDate');
+    if (el) {
+      const now = new Date();
+      el.textContent = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ' • Galeri Bung Karno';
+    }
+  })();
+</script>
 <script id="gbk-agenda-notif-script">
 (function initMemberAgendaNotifications() {
   const SEEN_KEY = 'gbk_seen_agenda_ids';
@@ -988,7 +1268,6 @@ alert(data.message || 'Profil disimpan.');
   setInterval(fetchAgendaUpdates, 15000);
 })();
 </script>
-
 
 <script id="gbk-attendance-24h-script">
 (function initMemberAttendance24h() {
@@ -1174,7 +1453,6 @@ alert(data.message || 'Profil disimpan.');
 })();
 </script>
 
-
 <script id="gbk-qr-scanner-script">
 (function initQrAttendanceScanner() {
   let html5Qr = null;
@@ -1317,8 +1595,234 @@ alert(data.message || 'Profil disimpan.');
 })();
 </script>
 
+<script id="gbk-profile-sync-script">
+(function initMobileProfileSync() {
+  function maskPhoneNumber(raw) {
+    const digits = String(raw || '').replace(/\D/g, '');
+    if (!digits) return '+628***00';
+    const normalized = digits.startsWith('0') ? '62' + digits.slice(1) : (digits.startsWith('62') ? digits : '62' + digits);
+    if (normalized.length <= 6) return '+' + normalized;
+    return '+' + normalized.slice(0, 4) + '***' + normalized.slice(-2);
+  }
+
+  function syncProfileDisplay() {
+    try {
+      const u = JSON.parse(localStorage.getItem('gbk_user') || localStorage.getItem('user') || '{}');
+      const m = JSON.parse(localStorage.getItem('gbk_member') || localStorage.getItem('member') || '{}');
+
+      const fullName = m.full_name || u.full_name || u.name || document.getElementById('ktaName')?.textContent || 'Anggota Galeri Bung Karno';
+      const regNo = m.member_code || m.registration_number || document.getElementById('ktaNumber')?.textContent || ('GBK-2026-' + String(m.id || u.id || 1).padStart(4, '0'));
+      const role = m.member_type || m.role || u.role || 'Anggota Aktif';
+      const address = m.address || m.alamat || document.getElementById('ktaAddress')?.textContent || 'KAB. LAMPUNG TIMUR, LAMPUNG';
+      const phone = m.phone || m.no_hp || u.phone || '';
+      const photoUrl = m.photo_url || m.foto_url || u.photo_url || document.getElementById('ktaPhoto')?.getAttribute('src') || '';
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el && val) el.textContent = val; };
+      setTxt('profFullName', fullName);
+      setTxt('profRoleLabel', role + ' • Galeri Bung Karno');
+      setTxt('profRegionLabel', address);
+      setTxt('profMaskedPhone', maskPhoneNumber(phone));
+      setTxt('profCardHolderName', fullName);
+      setTxt('profCardRegNo', regNo);
+      setTxt('profCardSubInfo', role + ' • ' + address);
+      setTxt('headerMemberSubtitle', fullName + ' • ' + regNo);
+
+      const initials = fullName.split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'GBK';
+      setTxt('profAvatarInitial', initials);
+      setTxt('headerAvatarInitial', initials);
+
+      if (photoUrl && !photoUrl.includes('undefined') && photoUrl.length > 5) {
+        ['profAvatarImg', 'headerAvatarImg'].forEach(imgId => {
+          const img = document.getElementById(imgId);
+          if (img) {
+            img.src = photoUrl;
+            img.style.display = 'block';
+          }
+        });
+        ['profAvatarInitial', 'headerAvatarInitial'].forEach(iniId => {
+          const ini = document.getElementById(iniId);
+          if (ini) ini.style.display = 'none';
+        });
+      }
+    } catch (e) {}
+  }
+
+  window.openQuickQrModal = function() {
+    syncProfileDisplay();
+    const regNo = document.getElementById('profCardRegNo')?.textContent || 'GBK-2026-0001';
+    const fullName = document.getElementById('profFullName')?.textContent || 'Anggota GBK';
+    const box = document.getElementById('quickQrContainer');
+    if (box) {
+      box.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(box, {
+          text: 'https://galeribungkarno.my.id/pages/verify-member.html?code=' + encodeURIComponent(regNo),
+          width: 170,
+          height: 170
+        });
+      }
+    }
+    const nameEl = document.getElementById('quickQrName');
+    const codeEl = document.getElementById('quickQrCodeText');
+    if (nameEl) nameEl.textContent = fullName;
+    if (codeEl) codeEl.textContent = regNo;
+
+    const modalEl = document.getElementById('quickQrModal');
+    if (modalEl && typeof bootstrap !== 'undefined') {
+      new bootstrap.Modal(modalEl).show();
+    }
+  };
+
+  window.openEditProfileModal = function() {
+    const u = JSON.parse(localStorage.getItem('gbk_user') || localStorage.getItem('user') || '{}');
+    const m = JSON.parse(localStorage.getItem('gbk_member') || localStorage.getItem('member') || '{}');
+    document.getElementById('editProfName').value = m.full_name || u.full_name || '';
+    document.getElementById('editProfPhone').value = m.phone || u.phone || '';
+    document.getElementById('editProfAddress').value = m.address || '';
+
+    const modalEl = document.getElementById('editProfileModal');
+    if (modalEl && typeof bootstrap !== 'undefined') {
+      new bootstrap.Modal(modalEl).show();
+    }
+  };
+
+  document.addEventListener('click', async (e) => {
+    if (e.target && e.target.id === 'btnSaveQuickProfile') {
+      const nameVal = document.getElementById('editProfName').value.trim();
+      const phoneVal = document.getElementById('editProfPhone').value.trim();
+      const addrVal = document.getElementById('editProfAddress').value.trim();
+
+      const u = JSON.parse(localStorage.getItem('gbk_user') || '{}');
+      const m = JSON.parse(localStorage.getItem('gbk_member') || '{}');
+      if (nameVal) { u.full_name = nameVal; m.full_name = nameVal; }
+      if (phoneVal) { u.phone = phoneVal; m.phone = phoneVal; }
+      if (addrVal) { m.address = addrVal; }
+
+      localStorage.setItem('gbk_user', JSON.stringify(u));
+      localStorage.setItem('gbk_member', JSON.stringify(m));
+
+      try {
+        const token = localStorage.getItem('gbk_token') || localStorage.getItem('token') || '';
+        await fetch('/api/v1/member-portal/profile', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { 'Authorization': 'Bearer ' + token } : {})
+          },
+          body: JSON.stringify({ full_name: nameVal, phone: phoneVal, address: addrVal })
+        });
+      } catch (err) {}
+
+      syncProfileDisplay();
+      const modalEl = document.getElementById('editProfileModal');
+      if (modalEl && typeof bootstrap !== 'undefined') {
+        bootstrap.Modal.getInstance(modalEl)?.hide();
+      }
+      alert('Informasi profil berhasil diperbarui.');
+    }
+  });
+
+  syncProfileDisplay();
+  setTimeout(syncProfileDisplay, 900);
+})();
+</script>
+
+
+<script id="gbk-three-tabs-data-script">
+(function initAnggotaBeritaPengurusTabs() {
+  let allMembersCache = [];
+
+  function renderMemberDirectory(keyword) {
+    const box = document.getElementById('dirMemberListContainer');
+    const badge = document.getElementById('dirMemberCountBadge');
+    if (!box) return;
+
+    const q = String(keyword || '').toLowerCase().trim();
+    const list = allMembersCache.filter(m => {
+      const name = String(m.full_name || m.nama_lengkap || '').toLowerCase();
+      const code = String(m.member_code || m.registration_number || '').toLowerCase();
+      return !q || name.includes(q) || code.includes(q);
+    });
+
+    if (badge) badge.textContent = allMembersCache.length + ' Anggota';
+
+    if (list.length === 0) {
+      box.innerHTML = '<div class="text-muted text-center py-3">Data anggota belum ditemukan.</div>';
+      return;
+    }
+
+    box.innerHTML = list.map(m => {
+      const nama = m.full_name || m.nama_lengkap || 'Anggota GBK';
+      const kode = m.member_code || m.registration_number || ('GBK-2026-' + String(m.id || 1).padStart(4, '0'));
+      const alamat = m.address || m.alamat || 'Lampung Timur';
+      return '<div class="list-group-item px-1 py-2 d-flex align-items-center justify-content-between">' +
+        '<div class="min-w-0">' +
+          '<div class="fw-bold text-dark text-truncate">' + nama + '</div>' +
+          '<div class="text-muted" style="font-size:0.72rem;">' + kode + ' &bull; ' + alamat + '</div>' +
+        '</div>' +
+        '<span class="badge bg-success ms-2" style="font-size:0.62rem;">Terverifikasi</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  async function loadDirectoryMembers() {
+    try {
+      const token = localStorage.getItem('gbk_token') || localStorage.getItem('token') || '';
+      const res = await fetch('/api/v1/members', {
+        headers: token ? { 'Authorization': 'Bearer ' + token } : {}
+      });
+      const json = await res.json();
+      const rows = Array.isArray(json) ? json : (json.data || json.members || []);
+      if (Array.isArray(rows) && rows.length > 0) {
+        allMembersCache = rows;
+      } else {
+        const cur = JSON.parse(localStorage.getItem('gbk_member') || localStorage.getItem('gbk_user') || '{}');
+        if (cur && (cur.full_name || cur.name)) allMembersCache = [cur];
+      }
+      renderMemberDirectory('');
+    } catch (e) {
+      renderMemberDirectory('');
+    }
+  }
+
+  async function loadBeritaTab() {
+    const box = document.getElementById('tabBeritaListContainer');
+    if (!box) return;
+    try {
+      const token = localStorage.getItem('gbk_token') || localStorage.getItem('token') || '';
+      const res = await fetch('/api/v1/member-portal/agenda-notifications', {
+        headers: token ? { 'Authorization': 'Bearer ' + token } : {}
+      });
+      const json = await res.json();
+      const items = (json && json.data) ? json.data : [];
+      if (items.length === 0) {
+        box.innerHTML = '<div class="text-muted text-center py-3">Belum ada berita atau warta kegiatan terbaru.</div>';
+        return;
+      }
+      box.innerHTML = items.map(it => {
+        const tgl = it.date ? new Date(it.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Terbaru';
+        return '<div class="list-group-item px-1 py-2">' +
+          '<div class="d-flex justify-content-between align-items-start gap-2">' +
+            '<div class="fw-bold text-dark">' + it.title + '</div>' +
+            '<span class="badge bg-warning text-dark flex-shrink-0" style="font-size:0.65rem;">' + tgl + '</span>' +
+          '</div>' +
+          '<div class="text-muted mt-1" style="font-size:0.72rem;"><i class="bi bi-geo-alt-fill text-danger me-1"></i>' + (it.location || 'Galeri Bung Karno') + '</div>' +
+          (it.description ? '<div class="text-dark mt-1" style="font-size:0.76rem;">' + it.description + '</div>' : '') +
+        '</div>';
+      }).join('');
+    } catch (e) {}
+  }
+
+  document.addEventListener('input', (e) => {
+    if (e.target && e.target.id === 'searchDirMemberInput') {
+      renderMemberDirectory(e.target.value);
+    }
+  });
+
+  loadDirectoryMembers();
+  loadBeritaTab();
+})();
+</script>
+
 </body>
 </html>
-
-
-
