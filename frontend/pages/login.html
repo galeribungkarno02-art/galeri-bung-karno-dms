@@ -178,19 +178,22 @@
     }
 
     function redirectByRole(user, endpointUsed) {
-      const role = String((user && (user.role || user.jabatan_sistem || user.jabatan || user.type)) || '').toLowerCase();
-      const uname = String((user && (user.username || user.email || user.name)) || '').toLowerCase();
+      const role = String((user && (user.role || user.jabatan_sistem || user.jabatan || user.level || user.type)) || '').toLowerCase().trim();
+      const uname = String((user && (user.username || user.email || user.nama || user.name)) || '').toLowerCase().trim();
 
-      if (role === 'petugas' || role === 'petugas_piket' || role === 'scanner' || (role.includes('petugas') && !role.includes('admin'))) {
-        window.location.href = '/pages/admin-attendance.html';
-      } else if (role.includes('admin') || role.includes('super') || uname === 'admin' || String(endpointUsed || '').includes('/admin/')) {
-        window.location.href = '/pages/admin-dashboard.html';
-      } else if (user && (user.kta_number || user.no_kta)) {
-        const kta = encodeURIComponent(user.kta_number || user.no_kta);
-        window.location.href = '/pages/verify-member.html?kta=' + kta;
-      } else {
-        window.location.href = '/pages/admin-dashboard.html';
+      // Hanya akun murni petugas piket yang ke Pos Absensi
+      if ((role === 'petugas' || role === 'petugas_piket' || role === 'scanner' || role.includes('petugas')) && !role.includes('admin')) {
+        window.location.replace('/pages/admin-attendance.html');
+        return;
       }
+
+      // Semua akun admin / pengurus langsung masuk ke Portal Admin (Dasbor Utama)
+      if (role.includes('admin') || role.includes('super') || role.includes('pengurus') || uname.startsWith('admin') || !String(endpointUsed || '').includes('attendance')) {
+        window.location.replace('/pages/admin-dashboard.html');
+        return;
+      }
+
+      window.location.replace('/pages/admin-dashboard.html');
     }
 
     document.getElementById('unifiedLoginForm').addEventListener('submit', async function(e) {
@@ -220,7 +223,7 @@
         }
 
         // 2. Autentikasi akun staf/admin/petugas/anggota melalui endpoint login backend
-        const endpoints = ["/api/admin/login","/api/attendance/login","/api/auth/login","/api/login","/api/v1/attendance/piket-login","/api/attendance/piket-login","/api/v1/auth/login"];
+        const endpoints = ["/api/admin/login","/api/auth/login","/api/login","/api/attendance/login"];
         let loggedIn = false;
         let lastError = 'Email/Username atau kata sandi tidak sesuai.';
 

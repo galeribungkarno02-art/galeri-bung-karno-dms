@@ -578,7 +578,7 @@ window.addEventListener('DOMContentLoaded', function() {
         try {
           const u = JSON.parse(rawUser);
           const role = String(u.role || u.jabatan_sistem || '').toLowerCase();
-          if (role.includes('petugas') && !role.includes('admin')) {
+          if ((role === 'petugas' || role === 'petugas_piket' || role.includes('petugas')) && !role.includes('admin')) {
             window.location.replace('/pages/admin-attendance.html');
             return;
           }
