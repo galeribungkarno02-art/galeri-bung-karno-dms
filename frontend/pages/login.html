@@ -224,7 +224,7 @@
         }
 
         // 2. Autentikasi akun staf/admin/petugas/anggota melalui endpoint login backend
-        const endpoints = ["/piket-login","/api/piket-login","/api/v1/piket-login","/api/v1/member-portal/piket-login","/login","/api/login","/api/v1/login","/api/v1/member-portal/login","/api/v1/attendance/piket-login","/api/v1/attendance/login"];
+        const endpoints = ["/api/v1/member-portal/login","/api/v1/login","/api/login","/api/v1/member-portal/piket-login","/api/v1/piket-login","/api/piket-login","/api/v1/member-portal/admin-checkout/:id","/api/v1/admin-checkout/:id","/api/admin-checkout/:id","/api/v1/member-portal/qr-scan","/api/v1/qr-scan","/api/qr-scan","/api/v1/member-portal/check-out","/api/v1/check-out","/api/check-out","/api/v1/member-portal/check-in","/api/v1/check-in","/api/check-in","/api/v1/attendance/check-in","/api/v1/attendance/check-out","/api/v1/attendance/qr-scan","/api/v1/attendance/admin-checkout/:id","/api/v1/attendance/piket-login","/api/v1/attendance/login"];
         let loggedIn = false;
         let lastError = 'Email/Username atau kata sandi tidak sesuai.';
 
