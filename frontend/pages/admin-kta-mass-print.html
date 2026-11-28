@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cetak Massal KTA (A4) - Galeri Bung Karno</title>
+  <style id="gbk-persistent-scrollbar">
+    html, body {
+      overflow-x: scroll !important;
+      overflow-y: scroll !important;
+      scrollbar-gutter: stable both-edges;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      margin: 0;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    ::-webkit-scrollbar { width: 10px; height: 10px; display: block !important; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 6px; }
+    ::-webkit-scrollbar-thumb { background: #991b1b; border-radius: 6px; border: 2px solid #f1f5f9; }
+    ::-webkit-scrollbar-thumb:hover { background: #7f1d1d; }
+  </style>
+  <script id="gbk-rbac-guard">
+  (function() {
+    try {
+      const rawUser = localStorage.getItem('user') || localStorage.getItem('adminUser') || sessionStorage.getItem('user');
+      if (!rawUser) return;
+      const user = JSON.parse(rawUser);
+      if (String(user.role || '').toLowerCase() === 'petugas_piket') {
+        window.location.replace('/pages/admin-attendance.html');
+      }
+    } catch (e) {}
+  })();
+  </script>
+  <style>
+    .toolbar {
+      background: #7f1d1d;
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .toolbar h1 { margin: 0; font-size: 16px; letter-spacing: 0.4px; }
+    .toolbar p { margin: 2px 0 0; font-size: 12px; color: #fecaca; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-gold { background: #facc15; color: #450a0a; }
+    .btn-white { background: #fff; color: #7f1d1d; }
+    .btn-dark { background: #450a0a; color: #fff; border: 1px solid #991b1b; }
+    .selector-box {
+      max-width: 1100px;
+      margin: 18px auto;
+      background: #fff;
+      padding: 16px;
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .member-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-top: 10px;
+      padding: 6px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+    }
+    .member-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      padding: 6px 8px;
+      border-radius: 4px;
+      background: #f8fafc;
+    }
+    /* Lembar A4 Fisik (210mm x 297mm) */
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #fff;
+      margin: 16px auto;
+      padding: 14mm 12mm;
+      box-sizing: border-box;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+      display: grid;
+      grid-template-columns: repeat(2, 85.6mm);
+      grid-auto-rows: 54mm;
+      gap: 8mm 10mm;
+      justify-content: center;
+      align-content: start;
+      page-break-after: always;
+    }
+    /* Ukuran Kartu KTA Standar ISO ID-1: 85.6mm x 54mm */
+    .kta-card {
+      width: 85.6mm;
+      height: 54mm;
+      border: 0.4mm dashed #64748b;
+      border-radius: 3mm;
+      box-sizing: border-box;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 65%, #b91c1c 100%);
+      color: #fff;
+      padding: 3.5mm 4mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .kta-card.back-side {
+      background: #ffffff;
+      color: #0f172a;
+      border: 0.4mm dashed #64748b;
+    }
+    .card-header {
+      border-bottom: 0.3mm solid #facc15;
+      padding-bottom: 1.5mm;
+      text-align: center;
+    }
+    .card-header h3 { margin: 0; font-size: 7.5pt; letter-spacing: 0.3px; color: #facc15; }
+    .card-header p { margin: 0.5mm 0 0; font-size: 5.5pt; color: #fef2f2; }
+    .card-body {
+      display: flex;
+      gap: 3mm;
+      align-items: center;
+      margin-top: 1.5mm;
+      flex: 1;
+    }
+    .photo-box {
+      width: 18mm;
+      height: 24mm;
+      background: #dc2626;
+      border: 0.4mm solid #facc15;
+      border-radius: 1.5mm;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 6pt;
+      color: #fff;
+    }
+    .photo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .info-box { font-size: 6.8pt; line-height: 1.35; flex: 1; }
+    .info-box .name { font-weight: 700; font-size: 8pt; text-transform: uppercase; color: #fff; margin-bottom: 1mm; }
+    .info-box .kta-no { font-family: monospace; background: rgba(0,0,0,0.28); padding: 0.5mm 1.5mm; border-radius: 1mm; color: #fde047; display: inline-block; margin-bottom: 1mm; }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 5.5pt;
+      color: #fef2f2;
+    }
+    .back-body {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 100%;
+      gap: 3mm;
+    }
+    .rules { font-size: 5.8pt; line-height: 1.35; color: #334155; flex: 1; }
+    .rules h4 { margin: 0 0 1.5mm; color: #7f1d1d; font-size: 7pt; border-bottom: 0.3mm solid #7f1d1d; padding-bottom: 0.8mm; }
+    .qr-box {
+      width: 24mm;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .qr-box img { width: 21mm; height: 21mm; border: 0.3mm solid #cbd5e1; padding: 0.8mm; background: #fff; }
+    .qr-box span { display: block; font-size: 5pt; color: #475569; margin-top: 0.5mm; font-family: monospace; }
+
+    @media print {
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      .a4-sheet {
+        margin: 0;
+        box-shadow: none;
+        width: 210mm;
+        height: 297mm;
+      }
+      @page { size: A4 portrait; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <div>
+      <h1>CETAK MASSAL KARTU TANDA ANGGOTA (KTA) — FORMAT A4</h1>
+      <p>Ukuran Presisi ISO 85,6 mm × 54 mm (8 Kartu / Lembar A4 + Garis Potong)</p>
+    </div>
+    <div class="controls">
+      <button class="btn btn-dark" onclick="selectAll(true)">Pilih Semua</button>
+      <button class="btn btn-dark" onclick="selectAll(false)">Kosongkan</button>
+      <button class="btn btn-white" id="btnSide" onclick="toggleSide()">Mode: Sisi Depan</button>
+      <button class="btn btn-gold" onclick="window.print()">Cetak Lembar A4 / Simpan PDF</button>
+    </div>
+  </div>
+
+  <div class="selector-box no-print">
+    <strong>Pilih Anggota yang Akan Dicetak (Maksimal 8 Kartu per Lembar A4):</strong>
+    <div id="memberList" class="member-list">Memuat daftar anggota dari server...</div>
+  </div>
+
+  <div id="sheetsContainer"></div>
+
+  <script>
+    let allMembers = [];
+    let selectedIds = new Set();
+    let currentSide = 'front';
+
+    async function loadMembers() {
+      const token = localStorage.getItem('token') || sessionStorage.getItem('token') || '';
+      const endpoints = ['/api/v1/members', '/api/v1/employees', '/api/members'];
+      for (const url of endpoints) {
+        try {
+          const res = await fetch(url, { headers: token ? { 'Authorization': 'Bearer ' + token } : {} });
+          if (!res.ok) continue;
+          const json = await res.json();
+          const list = Array.isArray(json) ? json : (json.data || json.members || json.rows || []);
+          if (list.length > 0) {
+            allMembers = list;
+            list.slice(0, 8).forEach(m => selectedIds.add(String(m.id || m.kta_number || m.no_kta)));
+            renderSelector();
+            renderSheets();
+            return;
+          }
+        } catch (e) {}
+      }
+      document.getElementById('memberList').innerHTML = '<div style="padding:8px;color:#b91c1c;">Data anggota belum ditemukan atau sesi login habis. Silakan login ulang di Dasbor Admin.</div>';
+    }
+
+    function renderSelector() {
+      const box = document.getElementById('memberList');
+      box.innerHTML = allMembers.map(m => {
+        const id = String(m.id || m.kta_number || m.no_kta);
+        const kta = m.kta_number || m.no_kta || ('GBK-' + id);
+        const nama = m.full_name || m.name || m.nama || 'Anggota';
+        const checked = selectedIds.has(id) ? 'checked' : '';
+        return `<label class="member-item"><input type="checkbox" value="${id}" ${checked} onchange="toggleMember('${id}', this.checked)"> <span><strong>${kta}</strong> - ${nama}</span></label>`;
+      }).join('');
+    }
+
+    function toggleMember(id, isChecked) {
+      if (isChecked) selectedIds.add(id);
+      else selectedIds.delete(id);
+      renderSheets();
+    }
+
+    function selectAll(flag) {
+      selectedIds.clear();
+      if (flag) allMembers.forEach(m => selectedIds.add(String(m.id || m.kta_number || m.no_kta)));
+      renderSelector();
+      renderSheets();
+    }
+
+    function toggleSide() {
+      currentSide = currentSide === 'front' ? 'back' : 'front';
+      document.getElementById('btnSide').textContent = currentSide === 'front' ? 'Mode: Sisi Depan' : 'Mode: Sisi Belakang (QR)';
+      renderSheets();
+    }
+
+    function renderSheets() {
+      const container = document.getElementById('sheetsContainer');
+      const chosen = allMembers.filter(m => selectedIds.has(String(m.id || m.kta_number || m.no_kta)));
+      if (chosen.length === 0) {
+        container.innerHTML = '<div style="text-align:center;padding:32px;color:#64748b;">Centang minimal 1 anggota di atas untuk menampilkan pratinjau lembar A4.</div>';
+        return;
+      }
+
+      const chunks = [];
+      for (let i = 0; i < chosen.length; i += 8) chunks.push(chosen.slice(i, i + 8));
+
+      container.innerHTML = chunks.map(group => {
+        // Pada sisi belakang cetak bolak-balik, tukar posisi kolom kiri-kanan agar sejajar saat kertas dibalik
+        const ordered = currentSide === 'back'
+          ? group.reduce((acc, _, idx) => {
+              if (idx % 2 === 0) {
+                if (group[idx + 1]) acc.push(group[idx + 1]);
+                acc.push(group[idx]);
+              }
+              return acc;
+            }, [])
+          : group;
+
+        const cardsHtml = ordered.map(m => {
+          const id = String(m.id || m.kta_number || m.no_kta);
+          const kta = m.kta_number || m.no_kta || ('GBK-' + id.padStart(4, '0'));
+          const nama = m.full_name || m.name || m.nama || '-';
+          const jabatan = m.position || m.jabatan || m.role_name || 'Anggota / Pengurus';
+          const wilayah = m.address || m.domisili || 'Lampung Timur';
+          const foto = m.photo_url || m.foto || '';
+          const verifyUrl = encodeURIComponent('https://galeribungkarno.my.id/pages/verify-member.html?kta=' + kta);
+          const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${verifyUrl}`;
+
+          if (currentSide === 'front') {
+            return `
+              <div class="kta-card">
+                <div class="card-header">
+                  <h3>SOEKARNO CENTRE & GALERI BUNG KARNO</h3>
+                  <p>KARTU TANDA ANGGOTA RESMI (KTA)</p>
+                </div>
+                <div class="card-body">
+                  <div class="photo-box">${foto ? `<img src="${foto}" alt="Foto">` : 'FOTO<br>3x4'}</div>
+                  <div class="info-box">
+                    <div class="kta-no">${kta}</div>
+                    <div class="name">${nama}</div>
+                    <div>Jabatan: ${jabatan}</div>
+                    <div>Wilayah: ${wilayah}</div>
+                  </div>
+                </div>
+                <div class="card-footer">
+                  <span>Desa Bumi Jawa, Batanghari Nuban</span>
+                  <span>Berlaku Selama Aktif</span>
+                </div>
+              </div>
+            `;
+          } else {
+            return `
+              <div class="kta-card back-side">
+                <div class="back-body">
+                  <div class="rules">
+                    <h4>KETENTUAN KARTU ANGGOTA</h4>
+                    <div>1. Kartu ini adalah identitas resmi pengurus/anggota Galeri Bung Karno & Soekarno Centre.</div>
+                    <div>2. Pindai QR Code di samping untuk verifikasi keabsahan dan pencatatan absensi piket.</div>
+                    <div>3. Apabila menemukan kartu ini, harap kembalikan ke Sekretariat Gedung Garuda, Lampung Timur.</div>
+                  </div>
+                  <div class="qr-box">
+                    <img src="${qrSrc}" alt="QR Verifikasi">
+                    <span>${kta}</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+        }).join('');
+
+        return `<div class="a4-sheet">${cardsHtml}</div>`;
+      }).join('');
+    }
+
+    loadMembers();
+  </script>
+</body>
+</html>
