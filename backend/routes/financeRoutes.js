@@ -1,16 +1,27 @@
 const express = require('express');
+const {
+  listCategories,
+  createCategory,
+  listTransactions,
+  createTransaction,
+  updateTransaction,
+  deleteTransaction,
+  getTransactionProof,
+  exportFinanceExcel,
+} = require('../controllers/financeController');
+const { authenticateToken, authorizePermissions } = require('../middleware/authMiddleware');
+const { uploadFinanceProof } = require('../middleware/uploadMiddleware');
+
 const router = express.Router();
-const financeController = require('../controllers/financeController');
-const { authenticate, authorizePermission } = require('../middleware/authMiddleware');
-const { uploadMemberDocument } = require('../middleware/uploadMiddleware');
 
-router.use(authenticate);
+router.get('/categories', authenticateToken, authorizePermissions('finance.manage'), listCategories);
+router.post('/categories', authenticateToken, authorizePermissions('finance.manage'), createCategory);
 
-router.get('/categories', authorizePermission('finance.view'), financeController.listCategories);
-router.get('/transactions', authorizePermission('finance.view'), financeController.listTransactions);
-router.get('/export/excel', authorizePermission('finance.view'), financeController.exportFinanceExcel);
-router.get('/transactions/:id/receipt', authorizePermission('finance.view'), financeController.downloadReceipt);
-router.post('/transactions', authorizePermission('finance.manage'), uploadMemberDocument.single('receipt'), financeController.createTransaction);
-router.delete('/transactions/:id', authorizePermission('finance.manage'), financeController.deleteTransaction);
+router.get('/export/excel', authenticateToken, authorizePermissions('finance.manage'), exportFinanceExcel);
+router.get('/transactions', authenticateToken, authorizePermissions('finance.manage'), listTransactions);
+router.post('/transactions', authenticateToken, authorizePermissions('finance.manage'), uploadFinanceProof.single('proof'), createTransaction);
+router.put('/transactions/:id', authenticateToken, authorizePermissions('finance.manage'), uploadFinanceProof.single('proof'), updateTransaction);
+router.delete('/transactions/:id', authenticateToken, authorizePermissions('finance.manage'), deleteTransaction);
+router.get('/transactions/:id/proof', authenticateToken, authorizePermissions('finance.manage'), getTransactionProof);
 
 module.exports = router;

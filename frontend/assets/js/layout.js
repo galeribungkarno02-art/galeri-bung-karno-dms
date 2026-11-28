@@ -11,7 +11,7 @@ const GBK_MENU_ITEMS = [
   { id: 'documents', label: '10. Arsip Digital', icon: 'fa-folder-open', href: '/pages/documents.html', section: 'ADMINISTRASI', permission: 'administration.manage', ready: true },
   { id: 'activities', label: '11. Kegiatan dan Agenda', icon: 'fa-calendar-days', href: '/pages/activities.html', section: 'KEGIATAN & KEUANGAN', permission: 'activities.manage', ready: true },
   { id: 'participants', label: '12. Data Peserta Kegiatan', icon: 'fa-clipboard-user', href: '/pages/activities.html?tab=participants', section: 'KEGIATAN & KEUANGAN', permission: 'activities.manage', ready: true },
-  { id: 'finance', label: '13. Keuangan Organisasi', icon: 'fa-wallet', href: '/pages/finance.html', section: 'KEGIATAN & KEUANGAN', permission: 'finance.manage', ready: false, phase: 'Phase 9' },
+  { id: 'finance', label: '13. Keuangan Organisasi', icon: 'fa-wallet', href: '/pages/finance.html', section: 'KEGIATAN & KEUANGAN', permission: 'finance.manage', ready: true },
   { id: 'announcements', label: '14. Pengumuman', icon: 'fa-bullhorn', href: '/pages/announcements.html', section: 'INFORMASI & LAPORAN', permission: null, ready: false, phase: 'Phase 10' },
   { id: 'notifications', label: '15. Notifikasi', icon: 'fa-bell', href: '/pages/announcements.html?tab=notifications', section: 'INFORMASI & LAPORAN', permission: null, ready: false, phase: 'Phase 10' },
   { id: 'reports', label: '16. Laporan', icon: 'fa-file-chart-column', href: '/pages/reports.html', section: 'INFORMASI & LAPORAN', permission: 'reports.view', ready: false, phase: 'Phase 11' },

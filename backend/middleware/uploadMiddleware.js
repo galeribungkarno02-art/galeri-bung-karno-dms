@@ -8,10 +8,12 @@ const photosDir = path.join(env.storage.basePath, 'photos');
 const docsDir = path.join(env.storage.basePath, 'documents');
 const lettersDir = path.join(env.storage.basePath, 'letters');
 const activitiesDir = path.join(env.storage.basePath, 'activities');
+const financeDir = path.join(env.storage.basePath, 'finance');
 fs.mkdirSync(photosDir, { recursive: true });
 fs.mkdirSync(docsDir, { recursive: true });
 fs.mkdirSync(lettersDir, { recursive: true });
 fs.mkdirSync(activitiesDir, { recursive: true });
+fs.mkdirSync(financeDir, { recursive: true });
 
 const photoStorage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, photosDir),
@@ -31,6 +33,11 @@ const letterStorage = multer.diskStorage({
 const activityStorage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, activitiesDir),
   filename: (req, file, cb) => cb(null, 'act_' + uuidv4() + path.extname(file.originalname).toLowerCase()),
+});
+
+const financeStorage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, financeDir),
+  filename: (req, file, cb) => cb(null, 'fin_' + uuidv4() + path.extname(file.originalname).toLowerCase()),
 });
 
 const uploadMemberPhoto = multer({
@@ -89,6 +96,18 @@ const uploadActivityMedia = multer({
   },
 });
 
+const uploadFinanceProof = multer({
+  storage: financeStorage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const allowedExt = ['.pdf', '.jpg', '.jpeg', '.png', '.webp'];
+    if (!allowedExt.includes(path.extname(file.originalname).toLowerCase())) {
+      return cb(new Error('Bukti transaksi wajib berformat PDF, JPG, PNG, atau WEBP.'));
+    }
+    return cb(null, true);
+  },
+});
+
 const uploadExcelImport = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
@@ -105,5 +124,6 @@ module.exports = {
   uploadArchiveDocument,
   uploadLetterAttachment,
   uploadActivityMedia,
+  uploadFinanceProof,
   uploadExcelImport,
 };
