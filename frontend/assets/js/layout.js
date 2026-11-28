@@ -12,9 +12,9 @@ const GBK_MENU_ITEMS = [
   { id: 'activities', label: '11. Kegiatan dan Agenda', icon: 'fa-calendar-days', href: '/pages/activities.html', section: 'KEGIATAN & KEUANGAN', permission: 'activities.manage', ready: true },
   { id: 'participants', label: '12. Data Peserta Kegiatan', icon: 'fa-clipboard-user', href: '/pages/activities.html?tab=participants', section: 'KEGIATAN & KEUANGAN', permission: 'activities.manage', ready: true },
   { id: 'finance', label: '13. Keuangan Organisasi', icon: 'fa-wallet', href: '/pages/finance.html', section: 'KEGIATAN & KEUANGAN', permission: 'finance.manage', ready: true },
-  { id: 'announcements', label: '14. Pengumuman', icon: 'fa-bullhorn', href: '/pages/announcements.html', section: 'INFORMASI & LAPORAN', permission: null, ready: false, phase: 'Phase 10' },
-  { id: 'notifications', label: '15. Notifikasi', icon: 'fa-bell', href: '/pages/announcements.html?tab=notifications', section: 'INFORMASI & LAPORAN', permission: null, ready: false, phase: 'Phase 10' },
-  { id: 'reports', label: '16. Laporan', icon: 'fa-file-chart-column', href: '/pages/reports.html', section: 'INFORMASI & LAPORAN', permission: 'reports.view', ready: false, phase: 'Phase 11' },
+  { id: 'announcements', label: '14. Pengumuman', icon: 'fa-bullhorn', href: '/pages/announcements.html', section: 'INFORMASI & LAPORAN', permission: null, ready: true },
+  { id: 'notifications', label: '15. Notifikasi', icon: 'fa-bell', href: '/pages/announcements.html?tab=notifications', section: 'INFORMASI & LAPORAN', permission: null, ready: true },
+  { id: 'reports', label: '16. Laporan', icon: 'fa-file-chart-column', href: '/pages/reports.html', section: 'INFORMASI & LAPORAN', permission: 'reports.view', ready: true },
   { id: 'users', label: '17. Manajemen Pengguna', icon: 'fa-users-gear', href: '/pages/settings.html?tab=users', section: 'SISTEM & KEAMANAN', permission: 'users.manage', ready: false, phase: 'Phase 12' },
   { id: 'settings', label: '18. Pengaturan', icon: 'fa-sliders', href: '/pages/settings.html', section: 'SISTEM & KEAMANAN', permission: 'users.manage', ready: false, phase: 'Phase 12' },
   { id: 'backups', label: '19. Backup Database', icon: 'fa-database', href: '/pages/settings.html?tab=backups', section: 'SISTEM & KEAMANAN', permission: 'system.backup', ready: false, phase: 'Phase 12' },
@@ -184,5 +184,26 @@ async function initGbkLayout(activeMenuId, pageTitle, breadcrumbItems = []) {
     });
   }
 
+  
+  // Muat badge jumlah notifikasi belum dibaca di Topbar
+  const themeBtn = document.getElementById('btnToggleTheme');
+  if (themeBtn && !document.getElementById('btnTopbarNotifBell')) {
+    const bellLink = document.createElement('a');
+    bellLink.id = 'btnTopbarNotifBell';
+    bellLink.href = '/pages/announcements.html?tab=notifications';
+    bellLink.className = 'btn btn-outline-secondary btn-sm position-relative';
+    bellLink.title = 'Notifikasi Sistem';
+    bellLink.innerHTML = '<i class="fa-solid fa-bell"></i><span id="topbarNotifCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" style="font-size:0.6rem;">0</span>';
+    themeBtn.parentNode.insertBefore(bellLink, themeBtn);
+
+    GbkApi.request('/api/communication/notifications').then((nRes) => {
+      const badge = document.getElementById('topbarNotifCount');
+      if (badge && nRes.unreadCount > 0) {
+        badge.textContent = nRes.unreadCount > 99 ? '99+' : String(nRes.unreadCount);
+        badge.classList.remove('d-none');
+      }
+    }).catch(() => {});
+  }
+  
   return currentUser;
 }

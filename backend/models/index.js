@@ -22,6 +22,8 @@ const ActivityParticipant = require('./ActivityParticipant')(sequelize);
 const Attendance = require('./Attendance')(sequelize);
 const FinanceCategory = require('./FinanceCategory')(sequelize);
 const FinanceTransaction = require('./FinanceTransaction')(sequelize);
+const Announcement = require('./Announcement')(sequelize);
+const Notification = require('./Notification')(sequelize);
 
 Role.hasMany(User, { foreignKey: 'role_id', as: 'users' });
 User.belongsTo(Role, { foreignKey: 'role_id', as: 'role' });
@@ -80,6 +82,11 @@ FinanceCategory.hasMany(FinanceTransaction, { foreignKey: 'category_id', as: 'tr
 FinanceTransaction.belongsTo(FinanceCategory, { foreignKey: 'category_id', as: 'category' });
 FinanceTransaction.belongsTo(User, { foreignKey: 'created_by', as: 'creator' });
 
+Announcement.belongsTo(User, { foreignKey: 'created_by', as: 'author' });
+Announcement.hasMany(Notification, { foreignKey: 'announcement_id', as: 'notifications' });
+Notification.belongsTo(Announcement, { foreignKey: 'announcement_id', as: 'announcement' });
+Notification.belongsTo(User, { foreignKey: 'user_id', as: 'recipient' });
+
 module.exports = {
   Sequelize,
   sequelize,
@@ -104,4 +111,6 @@ module.exports = {
   Attendance,
   FinanceCategory,
   FinanceTransaction,
+  Announcement,
+  Notification,
 };

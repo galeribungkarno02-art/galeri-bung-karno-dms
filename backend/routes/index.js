@@ -8,6 +8,8 @@ const organizationRoutes = require('./organizationRoutes');
 const administrationRoutes = require('./administrationRoutes');
 const activityRoutes = require('./activityRoutes');
 const financeRoutes = require('./financeRoutes');
+const communicationRoutes = require('./communicationRoutes');
+const reportRoutes = require('./reportRoutes');
 
 const router = express.Router();
 
@@ -20,5 +22,7 @@ router.use('/organization', organizationRoutes);
 router.use('/administration', administrationRoutes);
 router.use('/activities', activityRoutes);
 router.use('/finance', financeRoutes);
+router.use('/communication', communicationRoutes);
+router.use('/reports', reportRoutes);
 
 module.exports = router;
