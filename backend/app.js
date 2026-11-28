@@ -80,6 +80,25 @@ app.use((req, res, next) => {
 });
 // endGbkUniversalPiketLogin
 
+// gbkPetugasQrOnlyApi
+app.use('/api/v1/attendance', (req, res, next) => {
+  try {
+    if (req.method === 'GET' || req.method === 'DELETE') {
+      const auth = req.headers.authorization || '';
+      if (auth.startsWith('Bearer ')) {
+        const jwt = require('jsonwebtoken');
+        const decoded = jwt.verify(auth.slice(7), process.env.JWT_SECRET || 'gbk_secret_key_2026');
+        if (decoded && decoded.role === 'petugas_piket') {
+          return res.status(403).json({ success: false, message: 'Akun Petugas hanya diizinkan melakukan pemindaian QR KTA.' });
+        }
+      }
+    }
+  } catch (e) {}
+  return next();
+});
+// endGbkPetugasQrOnlyApi
+
+
 // gbkRbacApiGuard
 app.use(['/api/v1/letters', '/api/v1/correspondence', '/api/v1/finance', '/api/v1/transactions', '/api/v1/users'], (req, res, next) => {
   try {
