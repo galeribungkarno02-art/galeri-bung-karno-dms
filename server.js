@@ -18,6 +18,67 @@ app.get(['/verify', '/verify/:code', '/verify-member', '/verify-member/:code', '
 
 
 
+
+// gbkDirectPiketLogin
+app.post(['/api/v1/attendance/piket-login', '/api/attendance/piket-login'], async (req, res) => {
+  try {
+    let bcryptLib;
+    try { bcryptLib = require('./backend/node_modules/bcryptjs'); } catch (e) {
+      try { bcryptLib = require('bcryptjs'); } catch (e2) { bcryptLib = require('bcrypt'); }
+    }
+    let jwtLib;
+    try { jwtLib = require('./backend/node_modules/jsonwebtoken'); } catch (e) { jwtLib = require('jsonwebtoken'); }
+    const db = require('./backend/models');
+
+    const loginId = String(req.body.email || req.body.username || req.body.login || '').trim();
+    const password = String(req.body.password || '').trim();
+
+    if (!loginId || !password) {
+      return res.status(400).json({ success: false, message: 'ID Petugas dan kata sandi wajib diisi.' });
+    }
+
+    const [tables] = await db.sequelize.query("SHOW TABLES");
+    const userTable = tables.map(t => Object.values(t)[0]).find(t => /^(users|admins|user)$/i.test(t)) || 'users';
+    const [cols] = await db.sequelize.query(`DESCRIBE \`${userTable}\``);
+    const colNames = cols.map(c => c.Field);
+    const pwdCol = colNames.find(c => /^(password|password_hash|passwd|sandi)$/i.test(c)) || 'password';
+
+    const conds = ['LOWER(email) = LOWER(:loginId)'];
+    if (colNames.includes('username')) conds.push('LOWER(username) = LOWER(:loginId)');
+    if (colNames.includes('full_name')) conds.push('LOWER(full_name) = LOWER(:loginId)');
+
+    const [found] = await db.sequelize.query(
+      `SELECT * FROM \`${userTable}\` WHERE ${conds.join(' OR ')} LIMIT 1`,
+      { replacements: { loginId } }
+    );
+
+    if (!found || found.length === 0) {
+      return res.status(401).json({ success: false, message: 'Akun ' + loginId + ' tidak ditemukan.' });
+    }
+
+    const storedHash = found[0][pwdCol] || '';
+    const isMatch = (password === storedHash) || (await bcryptLib.compare(password, storedHash).catch(() => false));
+
+    if (!isMatch) {
+      return res.status(401).json({ success: false, message: 'Kata sandi salah.' });
+    }
+
+    const secret = process.env.JWT_SECRET || 'gbk_secret_key_2026';
+    const payload = {
+      id: found[0].id,
+      email: found[0].email,
+      full_name: found[0].full_name || found[0].name || loginId,
+      role: found[0].role || 'petugas_piket'
+    };
+    const token = jwtLib.sign(payload, secret, { expiresIn: '24h' });
+
+    return res.json({ success: true, token, user: payload });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Error login piket: ' + err.message });
+  }
+});
+// endGbkDirectPiketLogin
+
 // gbkSmartBrowserFallback: Tangkap semua akses browser (termasuk scan QR KTA format apa pun) sebelum 404 JSON
 app.use((req, res, next) => {
   if (req.method === 'GET') {
