@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pos Absensi & Scan QR Anggota (Admin) — Galeri Bung Karno</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --gbk-maroon-dark: #5C0D0D;
+      --gbk-maroon: #8B1515;
+      --gbk-gold: #D97706;
+      --gbk-gold-light: #FDE68A;
+      --gbk-bg: #F5F1E8;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--gbk-bg);
+      color: #1F2937;
+    }
+    .gbk-admin-topbar {
+      background: linear-gradient(135deg, #5C0D0D 0%, #8B1515 70%, #991B1B 100%);
+      color: #FFFFFF;
+      border-bottom: 3px solid #F59E0B;
+      box-shadow: 0 4px 16px rgba(92, 13, 13, 0.25);
+    }
+    .gbk-stat-card {
+      background: #FFFFFF;
+      border-radius: 14px;
+      border: 1px solid rgba(139, 21, 21, 0.1);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+      padding: 14px 16px;
+    }
+    .gbk-panel-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      border: 1px solid rgba(139, 21, 21, 0.12);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+      overflow: hidden;
+    }
+    .gbk-panel-header {
+      background: linear-gradient(135deg, #7A1414, #991B1B);
+      color: #FFFFFF;
+      padding: 12px 16px;
+      font-weight: 700;
+    }
+    #adminQrReader video {
+      border-radius: 10px;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR KHUSUS ADMIN -->
+  <header class="gbk-admin-topbar py-3 px-3 px-md-4 mb-4">
+    <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div class="d-flex align-items-center gap-3">
+        <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:44px;height:44px;background:rgba(255,255,255,0.12);border:1.5px solid #F59E0B;">
+          <i class="bi bi-qr-code-scan fs-4 text-warning"></i>
+        </div>
+        <div>
+          <div class="fw-extrabold" style="font-size:1.05rem; letter-spacing:0.01em;">
+            POS ABSENSI 24 JAM & SCAN QR ANGGOTA
+          </div>
+          <div style="font-size:0.75rem; color:#FDE68A;">
+            Panel Pemantauan Langsung Khusus Admin • Galeri Bung Karno & Soekarno Centre
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <span id="liveWibClock" class="badge bg-warning text-dark fw-bold px-3 py-2" style="font-size:0.8rem;">--:--:-- WIB</span>
+        <a href="/pages/dashboard.html" class="btn btn-outline-light btn-sm fw-semibold">
+          <i class="bi bi-speedometer2 me-1"></i> Dasbor Utama
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container-fluid px-3 px-md-4 pb-5">
+    <!-- BARIS RINGKASAN STATISTIK REAL-TIME -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="gbk-stat-card border-start border-4 border-success">
+          <div class="text-muted small fw-semibold">Sedang Hadir / Bertugas</div>
+          <div id="statActiveCount" class="fs-3 fw-extrabold text-success mt-1">0</div>
+          <div class="text-muted" style="font-size:0.72rem;">Anggota aktif di lokasi</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="gbk-stat-card border-start border-4 border-danger">
+          <div class="text-muted small fw-semibold">Absensi Hari Ini</div>
+          <div id="statTodayCount" class="fs-3 fw-extrabold text-danger mt-1">0</div>
+          <div class="text-muted" style="font-size:0.72rem;">Total check-in hari ini</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="gbk-stat-card border-start border-4 border-warning">
+          <div class="text-muted small fw-semibold">Selesai Tugas (Check-Out)</div>
+          <div id="statFinishedCount" class="fs-3 fw-extrabold text-warning mt-1">0</div>
+          <div class="text-muted" style="font-size:0.72rem;">Sesi telah selesai</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="gbk-stat-card border-start border-4 border-primary">
+          <div class="text-muted small fw-semibold">Total Rekaman</div>
+          <div id="statTotalCount" class="fs-3 fw-extrabold text-primary mt-1">0</div>
+          <div class="text-muted" style="font-size:0.72rem;">Seluruh riwayat tersimpan</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- KOLOM KIRI: SCANNER QR KARTU ANGGOTA KHUSUS ADMIN -->
+      <div class="col-12 col-lg-4">
+        <div class="gbk-panel-card">
+          <div class="gbk-panel-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-camera-video-fill me-1 text-warning"></i> Pemindai QR Kartu Anggota</span>
+            <span class="badge bg-warning text-dark" style="font-size:0.65rem;">AUTO IN / OUT</span>
+          </div>
+          <div class="p-3">
+            <div class="mb-2">
+              <label class="form-label small fw-bold text-muted mb-1">Jenis Kegiatan / Shift Piket</label>
+              <select id="adminShiftSelect" class="form-select form-select-sm fw-semibold">
+                <option value="Piket Harian 24 Jam">Piket Harian 24 Jam</option>
+                <option value="Piket Pagi / Siang">Piket Pagi / Siang</option>
+                <option value="Piket Sore / Malam">Piket Sore / Malam</option>
+                <option value="Dialog Kebangsaan / Acara Galeri">Dialog Kebangsaan / Acara Galeri</option>
+                <option value="RAKERNAS / Rapat Pengurus">RAKERNAS / Rapat Pengurus</option>
+              </select>
+            </div>
+
+            <div class="d-flex gap-2 mb-2">
+              <button type="button" id="btnStartAdminCam" class="btn btn-danger btn-sm fw-bold flex-grow-1" style="background:#8B1515;">
+                <i class="bi bi-camera-fill me-1"></i> Aktifkan Kamera Scan
+              </button>
+              <button type="button" id="btnStopAdminCam" class="btn btn-outline-secondary btn-sm fw-semibold" style="display:none;">
+                Matikan
+              </button>
+            </div>
+
+            <div id="adminQrReader" class="rounded-3 bg-dark overflow-hidden mb-2" style="width:100%; min-height:240px;"></div>
+
+            <!-- HASIL PEMINDAIAN TERAKHIR -->
+            <div id="adminScanResultAlert" class="alert alert-secondary py-2 px-3 small mb-3" style="font-size:0.8rem;">
+              <i class="bi bi-info-circle me-1"></i> Siap memindai QR Code KTA Anggota (otomatis mencatat Masuk jika belum hadir, atau Pulang jika sudah hadir).
+            </div>
+
+            <!-- INPUT MANUAL / BARCODE GUN USB -->
+            <div class="border-top pt-3">
+              <label class="form-label small fw-bold text-dark mb-1">Input Manual / Barcode Scanner USB</label>
+              <form id="adminManualScanForm" class="input-group input-group-sm">
+                <input type="text" id="adminManualQrInput" class="form-control" placeholder="Ketik/scan No. KTA (misal: GBK-2026-0001)" required>
+                <button type="submit" class="btn btn-success fw-bold px-3">Catat</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KOLOM KANAN: TABEL PANTAUAN ABSENSI ANGGOTA REAL-TIME -->
+      <div class="col-12 col-lg-8">
+        <div class="gbk-panel-card">
+          <div class="gbk-panel-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span><i class="bi bi-people-fill me-1 text-warning"></i> Pantauan Kehadiran Anggota Real-Time</span>
+            <div class="d-flex gap-2">
+              <button type="button" id="btnRefreshLiveAtt" class="btn btn-light btn-sm fw-bold text-danger">
+                <i class="bi bi-arrow-clockwise me-1"></i> Segarkan
+              </button>
+              <button type="button" id="btnExportLiveCsv" class="btn btn-warning btn-sm fw-bold text-dark">
+                <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export CSV
+              </button>
+            </div>
+          </div>
+
+          <!-- BAR FILTER -->
+          <div class="bg-light border-bottom p-3">
+            <div class="row g-2">
+              <div class="col-12 col-md-4">
+                <input type="text" id="searchAttKeyword" class="form-control form-control-sm" placeholder="Cari nama atau No. KTA...">
+              </div>
+              <div class="col-6 col-md-3">
+                <input type="date" id="filterLiveDate" class="form-control form-control-sm" title="Filter Tanggal">
+              </div>
+              <div class="col-6 col-md-3">
+                <select id="filterLiveStatus" class="form-select form-select-sm">
+                  <option value="">Semua Status</option>
+                  <option value="checked_in">Sedang Hadir / Bertugas</option>
+                  <option value="checked_out">Selesai Tugas</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-2">
+                <button type="button" id="btnResetLiveFilter" class="btn btn-outline-secondary btn-sm w-100">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TABEL DATA ABSENSI -->
+          <div class="table-responsive" style="max-height: 540px; overflow: auto;">
+            <table class="table table-hover align-middle mb-0 small" style="min-width: 780px;">
+              <thead class="table-light sticky-top">
+                <tr>
+                  <th>No. KTA</th>
+                  <th>Nama Anggota</th>
+                  <th>Kegiatan / Shift</th>
+                  <th>Jam Masuk</th>
+                  <th>Jam Pulang</th>
+                  <th>Durasi</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="liveAdminAttBody">
+                <tr><td colspan="7" class="text-center text-muted py-4">Memuat data kehadiran anggota...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function initAdminAttendancePortal() {
+      // Pastikan hanya user yang sudah login (Admin) dapat membuka halaman ini
+      const token = localStorage.getItem('gbk_token') || localStorage.getItem('token') || '';
+      if (!token) {
+        alert('Silakan login sebagai Admin terlebih dahulu untuk membuka Pos Absensi & Scan QR.');
+        window.location.href = '/pages/login.html';
+        return;
+      }
+
+      let allRows = [];
+      let filteredRows = [];
+      let qrScanner = null;
+      let camRunning = false;
+      let lastCode = '';
+      let lastTime = 0;
+
+      function updateClock() {
+        const el = document.getElementById('liveWibClock');
+        if (el) el.textContent = new Date().toLocaleTimeString('id-ID', { hour12: false }) + ' WIB';
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      function playBeep() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1046.5, ctx.currentTime);
+          gain.gain.setValueAtTime(0.25, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.26);
+        } catch (e) {}
+      }
+
+      function fmtDt(val) {
+        if (!val) return '-';
+        const d = new Date(val);
+        if (isNaN(d.getTime())) return String(val);
+        return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' +
+               d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false });
+      }
+
+      function toYmd(val) {
+        if (!val) return '';
+        const d = new Date(val);
+        if (isNaN(d.getTime())) return String(val).slice(0, 10);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function fmtDur(mins) {
+        if (mins === null || mins === undefined) return 'Sedang Bertugas';
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return (h > 0 ? h + ' jam ' : '') + m + ' mnt';
+      }
+
+      function updateStats() {
+        const todayYmd = toYmd(new Date());
+        const activeCount = allRows.filter(r => r.status === 'checked_in').length;
+        const todayCount = allRows.filter(r => toYmd(r.check_in_at) === todayYmd).length;
+        const finishedCount = allRows.filter(r => r.status === 'checked_out').length;
+
+        document.getElementById('statActiveCount').textContent = activeCount;
+        document.getElementById('statTodayCount').textContent = todayCount;
+        document.getElementById('statFinishedCount').textContent = finishedCount;
+        document.getElementById('statTotalCount').textContent = allRows.length;
+      }
+
+      function renderTable() {
+        const tbody = document.getElementById('liveAdminAttBody');
+        const kw = (document.getElementById('searchAttKeyword').value || '').toLowerCase().trim();
+        const dt = (document.getElementById('filterLiveDate').value || '').trim();
+        const st = (document.getElementById('filterLiveStatus').value || '').trim();
+
+        filteredRows = allRows.filter(r => {
+          const matchKw = !kw ||
+            String(r.full_name || '').toLowerCase().includes(kw) ||
+            String(r.member_code || '').toLowerCase().includes(kw);
+          const matchDt = !dt || toYmd(r.check_in_at) === dt;
+          const matchSt = !st || r.status === st;
+          return matchKw && matchDt && matchSt;
+        });
+
+        if (filteredRows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Tidak ada data kehadiran yang sesuai.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filteredRows.map(r => {
+          const isActive = r.status === 'checked_in';
+          return '<tr class="' + (isActive ? 'table-success bg-opacity-10' : '') + '">' +
+            '<td class="fw-bold text-danger">' + (r.member_code || '-') + '</td>' +
+            '<td class="fw-bold text-dark">' + (r.full_name || '-') + '</td>' +
+            '<td>' + (r.shift_label || '-') + '</td>' +
+            '<td>' + fmtDt(r.check_in_at) + '</td>' +
+            '<td>' + (r.check_out_at ? fmtDt(r.check_out_at) : '<span class="text-muted">-</span>') + '</td>' +
+            '<td>' + fmtDur(r.duration_minutes) + '</td>' +
+            '<td><span class="badge ' + (isActive ? 'bg-success' : 'bg-secondary') + '">' + (isActive ? 'Hadir / Bertugas' : 'Selesai') + '</span></td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      async function loadAttendanceData() {
+        try {
+          const res = await fetch('/api/v1/attendance/admin-list', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          });
+          const json = await res.json();
+          allRows = (json && json.data) ? json.data : [];
+          updateStats();
+          renderTable();
+        } catch (e) {}
+      }
+
+      async function processQrCode(qrData) {
+        const now = Date.now();
+        if (qrData === lastCode && (now - lastTime) < 3500) return;
+        lastCode = qrData;
+        lastTime = now;
+
+        const alertBox = document.getElementById('adminScanResultAlert');
+        alertBox.className = 'alert alert-info py-2 px-3 small mb-3';
+        alertBox.innerHTML = '<i class="bi bi-hourglass-split me-1"></i> Memproses kartu anggota...';
+
+        try {
+          const res = await fetch('/api/v1/attendance/qr-scan', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + token
+            },
+            body: JSON.stringify({
+              qr_data: qrData,
+              shift_label: document.getElementById('adminShiftSelect').value
+            })
+          });
+          const json = await res.json();
+          if (json && json.success) {
+            playBeep();
+            alertBox.className = (json.action === 'checked_in' ? 'alert alert-success' : 'alert alert-warning') + ' py-2 px-3 small fw-bold mb-3';
+            alertBox.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> ' + json.message;
+            await loadAttendanceData();
+          } else {
+            alertBox.className = 'alert alert-danger py-2 px-3 small fw-bold mb-3';
+            alertBox.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-1"></i> ' + ((json && json.message) || 'QR Code tidak terdaftar.');
+          }
+        } catch (err) {
+          alertBox.className = 'alert alert-danger py-2 px-3 small mb-3';
+          alertBox.textContent = 'Gagal terhubung ke server absensi.';
+        }
+      }
+
+      document.getElementById('btnStartAdminCam').addEventListener('click', async () => {
+        if (camRunning || typeof Html5Qrcode === 'undefined') return;
+        try {
+          qrScanner = new Html5Qrcode('adminQrReader');
+          await qrScanner.start(
+            { facingMode: 'environment' },
+            { fps: 12, qrbox: { width: 220, height: 220 } },
+            (decodedText) => processQrCode(decodedText),
+            () => {}
+          );
+          camRunning = true;
+          document.getElementById('btnStartAdminCam').style.display = 'none';
+          document.getElementById('btnStopAdminCam').style.display = 'inline-block';
+        } catch (err) {
+          alert('Kamera tidak dapat diakses. Pastikan izin kamera aktif atau gunakan kolom Input Manual.');
+        }
+      });
+
+      document.getElementById('btnStopAdminCam').addEventListener('click', async () => {
+        if (qrScanner && camRunning) {
+          await qrScanner.stop();
+          qrScanner.clear();
+          camRunning = false;
+          document.getElementById('btnStartAdminCam').style.display = 'inline-block';
+          document.getElementById('btnStopAdminCam').style.display = 'none';
+        }
+      });
+
+      document.getElementById('adminManualScanForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('adminManualQrInput');
+        if (inp.value.trim()) {
+          processQrCode(inp.value.trim());
+          inp.value = '';
+          inp.focus();
+        }
+      });
+
+      ['searchAttKeyword', 'filterLiveDate', 'filterLiveStatus'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderTable);
+        document.getElementById(id).addEventListener('change', renderTable);
+      });
+
+      document.getElementById('btnResetLiveFilter').addEventListener('click', () => {
+        document.getElementById('searchAttKeyword').value = '';
+        document.getElementById('filterLiveDate').value = '';
+        document.getElementById('filterLiveStatus').value = '';
+        renderTable();
+      });
+
+      document.getElementById('btnRefreshLiveAtt').addEventListener('click', loadAttendanceData);
+
+      document.getElementById('btnExportLiveCsv').addEventListener('click', () => {
+        const header = ['No KTA', 'Nama Anggota', 'Kegiatan / Shift', 'Jam Masuk', 'Jam Pulang', 'Durasi (Menit)', 'Status'];
+        const lines = [header.join(',')].concat(filteredRows.map(r => [
+          '"' + (r.member_code || '') + '"',
+          '"' + (r.full_name || '').replace(/"/g, '""') + '"',
+          '"' + (r.shift_label || '') + '"',
+          '"' + fmtDt(r.check_in_at) + '"',
+          '"' + fmtDt(r.check_out_at) + '"',
+          r.duration_minutes || 0,
+          r.status === 'checked_in' ? 'Hadir / Bertugas' : 'Selesai'
+        ].join(',')));
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'pos-absensi-qr-gbk.csv';
+        a.click();
+      });
+
+      loadAttendanceData();
+      setInterval(loadAttendanceData, 15000);
+    })();
+  </script>
+</body>
+</html>
