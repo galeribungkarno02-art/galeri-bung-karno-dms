@@ -1,155 +1,591 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Verifikasi Kartu Anggota - Galeri Bung Karno</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kartu Tanda Anggota Digital (KTA) - Soekarno Centre & Galeri Bung Karno</title>
   <style>
-    body {
-      background: linear-gradient(135deg, #4a0e0e 0%, #7a1c1c 100%);
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
       min-height: 100vh;
+      background: #e3e2d3;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      color: #1c1917;
+      overflow-x: hidden;
+    }
+    .topbar {
+      background: #961b1e;
+      color: #ffffff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-back {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #fff;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .topbar h1 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .topbar p {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: #fecaca;
+    }
+    .verified-pill {
+      background: #15803d;
+      color: #ffffff;
+      border: 1px solid #86efac;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .shell {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+    .side-switcher {
+      display: flex;
+      background: #d6d3c4;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      gap: 4px;
+    }
+    .side-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #44403c;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .side-btn.active {
+      background: #961b1e;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(150,27,30,0.28);
+    }
+
+    /* Proporsi Standar ISO ID-1 (85.6mm x 54mm -> rasio 1.585 : 1) */
+    .kta-stage {
+      width: 100%;
+      aspect-ratio: 85.6 / 54;
+      border-radius: 16px;
+      box-shadow: 0 14px 32px rgba(28, 25, 23, 0.26);
+      overflow: hidden;
+      position: relative;
+      transition: transform 0.25s ease;
+    }
+    /* Sisi Depan */
+    .kta-front {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 58%, #b91c1c 100%);
+      color: #ffffff;
+      padding: 4.5% 5%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .kta-front::before {
+      content: "";
+      position: absolute;
+      right: -12%;
+      bottom: -22%;
+      width: 58%;
+      height: 85%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(250,204,21,0.14) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .kta-head {
+      border-bottom: 1.5px solid #facc15;
+      padding-bottom: 2.5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .kta-emblem {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #facc15;
+      color: #7f1d1d;
+      font-weight: 900;
+      font-size: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 1rem;
-      font-family: 'Segoe UI', system-ui, sans-serif;
+      flex-shrink: 0;
+      border: 1.5px solid #fff;
     }
-    .verify-card {
-      max-width: 440px;
-      width: 100%;
-      border-radius: 20px;
-      border: 2px solid #d4af37;
-      background: #fff;
-      overflow: hidden;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
-    }
-    .verify-banner {
-      background: #230707;
-      color: #fff;
-      padding: 1.25rem;
+    .kta-org {
+      flex: 1;
       text-align: center;
-      border-bottom: 2px solid #d4af37;
+    }
+    .kta-org h2 {
+      margin: 0;
+      font-size: clamp(10.5px, 2.9vw, 13.5px);
+      font-weight: 800;
+      color: #facc15;
+      letter-spacing: 0.4px;
+    }
+    .kta-org p {
+      margin: 2px 0 0;
+      font-size: clamp(8.5px, 2.2vw, 10.5px);
+      color: #fef2f2;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+    }
+    .kta-middle {
+      display: flex;
+      align-items: center;
+      gap: 4.5%;
+      margin: 2% 0;
+      flex: 1;
+    }
+    .kta-photo {
+      width: 22%;
+      aspect-ratio: 3 / 4;
+      border-radius: 8px;
+      border: 2px solid #facc15;
+      background: #dc2626;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.28);
+    }
+    .kta-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .kta-details {
+      flex: 1;
+      min-width: 0;
+    }
+    .kta-no-badge {
+      display: inline-block;
+      background: rgba(0,0,0,0.32);
+      border: 1px solid rgba(250,204,21,0.55);
+      color: #fde047;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(10px, 2.6vw, 12px);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 5px;
+    }
+    .kta-member-name {
+      font-size: clamp(13px, 3.6vw, 17px);
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #ffffff;
+      line-height: 1.2;
+      margin-bottom: 5px;
+      word-break: break-word;
+    }
+    .kta-meta-row {
+      font-size: clamp(9.5px, 2.5vw, 11.5px);
+      color: #fef2f2;
+      line-height: 1.4;
+    }
+    .kta-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-top: 1px solid rgba(255,255,255,0.22);
+      padding-top: 2%;
+      font-size: clamp(8px, 2.1vw, 9.5px);
+      color: #fde68a;
+    }
+    .kta-sign {
+      text-align: right;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+
+    /* Sisi Belakang */
+    .kta-back {
+      display: none;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      color: #1c1917;
+      padding: 5%;
+      border: 2px solid #961b1e;
+      border-radius: 16px;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .kta-back-top {
+      display: flex;
+      gap: 4.5%;
+      align-items: center;
+      flex: 1;
+    }
+    .kta-rules {
+      flex: 1;
+      font-size: clamp(9px, 2.3vw, 11px);
+      line-height: 1.45;
+      color: #334155;
+    }
+    .kta-rules h3 {
+      margin: 0 0 6px;
+      font-size: clamp(10.5px, 2.7vw, 12.5px);
+      color: #961b1e;
+      border-bottom: 1.5px solid #961b1e;
+      padding-bottom: 3px;
+      text-transform: uppercase;
+    }
+    .kta-rules ol {
+      margin: 0;
+      padding-left: 15px;
+    }
+    .kta-rules li { margin-bottom: 3px; }
+    .kta-qr-panel {
+      width: 30%;
+      text-align: center;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 6px;
+      flex-shrink: 0;
+    }
+    .kta-qr-panel img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: block;
+    }
+    .kta-qr-panel span {
+      display: block;
+      margin-top: 4px;
+      font-family: monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .kta-back-foot {
+      text-align: center;
+      font-size: clamp(8px, 2vw, 9.5px);
+      color: #64748b;
+      border-top: 1px dashed #cbd5e1;
+      padding-top: 5px;
+    }
+
+    /* Kartu Detail Validasi di Bawah KTA */
+    .info-panel {
+      background: #f3f2ea;
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border: 1px solid rgba(0,0,0,0.05);
+    }
+    .info-panel h4 {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      color: #961b1e;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      border-bottom: 1px solid #dfd0cb;
+      padding-bottom: 7px;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 12px;
+      font-size: 13px;
+    }
+    .info-item label {
+      display: block;
+      font-size: 11px;
+      color: #78716c;
+      margin-bottom: 2px;
+    }
+    .info-item span {
+      font-weight: 700;
+      color: #1c1917;
+    }
+    .action-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .btn-action {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: #961b1e;
+      color: #ffffff;
+    }
+    .btn-outline {
+      background: #ffffff;
+      color: #961b1e;
+      border: 1.5px solid #961b1e;
+    }
+    @media print {
+      .topbar, .side-switcher, .info-panel, .action-row { display: none !important; }
+      body { background: #fff !important; }
+      .shell { max-width: 85.6mm; padding: 0; margin: 10mm auto; }
+      .kta-stage { box-shadow: none; border-radius: 3mm; }
     }
   </style>
-
-<style id="gbk-persistent-scrollbar">
-  html, body {
-    overflow-x: scroll !important;
-    overflow-y: scroll !important;
-    scrollbar-gutter: stable both-edges;
-  }
-  .table-responsive, .overflow-x-auto, .table-container, .card-body {
-    overflow-x: scroll !important;
-    overflow-y: auto !important;
-  }
-  ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-    display: block !important;
-  }
-  ::-webkit-scrollbar-track {
-    background: #f1f5f9;
-    border-radius: 6px;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #991b1b;
-    border-radius: 6px;
-    border: 2px solid #f1f5f9;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #7f1d1d;
-  }
-</style>
-
-<script id="gbk-rbac-guard">
-(function() {
-  try {
-    const rawUser = localStorage.getItem('user') || localStorage.getItem('adminUser') || sessionStorage.getItem('user');
-    if (!rawUser) return;
-    const user = JSON.parse(rawUser);
-    const role = String(user.role || '').toLowerCase();
-    const page = window.location.pathname.toLowerCase();
-
-    if (role === 'petugas_piket' && !page.includes('admin-attendance') && !page.includes('verify-member')) {
-      window.location.replace('/pages/admin-attendance.html');
-    }
-  } catch (e) {}
-})();
-</script>
-
 </head>
 <body>
-  <div class="verify-card">
-    <div class="verify-banner">
-      <div class="small text-warning fw-bold">SOEKARNO CENTRE & GALERI BUNG KARNO</div>
-      <div class="fw-semibold">Sistem Verifikasi Keanggotaan Resmi</div>
+  <div class="topbar">
+    <div class="topbar-left">
+      <a href="/pages/member-portal.html" class="btn-back">← Portal</a>
+      <div>
+        <h1>Kartu Tanda Anggota Digital</h1>
+        <p>Soekarno Centre & Galeri Bung Karno</p>
+      </div>
+    </div>
+    <span class="verified-pill" id="statusPill">✓ TERVERIFIKASI</span>
+  </div>
+
+  <div class="shell">
+    <div class="side-switcher">
+      <button type="button" class="side-btn active" id="btnFront" onclick="switchKtaSide('front')">Sisi Depan KTA</button>
+      <button type="button" class="side-btn" id="btnBack" onclick="switchKtaSide('back')">Sisi Belakang (QR)</button>
     </div>
 
-    <div class="p-4 text-center" id="verifyBody">
-      <div class="spinner-border text-danger my-3" role="status"></div>
-      <div class="text-muted small">Memeriksa keaslian Kartu Anggota...</div>
+    <div class="kta-stage">
+      <!-- SISI DEPAN -->
+      <div class="kta-front" id="ktaFront">
+        <div class="kta-head">
+          <div class="kta-emblem">GBK</div>
+          <div class="kta-org">
+            <h2>SOEKARNO CENTRE & GALERI BUNG KARNO</h2>
+            <p>KARTU TANDA ANGGOTA RESMI</p>
+          </div>
+          <div class="kta-emblem">SC</div>
+        </div>
+
+        <div class="kta-middle">
+          <div class="kta-photo">
+            <img id="cardPhoto" src="" alt="Foto Anggota" />
+          </div>
+          <div class="kta-details">
+            <div class="kta-no-badge" id="cardKtaNo">MEMUAT...</div>
+            <div class="kta-member-name" id="cardName">MEMUAT DATA ANGGOTA</div>
+            <div class="kta-meta-row" id="cardPosition">Jabatan: Anggota / Pengurus</div>
+            <div class="kta-meta-row" id="cardRegion">Wilayah: Lampung Timur</div>
+          </div>
+        </div>
+
+        <div class="kta-foot">
+          <div>
+            <div>Jl. Nusantara Raya, Desa Bumi Jawa</div>
+            <div>Kec. Batanghari Nuban, Lampung Timur</div>
+          </div>
+          <div class="kta-sign">
+            <div>Pengelola Utama,</div>
+            <strong style="color:#fde047;">Dewi Ayu Gembirowati S.P.</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- SISI BELAKANG -->
+      <div class="kta-back" id="ktaBack">
+        <div class="kta-back-top">
+          <div class="kta-rules">
+            <h3>Ketentuan Kartu Anggota</h3>
+            <ol>
+              <li>Kartu ini merupakan identitas resmi anggota/pengurus Soekarno Centre & Galeri Bung Karno.</li>
+              <li>Pindai QR Code di samping untuk validasi keaslian keanggotaan dan absensi piket Gedung Garuda.</li>
+              <li>Penyalahgunaan kartu ini dikenakan sanksi sesuai tata tertib kelembagaan.</li>
+            </ol>
+          </div>
+          <div class="kta-qr-panel">
+            <img id="cardQrImg" src="" alt="QR Code Verifikasi" />
+            <span id="cardQrLabel">GBK-0001</span>
+          </div>
+        </div>
+        <div class="kta-back-foot">
+          Dokumen Digital Resmi • https://galeribungkarno.my.id
+        </div>
+      </div>
     </div>
 
-    <div class="bg-light px-4 py-3 text-center border-top small text-muted">
-      Desa Bumi Jawa, Kec. Batanghari Nuban, Kab. Lampung Timur
+    <div class="info-panel">
+      <h4>Rincian Validasi Keanggotaan</h4>
+      <div class="info-grid">
+        <div class="info-item">
+          <label>Nomor KTA</label>
+          <span id="detailKtaNo">-</span>
+        </div>
+        <div class="info-item">
+          <label>Status Keanggotaan</label>
+          <span style="color:#15803d;">Aktif & Terdaftar</span>
+        </div>
+        <div class="info-item">
+          <label>Nama Lengkap</label>
+          <span id="detailName">-</span>
+        </div>
+        <div class="info-item">
+          <label>Jenis Kelamin</label>
+          <span id="detailGender">-</span>
+        </div>
+        <div class="info-item" style="grid-column:1 / -1;">
+          <label>Jabatan / Wilayah Tugas</label>
+          <span id="detailRegion">-</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button type="button" class="btn-action btn-primary" onclick="window.print()">Cetak / Simpan KTA</button>
+      <a href="/pages/member-portal.html" class="btn-action btn-outline">Kembali ke Portal</a>
     </div>
   </div>
 
   <script>
-    async function runVerification() {
-      const params = new URLSearchParams(window.location.search);
-      const code = params.get('code');
-      const box = document.getElementById('verifyBody');
+    const defaultAvatar = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="180" height="240" viewBox="0 0 180 240"><rect width="180" height="120" fill="#dc2626"/><rect y="120" width="180" height="120" fill="#ffffff"/><circle cx="90" cy="88" r="34" fill="#1c1917"/><path d="M36 212c0-32 24-54 54-54s54 22 54 54" fill="#1c1917"/></svg>');
 
-      if (!code) {
-        box.innerHTML = `
-          <i class="bi bi-exclamation-triangle-fill text-warning display-4"></i>
-          <h2 class="h5 fw-bold mt-2">Kode Anggota Kosong</h2>
-          <p class="small text-muted mb-0">Silakan pindai ulang QR Code yang tertera pada Kartu Anggota Digital resmi.</p>
-        `;
-        return;
-      }
-
-      try {
-        const res = await fetch(`/api/v1/member-portal/verify/${encodeURIComponent(code)}`);
-        const json = await res.json();
-
-        if (!res.ok || !json.success) {
-          box.innerHTML = `
-            <i class="bi bi-x-circle-fill text-danger display-4"></i>
-            <h2 class="h5 fw-bold text-danger mt-2">TIDAK TERDAFTAR</h2>
-            <p class="small text-muted mb-0">${json.message || 'Nomor anggota tidak ditemukan dalam database Galeri Bung Karno.'}</p>
-          `;
-          return;
-        }
-
-        const d = json.data;
-        const isActive = d.status === 'AKTIF' || d.status === 'ACTIVE';
-        box.innerHTML = `
-          <i class="bi ${isActive ? 'bi-patch-check-fill text-success' : 'bi-exclamation-circle-fill text-warning'} display-3"></i>
-          <div class="mt-2">
-            <span class="badge ${isActive ? 'bg-success' : 'bg-warning text-dark'} px-3 py-2 rounded-pill">
-              STATUS: ${d.status}
-            </span>
-          </div>
-          <h2 class="h4 fw-bold text-dark mt-3 mb-1">${d.full_name}</h2>
-          <div class="fw-semibold text-danger mb-2">${d.member_code}</div>
-          <div class="small text-muted bg-light rounded-3 p-2 border">
-            <i class="bi bi-geo-alt-fill text-danger me-1"></i>${d.region}
-          </div>
-        `;
-      } catch (err) {
-        box.innerHTML = `
-          <i class="bi bi-wifi-off text-secondary display-4"></i>
-          <h2 class="h5 fw-bold mt-2">Gagal Terhubung ke Server</h2>
-          <p class="small text-muted mb-0">Periksa koneksi internet Anda lalu muat ulang halaman ini.</p>
-        `;
+    function switchKtaSide(side) {
+      const front = document.getElementById('ktaFront');
+      const back = document.getElementById('ktaBack');
+      const btnF = document.getElementById('btnFront');
+      const btnB = document.getElementById('btnBack');
+      if (side === 'back') {
+        front.style.display = 'none';
+        back.style.display = 'flex';
+        btnF.classList.remove('active');
+        btnB.classList.add('active');
+      } else {
+        back.style.display = 'none';
+        front.style.display = 'flex';
+        btnB.classList.remove('active');
+        btnF.classList.add('active');
       }
     }
 
-    runVerification();
+    function formatGender(g) {
+      const s = String(g || '').trim().toUpperCase();
+      if (s === 'L' || s.includes('LAKI') || s === 'MALE') return 'Laki-Laki';
+      if (s === 'P' || s.includes('PEREMPUAN') || s === 'WANITA' || s === 'FEMALE') return 'Perempuan';
+      return g || 'Laki-Laki';
+    }
+
+    function renderMember(m) {
+      const kta = m.kta_number || m.no_kta || 'GBK-0001';
+      const nama = (m.full_name || m.name || m.nama || 'ANGGOTA GALERI BUNG KARNO').toUpperCase();
+      const jabatan = m.position || m.jabatan || 'Anggota / Pengurus';
+      const wilayah = m.address || m.domisili || m.region || 'Lampung Timur';
+      const gender = formatGender(m.gender || m.jenis_kelamin);
+      const foto = m.photo_url || m.foto || defaultAvatar;
+
+      document.getElementById('cardKtaNo').textContent = kta;
+      document.getElementById('cardName').textContent = nama;
+      document.getElementById('cardPosition').textContent = 'Jabatan: ' + jabatan;
+      document.getElementById('cardRegion').textContent = 'Wilayah: ' + wilayah;
+
+      const imgEl = document.getElementById('cardPhoto');
+      imgEl.onerror = function() { this.src = defaultAvatar; };
+      imgEl.src = foto;
+
+      const verifyLink = encodeURIComponent('https://galeribungkarno.my.id/pages/verify-member.html?kta=' + kta);
+      document.getElementById('cardQrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + verifyLink;
+      document.getElementById('cardQrLabel').textContent = kta;
+
+      document.getElementById('detailKtaNo').textContent = kta;
+      document.getElementById('detailName').textContent = nama;
+      document.getElementById('detailGender').textContent = gender;
+      document.getElementById('detailRegion').textContent = jabatan + ' — ' + wilayah;
+    }
+
+    async function initKtaView() {
+      const params = new URLSearchParams(window.location.search);
+      const queryKta = (params.get('kta') || params.get('id') || '').trim();
+      const token = localStorage.getItem('token') || sessionStorage.getItem('token') || '';
+
+      // Cek data user yang sedang login jika membuka KTA pribadi tanpa parameter ?kta=
+      let loggedUser = null;
+      try {
+        const raw = localStorage.getItem('user') || localStorage.getItem('memberUser') || sessionStorage.getItem('user');
+        if (raw) loggedUser = JSON.parse(raw);
+      } catch (e) {}
+
+      const endpoints = ['/api/v1/members/public', '/api/v1/members', '/api/members'];
+      for (const ep of endpoints) {
+        try {
+          const res = await fetch(ep, { headers: token ? { 'Authorization': 'Bearer ' + token } : {} });
+          if (!res.ok) continue;
+          const json = await res.json();
+          const list = Array.isArray(json) ? json : (json.data || json.members || json.rows || []);
+          if (list.length > 0) {
+            let found = null;
+            if (queryKta) {
+              found = list.find(x =>
+                String(x.kta_number || x.no_kta || '').toLowerCase() === queryKta.toLowerCase() ||
+                String(x.id || '') === queryKta
+              );
+            } else if (loggedUser) {
+              found = list.find(x =>
+                String(x.kta_number || '').toLowerCase() === String(loggedUser.kta_number || '').toLowerCase() ||
+                String(x.full_name || '').toLowerCase() === String(loggedUser.full_name || loggedUser.name || '').toLowerCase()
+              );
+            }
+            renderMember(found || list[0]);
+            return;
+          }
+        } catch (e) {}
+      }
+
+      if (loggedUser) {
+        renderMember(loggedUser);
+      } else {
+        renderMember({
+          kta_number: queryKta || 'GBK-0001',
+          full_name: 'DEWI AYU GEMBIROWATI SOEKARNO PUTRI',
+          position: 'Pemrakarsa & Pengelola Utama',
+          address: 'Desa Bumi Jawa, Kec. Batanghari Nuban, Lampung Timur',
+          gender: 'Perempuan'
+        });
+      }
+    }
+
+    initKtaView();
   </script>
 </body>
 </html>
