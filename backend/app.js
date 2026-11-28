@@ -80,6 +80,21 @@ app.use((req, res, next) => {
 });
 // endGbkUniversalPiketLogin
 
+// gbkPublicMembersEndpoint
+app.get('/api/v1/members/public', async (req, res) => {
+  try {
+    const db = require('./models');
+    const [rows] = await db.sequelize.query(
+      "SELECT id, kta_number, full_name, gender, position, address, photo_url FROM members ORDER BY id ASC LIMIT 200"
+    );
+    return res.json({ success: true, data: rows });
+  } catch (err) {
+    return res.json({ success: true, data: [] });
+  }
+});
+// endGbkPublicMembersEndpoint
+
+
 // gbkPetugasQrOnlyApi
 app.use('/api/v1/attendance', (req, res, next) => {
   try {
