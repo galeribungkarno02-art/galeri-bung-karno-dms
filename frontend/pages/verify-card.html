@@ -58,36 +58,6 @@
     background: #7f1d1d;
   }
 </style>
-
-
-<script id="gbk-rbac-guard">
-(function() {
-  try {
-    const rawUser = localStorage.getItem('user') || localStorage.getItem('adminUser') || sessionStorage.getItem('user');
-    if (!rawUser) return;
-    const user = JSON.parse(rawUser);
-    const role = String(user.role || '').toLowerCase();
-    const page = window.location.pathname.toLowerCase();
-
-    // Petugas piket hanya boleh berada di halaman Pos Absensi & Verifikasi KTA
-    if (role === 'petugas_piket' && !page.includes('admin-attendance') && !page.includes('verify-member')) {
-      alert('Akses dibatasi: Akun Petugas Piket hanya memiliki wewenang pada Pos Absensi & Scan QR.');
-      window.location.replace('/pages/admin-attendance.html');
-      return;
-    }
-
-    // Staff administrasi tidak boleh menghapus arsip surat atau catatan keuangan permanen
-    if (role === 'staff' || role === 'operator') {
-      window.addEventListener('DOMContentLoaded', () => {
-        document.querySelectorAll('[data-action="delete"], .btn-delete, button[onclick*="delete"], button[onclick*="hapus"]').forEach(btn => {
-          btn.style.display = 'none';
-        });
-      });
-    }
-  } catch (e) {}
-})();
-</script>
-
 </head>
 <body>
   <div class="verify-box">
