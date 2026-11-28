@@ -557,6 +557,105 @@
       border-color: #8B1515;
     }
 
+
+    /* STYLE DETAIL KTA PROFESIONAL (DEPAN / BELAKANG & KARTU INFORMASI) */
+    .gbk-kta-pill-toggle {
+      display: inline-flex;
+      gap: 10px;
+      justify-content: center;
+      width: 100%;
+      margin: 14px 0 16px 0;
+    }
+    .gbk-kta-side-btn {
+      min-width: 112px;
+      padding: 7px 20px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1.5px solid #D1D5DB;
+      background: #FFFFFF;
+      color: #6B7280;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .gbk-kta-side-btn.active {
+      background: #8B1515;
+      border-color: #8B1515;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(139, 21, 21, 0.25);
+    }
+    .gbk-kta-front-premium {
+      background: #FFFFFF;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid #F59E0B;
+      box-shadow: 0 10px 24px rgba(104, 18, 18, 0.16);
+      color: #1F2937;
+    }
+    .gbk-kta-front-banner {
+      background: linear-gradient(135deg, #681212 0%, #991B1B 100%);
+      padding: 12px 14px;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 2.5px solid #F59E0B;
+    }
+    .gbk-kta-back-premium {
+      background: linear-gradient(145deg, #681212 0%, #8B1515 65%, #450A0A 100%);
+      border-radius: 16px;
+      padding: 16px;
+      border: 1.5px solid #F59E0B;
+      box-shadow: 0 10px 24px rgba(104, 18, 18, 0.2);
+      color: #FFFFFF;
+      display: none;
+    }
+    .gbk-info-section-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      overflow: hidden;
+      margin: 0 16px 12px 16px;
+      border: 1px solid rgba(139, 21, 21, 0.08);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    }
+    .gbk-info-section-header {
+      background: #FDF2F2;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #8B1515;
+      border-bottom: 1px solid rgba(139, 21, 21, 0.08);
+    }
+    .gbk-info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 11px 14px;
+      border-bottom: 1px solid #F3F4F6;
+      font-size: 0.8rem;
+    }
+    .gbk-info-row:last-child {
+      border-bottom: none;
+    }
+    .gbk-info-label {
+      color: #6B7280;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      font-weight: 500;
+    }
+    .gbk-info-val {
+      color: #111827;
+      font-weight: 700;
+      text-align: right;
+      word-break: break-word;
+    }
+
   </style>
 </head>
 <body>
@@ -705,45 +804,161 @@
       </div>
     </div>
 
-    <!-- ===================================================================
-         2. HALAMAN KARTU TANDA ANGGOTA (KTA) DIGITAL
+        <!-- ===================================================================
+         2. HALAMAN DETAIL KTA PROFESIONAL (DEPAN / BELAKANG + INFO LENGKAP)
          =================================================================== -->
     <div id="viewKta" class="portal-view">
-      <div class="gbk-subpage-header">
-        <button type="button" class="gbk-back-btn" onclick="switchPortalTab('viewHome')"><i class="bi bi-arrow-left"></i></button>
-        <div>
-          <div class="fw-bold" style="font-size:0.98rem;">Kartu Anggota Digital (KTA)</div>
-          <div style="font-size:0.72rem; opacity:0.85;">Identitas Resmi &amp; QR Verifikasi</div>
+      <div class="gbk-subpage-header justify-content-between">
+        <button type="button" class="gbk-back-btn" onclick="switchPortalTab('viewHome')"><i class="bi bi-chevron-left"></i></button>
+        <div class="fw-bold" style="font-size:1.02rem; letter-spacing:0.01em;">Detail KTA</div>
+        <button type="button" id="btnDownloadKtaTop" onclick="document.getElementById('btnDownloadKta')?.click()" class="gbk-back-btn" title="Unduh KTA PNG">
+          <i class="bi bi-download"></i>
+        </button>
+      </div>
+
+      <!-- AREA KARTU TANDA ANGGOTA (DEPAN & BELAKANG) -->
+      <div class="px-3 pt-3">
+        <!-- SISI DEPAN KTA -->
+        <div id="ktaCardCapture" class="gbk-kta-front-premium">
+          <div class="gbk-kta-front-banner">
+            <div class="gbk-emblem" style="width:38px;height:38px;font-size:1.1rem;"><i class="bi bi-bank2"></i></div>
+            <div class="min-w-0">
+              <div class="fw-extrabold" style="font-size:0.86rem; letter-spacing:0.03em; color:#FFFFFF;">KARTU TANDA ANGGOTA</div>
+              <div style="font-size:0.64rem; color:#FDE68A; font-weight:700; letter-spacing:0.04em;">GALERI BUNG KARNO • SOEKARNO CENTRE</div>
+            </div>
+          </div>
+
+          <div class="p-3">
+            <div id="ktaNumber" class="fw-extrabold text-uppercase mb-2" style="font-size:0.78rem; color:#92400E; letter-spacing:0.03em;">
+              GBK-2026-0001
+            </div>
+            <div class="d-flex align-items-center gap-3">
+              <img id="ktaPhoto" src="" alt="Pas Foto" class="rounded-2 border bg-light flex-shrink-0" style="width:68px;height:86px;object-fit:cover;border-color:#D97706 !important;">
+              <div class="flex-grow-1 min-w-0">
+                <div id="ktaName" class="fw-extrabold text-dark text-truncate" style="font-size:0.96rem;">Nama Anggota</div>
+                <div id="ktaRole" class="fw-bold" style="font-size:0.74rem; color:#B45309;">Anggota Aktif</div>
+                <div id="ktaProvDisplay" class="text-uppercase text-muted fw-semibold mt-1" style="font-size:0.66rem;">LAMPUNG</div>
+                <div id="ktaAddress" class="text-uppercase text-muted text-truncate" style="font-size:0.66rem;">KAB. LAMPUNG TIMUR</div>
+                <div id="ktaIssuedShort" class="text-muted mt-1" style="font-size:0.66rem;">10 Okt 2026</div>
+              </div>
+              <div id="ktaQrCode" class="bg-white p-1 border rounded-2 flex-shrink-0"></div>
+            </div>
+          </div>
+          <div style="height:5px; background:linear-gradient(90deg, #8B1515, #F59E0B, #8B1515);"></div>
+        </div>
+
+        <!-- SISI BELAKANG KTA -->
+        <div id="ktaBackCard" class="gbk-kta-back-premium">
+          <div class="d-flex justify-content-between align-items-center border-bottom border-warning border-opacity-50 pb-2 mb-2">
+            <span class="fw-extrabold small" style="color:#FDE68A;">KETENTUAN & VISI KEANGGOTAAN</span>
+            <span class="badge bg-warning text-dark fw-bold" style="font-size:0.6rem;">RESMI</span>
+          </div>
+          <ol class="ps-3 mb-2" style="font-size:0.7rem; line-height:1.5; color:rgba(255,255,255,0.92);">
+            <li class="mb-1">Kartu ini adalah identitas resmi anggota <strong>Soekarno Centre & Galeri Bung Karno</strong>.</li>
+            <li class="mb-1">Pemegang kartu berperan aktif mendukung <em>Empat Pilar Gerakan Desa</em> & ajaran <em>Trisakti</em>.</li>
+            <li class="mb-1">Keaslian kartu dapat dipindai langsung melalui QR Code menuju portal verifikasi resmi.</li>
+            <li class="mb-0">Apabila menemukan kartu ini, harap dikembalikan ke Sekretariat Jl. Nusantara Raya, Desa Bumi Jawa, Kec. Batanghari Nuban, Lampung Timur.</li>
+          </ol>
+          <div class="d-flex justify-content-between align-items-end pt-2 border-top border-warning border-opacity-25 mt-2">
+            <div style="font-size:0.62rem; opacity:0.85;">
+              <div>Presiden Soekarno Centre</div>
+              <div class="fw-bold text-warning mt-2">Dewi Ayu Gembirowati Soekarno Putri</div>
+            </div>
+            <div class="text-end" style="font-size:0.62rem; opacity:0.85;">
+              <div>galeribungkarno.my.id</div>
+              <div class="fw-bold text-white mt-1">Berlaku Selama Aktif</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TOMBOL TOGGLE DEPAN / BELAKANG -->
+        <div class="gbk-kta-pill-toggle">
+          <button type="button" id="btnKtaSideFront" class="gbk-kta-side-btn active" onclick="toggleKtaCardSide('front')">Depan</button>
+          <button type="button" id="btnKtaSideBack" class="gbk-kta-side-btn" onclick="toggleKtaCardSide('back')">Belakang</button>
         </div>
       </div>
 
-      <div class="gbk-mobile-card">
-        <div id="ktaCardCapture" class="kta-digital-card mb-3">
-          <div class="d-flex justify-content-between align-items-center border-bottom border-warning border-opacity-50 pb-2 mb-3">
-            <div>
-              <div class="fw-extrabold" style="font-size:0.86rem; color:#FDE68A;">GALERI BUNG KARNO</div>
-              <div style="font-size:0.66rem; opacity:0.9;">SOEKARNO CENTRE • LAMPUNG TIMUR</div>
-            </div>
-            <span class="badge bg-warning text-dark fw-bold" style="font-size:0.66rem;">KTA RESMI</span>
-          </div>
-          <div class="d-flex align-items-center gap-3">
-            <img id="ktaPhoto" src="" alt="Pas Foto" class="rounded-2 border border-warning bg-white" style="width:74px;height:94px;object-fit:cover;">
-            <div class="flex-grow-1 min-w-0">
-              <div id="ktaNumber" class="fw-bold text-warning" style="font-size:0.78rem;">GBK-2026-0001</div>
-              <div id="ktaName" class="fw-bold text-white text-truncate" style="font-size:1rem;">Nama Anggota</div>
-              <div id="ktaRole" class="text-light opacity-75" style="font-size:0.74rem;">Anggota Aktif</div>
-              <div id="ktaAddress" class="text-light opacity-75 text-truncate mt-1" style="font-size:0.7rem;">Lampung Timur</div>
-            </div>
-            <div id="ktaQrCode" class="bg-white p-1 rounded-2 flex-shrink-0"></div>
-          </div>
+      <!-- KARTU 1: INFORMASI ANGGOTA -->
+      <div class="gbk-info-section-card">
+        <div class="gbk-info-section-header">
+          <i class="bi bi-person-badge"></i>
+          <span>Informasi Anggota</span>
         </div>
+        <div class="gbk-info-row">
+          <span class="gbk-info-label"><i class="bi bi-person"></i> Nama Lengkap</span>
+          <span id="detKtaFullName" class="gbk-info-val">Anggota Galeri Bung Karno</span>
+        </div>
+        <div class="gbk-info-row">
+          <span class="gbk-info-label"><i class="bi bi-credit-card-2-front"></i> Nomor KTA</span>
+          <span id="detKtaNumber" class="gbk-info-val">GBK-2026-0001</span>
+        </div>
+        <div class="gbk-info-row">
+          <span class="gbk-info-label"><i class="bi bi-person-vcard"></i> NIK</span>
+          <span id="detKtaNik" class="gbk-info-val">-</span>
+        </div>
+        <div class="gbk-info-row">
+          <span class="gbk-info-label"><i class="bi bi-calendar-check"></i> Tanggal Terbit</span>
+          <span id="detKtaIssuedDate" class="gbk-info-val">10 Okt 2026</span>
+        </div>
+        <div class="gbk-info-row">
+          <span class="gbk-info-label"><i class="bi bi-patch-check"></i> Status Keanggotaan</span>
+          <span id="detKtaStatusBadge" class="gbk-info-val text-success">Aktif & Terverifikasi</span>
+        </div>
+      </div>
 
-        <button type="button" id="btnDownloadKta" class="btn btn-danger w-100 fw-bold py-2" style="background:#8B1515;">
+      <!-- KARTU 2: WILAYAH -->
+      <div class="gbk-info-section-card">
+        <div class="gbk-info-section-header">
+          <i class="bi bi-geo-alt"></i>
+          <span>Wilayah</span>
+        </div>
+        <div class="gbk-info-row">
+          <span class="gbk-info-label">Provinsi</span>
+          <span id="detKtaProvinsi" class="gbk-info-val text-uppercase">LAMPUNG</span>
+        </div>
+        <div class="gbk-info-row">
+          <span class="gbk-info-label">Kabupaten / Kota</span>
+          <span id="detKtaKabupaten" class="gbk-info-val text-uppercase">KAB. LAMPUNG TIMUR</span>
+        </div>
+        <div class="gbk-info-row">
+          <span class="gbk-info-label">Kecamatan / Desa</span>
+          <span id="detKtaKecDesa" class="gbk-info-val text-uppercase">BATANGHARI NUBAN • BUMI JAWA</span>
+        </div>
+        <div class="gbk-info-row">
+          <span class="gbk-info-label">Alamat Domisili</span>
+          <span id="detKtaAlamat" class="gbk-info-val">Jl. Nusantara Raya, Desa Bumi Jawa</span>
+        </div>
+      </div>
+
+      <!-- KARTU 3: POSISI ORGANISASI -->
+      <div class="gbk-info-section-card">
+        <div class="gbk-info-section-header">
+          <i class="bi bi-diagram-3"></i>
+          <span>Posisi Organisasi</span>
+        </div>
+        <div class="gbk-info-row">
+          <span class="gbk-info-label">Kelembagaan</span>
+          <span class="gbk-info-val">Soekarno Centre & Galeri Bung Karno</span>
+        </div>
+        <div class="gbk-info-row">
+          <span class="gbk-info-label">Jabatan / Peran</span>
+          <span id="detKtaJabatan" class="gbk-info-val">Anggota Aktif</span>
+        </div>
+        <div class="gbk-info-row">
+          <span class="gbk-info-label">Pilar / Bidang</span>
+          <span id="detKtaBidang" class="gbk-info-val">Wadah Tunggal 83.755 Desa & Kelurahan</span>
+        </div>
+        <div class="gbk-info-row">
+          <span class="gbk-info-label">No. WhatsApp</span>
+          <span id="detKtaPhone" class="gbk-info-val">-</span>
+        </div>
+      </div>
+
+      <!-- TOMBOL UNDUH PNG DI BAWAH -->
+      <div class="px-3 mb-3">
+        <button type="button" id="btnDownloadKta" class="btn btn-danger w-100 fw-bold py-2 rounded-3" style="background:#8B1515;">
           <i class="bi bi-download me-1"></i> UNDUH KARTU ANGGOTA (PNG)
         </button>
-        <p class="small text-muted text-center mt-2 mb-0" style="font-size:0.72rem;">
-          Tunjukkan QR Code pada KTA ini saat pemindaian absensi atau verifikasi acara.
-        </p>
       </div>
     </div>
 
@@ -803,6 +1018,20 @@
           </div>
         </div>
 
+        
+        <div class="d-flex justify-content-between align-items-center bg-light border rounded-3 px-2 py-2 mt-2">
+          <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" id="chkAutoSendWaAtt" checked>
+            <label class="form-check-label small fw-bold text-dark" for="chkAutoSendWaAtt" style="font-size:0.74rem;">
+              Kirim Laporan WA Otomatis
+            </label>
+          </div>
+          <select id="selAutoWaTarget" class="form-select form-select-sm py-0" style="width:auto; font-size:0.72rem;">
+            <option value="6281369859363">WA Admin 1</option>
+            <option value="6288297066188">WA Admin 2</option>
+          </select>
+        </div>
+  
         <div id="attCheckOutControls" class="mt-2" style="display:none;">
           <button type="button" id="btnAttCheckOut" class="btn btn-danger w-100 fw-bold py-2" style="background:#8B1515;">
             <i class="bi bi-box-arrow-right me-1"></i> ABSEN PULANG / SELESAI TUGAS
@@ -1569,12 +1798,19 @@
         } else {
           listEl.innerHTML = json.history.map(item => {
             const isActive = item.status === 'checked_in';
+            const sentLogs = JSON.parse(localStorage.getItem('gbk_auto_wa_sent_ids') || '[]');
+            const isSent = sentLogs.includes(String(item.id));
             return '<div class="list-group-item px-2 py-2">' +
-              '<div class="d-flex justify-content-between">' +
+              '<div class="d-flex justify-content-between align-items-center">' +
                 '<span class="fw-bold text-dark">' + (item.shift_label || 'Absensi 24 Jam') + '</span>' +
-                '<span class="badge ' + (isActive ? 'bg-success' : 'bg-light text-dark border') + '" style="font-size:0.65rem;">' + (isActive ? 'Aktif' : fmtDuration(item.duration_minutes)) + '</span>' +
+                '<div class="d-flex align-items-center gap-1">' +
+                  '<span class="badge ' + (isSent ? 'bg-success bg-opacity-10 text-success border border-success' : 'bg-light text-muted border') + '" style="font-size:0.6rem;">' +
+                    '<i class="bi bi-whatsapp me-1"></i>' + (isSent ? 'WA Otomatis Terkirim' : 'Tercatat') +
+                  '</span>' +
+                  '<span class="badge ' + (isActive ? 'bg-success' : 'bg-secondary') + '" style="font-size:0.62rem;">' + (isActive ? 'Aktif' : fmtDuration(item.duration_minutes)) + '</span>' +
+                '</div>' +
               '</div>' +
-              '<div class="text-muted" style="font-size:0.72rem;">Masuk: ' + fmtDateTime(item.check_in_at) + ' &bull; Pulang: ' + (item.check_out_at ? fmtDateTime(item.check_out_at) : 'Belum pulang') + '</div>' +
+              '<div class="text-muted mt-1" style="font-size:0.72rem;">Masuk: ' + fmtDateTime(item.check_in_at) + ' &bull; Pulang: ' + (item.check_out_at ? fmtDateTime(item.check_out_at) : 'Belum pulang') + '</div>' +
               (item.notes ? '<div class="text-dark" style="font-size:0.72rem;">Catatan: ' + item.notes + '</div>' : '') +
             '</div>';
           }).join('');
@@ -2306,6 +2542,171 @@
   });
 
   loadAllNewsSources();
+})();
+</script>
+
+
+<script id="gbk-kta-detail-sync-script">
+window.toggleKtaCardSide = function(side) {
+  const frontEl = document.getElementById('ktaCardCapture');
+  const backEl = document.getElementById('ktaBackCard');
+  const btnFront = document.getElementById('btnKtaSideFront');
+  const btnBack = document.getElementById('btnKtaSideBack');
+  if (!frontEl || !backEl) return;
+
+  if (side === 'back') {
+    frontEl.style.display = 'none';
+    backEl.style.display = 'block';
+    btnFront?.classList.remove('active');
+    btnBack?.classList.add('active');
+  } else {
+    frontEl.style.display = 'block';
+    backEl.style.display = 'none';
+    btnBack?.classList.remove('active');
+    btnFront?.classList.add('active');
+  }
+};
+
+(function syncDetailedKtaInfo() {
+  function fmtIndoDate(raw) {
+    if (!raw) return '10 Okt 2026';
+    const d = new Date(raw);
+    if (isNaN(d.getTime())) return String(raw);
+    return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  function populateKtaDetails() {
+    try {
+      const u = JSON.parse(localStorage.getItem('gbk_user') || localStorage.getItem('user') || '{}');
+      const m = JSON.parse(localStorage.getItem('gbk_member') || localStorage.getItem('member') || '{}');
+
+      const fullName = m.full_name || u.full_name || u.name || document.getElementById('ktaName')?.textContent || 'Anggota Galeri Bung Karno';
+      const regNo = m.member_code || m.registration_number || document.getElementById('ktaNumber')?.textContent || ('GBK-2026-' + String(m.id || u.id || 1).padStart(4, '0'));
+      const nik = m.nik || '-';
+      const issued = fmtIndoDate(m.join_date || m.created_at || u.created_at);
+      const prov = m.province || m.provinsi || 'LAMPUNG';
+      const kab = m.city || m.regency || m.kabupaten || 'KAB. LAMPUNG TIMUR';
+      const kecDesa = [m.district || m.kecamatan, m.village || m.desa].filter(Boolean).join(' • ') || 'BATANGHARI NUBAN • BUMI JAWA';
+      const alamat = m.address || m.alamat || 'Jl. Nusantara Raya, Desa Bumi Jawa';
+      const jabatan = m.position || m.jabatan || m.member_type || m.role || 'Anggota Aktif';
+      const bidang = m.division || m.bidang || 'Wadah Tunggal 83.755 Desa & Kelurahan';
+      const phone = m.phone || m.no_hp || u.phone || '-';
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el && val) el.textContent = val; };
+      setTxt('detKtaFullName', fullName);
+      setTxt('detKtaNumber', regNo);
+      setTxt('detKtaNik', nik);
+      setTxt('detKtaIssuedDate', issued);
+      setTxt('ktaIssuedShort', issued);
+      setTxt('ktaProvDisplay', prov);
+      setTxt('detKtaProvinsi', prov);
+      setTxt('detKtaKabupaten', kab);
+      setTxt('detKtaKecDesa', kecDesa);
+      setTxt('detKtaAlamat', alamat);
+      setTxt('detKtaJabatan', jabatan);
+      setTxt('detKtaBidang', bidang);
+      setTxt('detKtaPhone', phone);
+    } catch (e) {}
+  }
+
+  populateKtaDetails();
+  setTimeout(populateKtaDetails, 900);
+})();
+</script>
+
+
+<script id="gbkAutoWaAttendanceScript">
+(function initAutoWhatsAppAttendance() {
+  const TARGET_KEY = 'gbk_auto_wa_target';
+  const ENABLED_KEY = 'gbk_auto_wa_enabled';
+
+  // Pulihkan preferensi nomor Admin & sakelar otomatis
+  const selTarget = document.getElementById('selAutoWaTarget');
+  const chkEnabled = document.getElementById('chkAutoSendWaAtt');
+  if (selTarget) {
+    const savedPhone = localStorage.getItem(TARGET_KEY);
+    if (savedPhone) selTarget.value = savedPhone;
+    selTarget.addEventListener('change', () => localStorage.setItem(TARGET_KEY, selTarget.value));
+  }
+  if (chkEnabled) {
+    const savedState = localStorage.getItem(ENABLED_KEY);
+    if (savedState !== null) chkEnabled.checked = savedState === '1';
+    chkEnabled.addEventListener('change', () => localStorage.setItem(ENABLED_KEY, chkEnabled.checked ? '1' : '0'));
+  }
+
+  function triggerAutoWaRedirect(typeLabel, dataObj) {
+    const isEnabled = !chkEnabled || chkEnabled.checked;
+    if (!isEnabled) return;
+
+    const targetPhone = (selTarget && selTarget.value) || localStorage.getItem(TARGET_KEY) || '6281369859363';
+    const u = JSON.parse(localStorage.getItem('gbk_user') || localStorage.getItem('user') || '{}');
+    const m = JSON.parse(localStorage.getItem('gbk_member') || localStorage.getItem('member') || '{}');
+
+    const memberCode = dataObj.member_code || m.member_code || m.registration_number || ('GBK-2026-' + String(m.id || u.id || 1).padStart(4, '0'));
+    const fullName = dataObj.full_name || m.full_name || u.full_name || u.name || 'Anggota GBK';
+    const shift = dataObj.shift_label || document.getElementById('attShiftSelect')?.value || 'Piket 24 Jam';
+    const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) + ' WIB';
+
+    const lines = [
+      '*LAPORAN OTOMATIS ABSENSI (' + typeLabel + ')*',
+      '*Galeri Bung Karno – Soekarno Centre*',
+      '',
+      '• *No. KTA:* ' + memberCode,
+      '• *Nama:* ' + fullName,
+      '• *Shift / Tugas:* ' + shift,
+      '• *Waktu ' + typeLabel + ':* ' + (dataObj.timeText || nowStr),
+      (dataObj.durationText ? '• *Total Durasi:* ' + dataObj.durationText : ''),
+      (dataObj.notes ? '• *Catatan:* ' + dataObj.notes : '')
+    ].filter(Boolean).join('\n');
+
+    if (dataObj.id) {
+      const sentLogs = JSON.parse(localStorage.getItem('gbk_auto_wa_sent_ids') || '[]');
+      if (!sentLogs.includes(String(dataObj.id))) {
+        sentLogs.push(String(dataObj.id));
+        localStorage.setItem('gbk_auto_wa_sent_ids', JSON.stringify(sentLogs));
+      }
+    }
+
+    const waUrl = 'https://wa.me/' + targetPhone + '?text=' + encodeURIComponent(lines);
+    window.open(waUrl, '_blank', 'noopener');
+  }
+
+  // Pantau respons fetch dari /api/v1/attendance/check-in dan /check-out agar otomatis membuka WhatsApp
+  const origFetch = window.fetch;
+  window.fetch = async function(...args) {
+    const response = await origFetch.apply(this, args);
+    try {
+      const url = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url) || '';
+      if (response.ok && url.includes('/api/v1/attendance/check-in')) {
+        const clone = response.clone();
+        const json = await clone.json();
+        if (json && json.success) {
+          const bodyObj = args[1] && args[1].body ? JSON.parse(args[1].body) : {};
+          triggerAutoWaRedirect('ABSEN MASUK', {
+            shift_label: bodyObj.shift_label,
+            notes: bodyObj.notes
+          });
+        }
+      } else if (response.ok && url.includes('/api/v1/attendance/check-out')) {
+        const clone = response.clone();
+        const json = await clone.json();
+        if (json && json.success && json.checkoutSummary) {
+          const s = json.checkoutSummary;
+          const mins = s.duration_minutes || 0;
+          const durTxt = (Math.floor(mins / 60) > 0 ? Math.floor(mins / 60) + ' jam ' : '') + (mins % 60) + ' menit';
+          triggerAutoWaRedirect('ABSEN PULANG', {
+            id: s.id,
+            member_code: s.member_code,
+            full_name: s.full_name,
+            shift_label: s.shift_label,
+            durationText: durTxt,
+            notes: s.notes
+          });
+        }
+      }
+    } catch (e) {}
+    return response;
+  };
 })();
 </script>
 

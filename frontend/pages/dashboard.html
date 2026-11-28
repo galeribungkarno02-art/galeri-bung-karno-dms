@@ -131,10 +131,11 @@
                 <th>Durasi</th>
                 <th>Status</th>
                 <th>Catatan</th>
+                <th class="text-center">Aksi</th>
               </tr>
             </thead>
             <tbody id="adminAttTableBody">
-              <tr><td colspan="8" class="text-center text-muted py-3">Memuat data absensi 24 jam...</td></tr>
+              <tr><td colspan="9" class="text-center text-muted py-3">Memuat data absensi 24 jam...</td></tr>
             </tbody>
           </table>
         </div>
@@ -263,7 +264,7 @@
     }
 
     if (filteredRows.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Tidak ada data absensi yang sesuai dengan filter terpilih.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-3">Tidak ada data absensi yang sesuai dengan filter terpilih.</td></tr>';
       return;
     }
 
@@ -278,6 +279,11 @@
         '<td>' + fmtDur(r.duration_minutes) + '</td>' +
         '<td><span class="badge ' + (active ? 'bg-success' : 'bg-secondary') + '">' + (active ? 'Hadir / Bertugas' : 'Selesai') + '</span></td>' +
         '<td>' + (r.notes || '-') + '</td>' +
+        '<td class="text-center">' +
+          (active
+            ? '<button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 fw-bold btnDashForceCheckout" data-id="' + r.id + '" data-name="' + (r.full_name || 'Anggota').replace(/"/g, '&quot;') + '" style="font-size:0.72rem;"><i class="bi bi-check2-circle me-1"></i>Selesai</button>'
+            : '<span class="text-muted" style="font-size:0.72rem;">-</span>') +
+        '</td>' +
       '</tr>';
     }).join('');
   }
@@ -294,7 +300,7 @@
       cachedRows = (json && json.data) ? json.data : [];
       applyAttFiltersAndRender();
     } catch (e) {
-      tbody.innerHTML = '<tr><td colspan="8" class="text-center text-danger py-3">Gagal memuat data absensi.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="9" class="text-center text-danger py-3">Gagal memuat data absensi.</td></tr>';
     }
   }
 
@@ -354,6 +360,37 @@
       a.href = URL.createObjectURL(blob);
       a.download = 'rekap-absensi-24jam-gbk' + suffix + '.csv';
       a.click();
+    }
+  });
+
+
+  document.addEventListener('click', async (e) => {
+    const btn = e.target.closest('.btnDashForceCheckout');
+    if (!btn) return;
+    const attId = btn.getAttribute('data-id');
+    const memberName = btn.getAttribute('data-name') || 'anggota ini';
+    if (!confirm('Tandai tugas selesai (Check-Out manual) untuk ' + memberName + ' sekarang?')) return;
+
+    btn.disabled = true;
+    try {
+      const token = localStorage.getItem('gbk_token') || localStorage.getItem('token') || '';
+      const res = await fetch('/api/v1/attendance/admin-checkout/' + encodeURIComponent(attId), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': 'Bearer ' + token } : {})
+        }
+      });
+      const json = await res.json();
+      if (json && json.success) {
+        await loadAdminAttendance();
+      } else {
+        alert((json && json.message) || 'Gagal melakukan check-out manual.');
+      }
+    } catch (err) {
+      alert('Terjadi kesalahan jaringan saat memproses check-out.');
+    } finally {
+      btn.disabled = false;
     }
   });
 
