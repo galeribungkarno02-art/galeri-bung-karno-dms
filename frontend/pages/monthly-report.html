@@ -1057,8 +1057,23 @@ window.addEventListener('DOMContentLoaded', function() {
     { label: 'Portal Anggota & Pengurus', href: '/pages/member-portal.html' },
     { label: 'Pos Absensi & Scan QR', href: '/pages/admin-attendance.html' },
     { label: 'Cetak Massal KTA (A4)', href: '/pages/admin-kta-mass-print.html' },
+    { label: 'Cetak Laporan Bulanan', href: '/pages/admin-dashboard.html?action=cetak-laporan', isMonthlyReport: true },
     { label: 'Beranda Utama Web', href: '/index.html' }
   ];
+
+  function triggerMonthlyReport() {
+    const btns = Array.from(document.querySelectorAll('button, a'));
+    const reportBtn = btns.find(b =>
+      !b.closest('#gbk-injected-portal-list') &&
+      b.textContent &&
+      b.textContent.replace(/\s+/g, ' ').trim().toLowerCase().includes('cetak laporan bulanan')
+    );
+    if (reportBtn) {
+      reportBtn.click();
+      return true;
+    }
+    return false;
+  }
 
   function mountSidebarPortals() {
     if (document.getElementById('gbk-injected-portal-list')) return;
@@ -1080,7 +1095,7 @@ window.addEventListener('DOMContentLoaded', function() {
     portals.forEach(p => {
       const link = document.createElement('a');
       link.href = p.href;
-      link.target = '_blank';
+      if (!p.isMonthlyReport) link.target = '_blank';
       link.className = targetBtn.className || '';
       link.style.cssText = targetBtn.style.cssText || '';
       link.style.display = 'flex';
@@ -1088,19 +1103,47 @@ window.addEventListener('DOMContentLoaded', function() {
       link.style.gap = '10px';
       link.style.textDecoration = 'none';
       link.style.cursor = 'pointer';
-      link.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg><span>' + p.label + '</span>';
+
+      const iconSvg = p.isMonthlyReport
+        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>'
+        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>';
+
+      link.innerHTML = iconSvg + '<span>' + p.label + '</span>';
+
+      if (p.isMonthlyReport) {
+        link.addEventListener('click', function(e) {
+          if (triggerMonthlyReport()) {
+            e.preventDefault();
+          }
+        });
+      }
+
       wrap.appendChild(link);
     });
 
     targetBtn.insertAdjacentElement('afterend', wrap);
   }
 
+  function checkAutoPrintParam() {
+    if (window.location.search.includes('action=cetak-laporan')) {
+      setTimeout(() => {
+        if (triggerMonthlyReport()) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      }, 600);
+    }
+  }
+
   const obs = new MutationObserver(mountSidebarPortals);
   obs.observe(document.documentElement, { childList: true, subtree: true });
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mountSidebarPortals);
+    document.addEventListener('DOMContentLoaded', () => {
+      mountSidebarPortals();
+      checkAutoPrintParam();
+    });
   } else {
     mountSidebarPortals();
+    checkAutoPrintParam();
   }
 })();
 </script>
