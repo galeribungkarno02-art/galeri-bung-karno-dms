@@ -410,10 +410,7 @@ window.addEventListener('DOMContentLoaded', function() {
     if (!target) return;
 
     const label = (target.textContent || '').replace(/s+/g, ' ').trim();
-    if (/^(kta|anggota)$/i.test(label)) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      window.openGbkAnggotaDirectory();
+    if (/^kta$/i.test(label)) { ev.preventDefault(); ev.stopPropagation(); window.location.href = "/pages/verify-member.html"; return; } if (/^anggota$/i.test(label)) { ev.preventDefault(); ev.stopPropagation(); window.openGbkAnggotaDirectory();
     } else if (/^(beranda|home|kantor|dokumen|profil)$/i.test(label)) {
       const dir = document.getElementById('gbk-anggota-directory');
       if (dir) dir.style.display = 'none';
