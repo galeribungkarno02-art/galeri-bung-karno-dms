@@ -628,6 +628,28 @@ window.addEventListener('DOMContentLoaded', function() {
   }
 })();
 </script>
+
+<script id="gbk-hide-top-monthly-btn">
+(function() {
+  function hideTopReportButton() {
+    const btns = Array.from(document.querySelectorAll('button, a'));
+    btns.forEach(b => {
+      if (b.closest('#gbk-injected-portal-list')) return;
+      const txt = (b.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      if (txt === 'cetak laporan bulanan') {
+        b.style.setProperty('display', 'none', 'important');
+      }
+    });
+  }
+  const obs = new MutationObserver(hideTopReportButton);
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', hideTopReportButton);
+  } else {
+    hideTopReportButton();
+  }
+})();
+</script>
 </body>
 </html>
 
