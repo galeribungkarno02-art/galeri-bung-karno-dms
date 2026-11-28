@@ -1,23 +1,38 @@
 const express = require('express');
+const {
+  getNextRegistrationNumber,
+  listMembers,
+  getMemberDetail,
+  createMember,
+  updateMember,
+  deleteMember,
+  getMemberPhoto,
+  uploadDocumentForMember,
+  downloadMemberDocument,
+  exportMembersExcel,
+  importMembersExcel,
+} = require('../controllers/memberController');
+const { authenticateToken, authorizePermissions } = require('../middleware/authMiddleware');
+const { uploadMemberPhoto, uploadMemberDocument, uploadExcelImport } = require('../middleware/uploadMiddleware');
+const { validateMemberPayload } = require('../validations/memberValidation');
+
 const router = express.Router();
-const memberController = require('../controllers/memberController');
-const { authenticate, authorizePermission } = require('../middleware/authMiddleware');
-const { uploadMemberPhoto, uploadMemberDocument } = require('../middleware/uploadMiddleware');
 
-router.use(authenticate);
+// Rute utilitas & ekspor/impor Excel
+router.get('/next-number', authenticateToken, authorizePermissions('members.manage'), getNextRegistrationNumber);
+router.get('/export/excel', authenticateToken, authorizePermissions('members.view'), exportMembersExcel);
+router.post('/import/excel', authenticateToken, authorizePermissions('members.manage'), uploadExcelImport.single('file'), importMembersExcel);
 
-router.get('/next-number', authorizePermission('members.create'), memberController.getNextNumber);
-router.get('/export/excel', authorizePermission('members.export'), memberController.exportExcel);
-router.post('/import/excel', authorizePermission('members.create'), uploadMemberDocument.single('file'), memberController.importExcel);
-router.get('/documents/:docId/download', authorizePermission('members.view'), memberController.downloadDocument);
-router.delete('/documents/:docId', authorizePermission('members.update'), memberController.deleteDocument);
+// CRUD Anggota (25 Field + Pas Foto 3x4)
+router.get('/', authenticateToken, authorizePermissions('members.view'), listMembers);
+router.get('/:id', authenticateToken, authorizePermissions('members.view'), getMemberDetail);
+router.post('/', authenticateToken, authorizePermissions('members.manage'), uploadMemberPhoto.single('photo'), validateMemberPayload, createMember);
+router.put('/:id', authenticateToken, authorizePermissions('members.manage'), uploadMemberPhoto.single('photo'), validateMemberPayload, updateMember);
+router.delete('/:id', authenticateToken, authorizePermissions('members.manage'), deleteMember);
 
-router.get('/', authorizePermission('members.view'), memberController.listMembers);
-router.get('/:id', authorizePermission('members.view'), memberController.getMemberById);
-router.get('/:id/photo', authorizePermission('members.view'), memberController.getMemberPhoto);
-router.post('/', authorizePermission('members.create'), uploadMemberPhoto.single('photo'), memberController.createMember);
-router.put('/:id', authorizePermission('members.update'), uploadMemberPhoto.single('photo'), memberController.updateMember);
-router.delete('/:id', authorizePermission('members.delete'), memberController.deleteMember);
-router.post('/:id/documents', authorizePermission('members.update'), uploadMemberDocument.single('document'), memberController.uploadDocument);
+// Pas Foto & Dokumen Pendukung Anggota (Terlindungi)
+router.get('/:id/photo', authenticateToken, authorizePermissions('members.view'), getMemberPhoto);
+router.post('/:id/documents', authenticateToken, authorizePermissions('members.manage'), uploadMemberDocument.single('document'), uploadDocumentForMember);
+router.get('/:id/documents/:docId/download', authenticateToken, authorizePermissions('members.view'), downloadMemberDocument);
 
 module.exports = router;

@@ -1,59 +1,68 @@
-const multer = require('multer');
-const path = require('path');
 const fs = require('fs');
+const path = require('path');
+const multer = require('multer');
 const { v4: uuidv4 } = require('uuid');
 const env = require('../config/environment');
 
-function ensureDir(dirPath) {
-  if (!fs.existsSync(dirPath)) fs.mkdirSync(dirPath, { recursive: true });
-}
+const photosDir = path.join(env.storage.basePath, 'photos');
+const docsDir = path.join(env.storage.basePath, 'documents');
+fs.mkdirSync(photosDir, { recursive: true });
+fs.mkdirSync(docsDir, { recursive: true });
 
-const avatarStorage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    const dest = path.join(env.storage.rootPath, 'avatars');
-    ensureDir(dest);
-    cb(null, dest);
-  },
+const photoStorage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, photosDir),
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
-    cb(null, `foto_${uuidv4()}${ext}`);
-  }
-});
-
-const uploadMemberPhoto = multer({
-  storage: avatarStorage,
-  limits: { fileSize: env.storage.maxFileSize },
-  fileFilter: (req, file, cb) => {
-    const allowed = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-    if (!allowed.includes(file.mimetype)) return cb(new Error('Format pas foto harus JPG, PNG, atau WEBP.'));
-    cb(null, true);
-  }
+    cb(null, 'photo_' + uuidv4() + ext);
+  },
 });
 
 const documentStorage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    const dest = path.join(env.storage.rootPath, 'documents');
-    ensureDir(dest);
-    cb(null, dest);
-  },
+  destination: (req, file, cb) => cb(null, docsDir),
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
-    cb(null, `doc_${uuidv4()}${ext}`);
-  }
+    cb(null, 'doc_' + uuidv4() + ext);
+  },
+});
+
+const uploadMemberPhoto = multer({
+  storage: photoStorage,
+  limits: { fileSize: 3 * 1024 * 1024 }, // Maks 3 MB
+  fileFilter: (req, file, cb) => {
+    const allowed = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.mimetype)) {
+      return cb(new Error('Pas foto wajib berformat JPG, PNG, atau WEBP.'));
+    }
+    return cb(null, true);
+  },
 });
 
 const uploadMemberDocument = multer({
   storage: documentStorage,
-  limits: { fileSize: env.storage.maxFileSize },
+  limits: { fileSize: env.storage.maxFileSize }, // Default 5 MB
   fileFilter: (req, file, cb) => {
-    const allowed = [
-      'application/pdf', 'image/jpeg', 'image/jpg', 'image/png',
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      'application/vnd.ms-excel'
-    ];
-    if (!allowed.includes(file.mimetype)) return cb(new Error('Format file tidak diizinkan (hanya PDF, JPG, PNG, atau Excel).'));
-    cb(null, true);
-  }
+    const allowed = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
+    if (!allowed.includes(file.mimetype)) {
+      return cb(new Error('Dokumen pendukung wajib berformat PDF, JPG, atau PNG.'));
+    }
+    return cb(null, true);
+  },
 });
 
-module.exports = { uploadMemberPhoto, uploadMemberDocument };
+const uploadExcelImport = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (!['.xlsx', '.xls', '.csv'].includes(ext)) {
+      return cb(new Error('File impor wajib berformat .xlsx, .xls, atau .csv.'));
+    }
+    return cb(null, true);
+  },
+});
+
+module.exports = {
+  uploadMemberPhoto,
+  uploadMemberDocument,
+  uploadExcelImport,
+};

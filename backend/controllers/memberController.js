@@ -1,217 +1,447 @@
-const path = require('path');
 const fs = require('fs');
+const path = require('path');
 const XLSX = require('xlsx');
 const { Op } = require('sequelize');
 const env = require('../config/environment');
-const { Member, MemberDocument, sequelize } = require('../models');
+const { sequelize, Member, MemberDocument, AuditLog, User } = require('../models');
 
-async function generateRegistrationNumber() {
-  const year = new Date().getFullYear();
-  const prefix = `GBK-${year}-`;
-  const lastMember = await Member.findOne({
-    where: { registration_number: { [Op.like]: `${prefix}%` } },
-    order: [['registration_number', 'DESC']]
+function getClientIp(req) {
+  const forwarded = req.headers['x-forwarded-for'];
+  return forwarded ? String(forwarded).split(',')[0].trim() : req.ip || 'unknown';
+}
+
+/**
+ * Generator Nomor Registrasi Otomatis: GBK-2026-0001
+ */
+async function generateNextRegistrationNumber(prefix = 'GBK', year = new Date().getFullYear()) {
+  const pattern = prefix + '-' + year + '-%';
+  const latest = await Member.findOne({
+    where: { registration_number: { [Op.like]: pattern } },
+    order: [['registration_number', 'DESC']],
+    attributes: ['registration_number'],
   });
+
   let nextSeq = 1;
-  if (lastMember && lastMember.registration_number) {
-    const parts = lastMember.registration_number.split('-');
-    const lastNum = parseInt(parts[2], 10);
-    if (!isNaN(lastNum)) nextSeq = lastNum + 1;
+  if (latest && latest.registration_number) {
+    const parts = latest.registration_number.split('-');
+    const lastNum = parseInt(parts[parts.length - 1], 10);
+    if (!Number.isNaN(lastNum)) nextSeq = lastNum + 1;
   }
-  return `${prefix}${String(nextSeq).padStart(4, '0')}`;
+
+  return prefix + '-' + year + '-' + String(nextSeq).padStart(4, '0');
 }
 
-async function getNextNumber(req, res) {
+/**
+ * GET /api/members/next-number
+ */
+async function getNextRegistrationNumber(req, res, next) {
   try {
-    const nextNumber = await generateRegistrationNumber();
-    return res.status(200).json({ success: true, data: { registration_number: nextNumber } });
+    const prefix = String(req.query.prefix || 'GBK').toUpperCase().replace(/[^A-Z0-9]/g, '') || 'GBK';
+    const year = parseInt(req.query.year, 10) || new Date().getFullYear();
+    const nextNumber = await generateNextRegistrationNumber(prefix, year);
+    return res.status(200).json({ success: true, registration_number: nextNumber });
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    return next(error);
   }
 }
 
-async function listMembers(req, res) {
+/**
+ * GET /api/members (Pencarian, Filter Status/Jenis/Tanggal, & Pagination)
+ */
+async function listMembers(req, res, next) {
   try {
-    const { search = '', status = '', type = '', date_from = '', date_to = '', page = 1, limit = 20 } = req.query;
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 100);
+    const offset = (page - 1) * limit;
+
+    const search = String(req.query.search || '').trim();
+    const status = String(req.query.status || '').trim();
+    const membershipType = String(req.query.membership_type || '').trim();
+    const dateFrom = String(req.query.date_from || '').trim();
+    const dateTo = String(req.query.date_to || '').trim();
+
     const where = {};
-    if (search.trim()) {
+    if (search) {
       where[Op.or] = [
-        { full_name: { [Op.like]: `%${search.trim()}%` } },
-        { registration_number: { [Op.like]: `%${search.trim()}%` } },
-        { nik: { [Op.like]: `%${search.trim()}%` } },
-        { phone_whatsapp: { [Op.like]: `%${search.trim()}%` } }
+        { full_name: { [Op.like]: '%' + search + '%' } },
+        { registration_number: { [Op.like]: '%' + search + '%' } },
+        { nik: { [Op.like]: '%' + search + '%' } },
+        { phone_whatsapp: { [Op.like]: '%' + search + '%' } },
       ];
     }
-    if (status) where.membership_status = status;
-    if (type) where.membership_type = type;
-    if (date_from || date_to) {
-      where.join_date = {};
-      if (date_from) where.join_date[Op.gte] = date_from;
-      if (date_to) where.join_date[Op.lte] = date_to;
+    if (status) where.status = status;
+    if (membershipType) where.membership_type = membershipType;
+    if (dateFrom && dateTo) {
+      where.joined_date = { [Op.between]: [dateFrom, dateTo] };
+    } else if (dateFrom) {
+      where.joined_date = { [Op.gte]: dateFrom };
+    } else if (dateTo) {
+      where.joined_date = { [Op.lte]: dateTo };
     }
 
-    const pageNum = Math.max(1, parseInt(page, 10) || 1);
-    const pageSize = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
-    const offset = (pageNum - 1) * pageSize;
-
-    const { count, rows } = await Member.findAndCountAll({ where, limit: pageSize, offset, order: [['created_at', 'DESC']] });
-    const [totalAll, totalAktif, totalTidakAktif] = await Promise.all([
-      Member.count(),
-      Member.count({ where: { membership_status: 'AKTIF' } }),
-      Member.count({ where: { membership_status: { [Op.ne]: 'AKTIF' } } })
-    ]);
+    const { count, rows } = await Member.findAndCountAll({
+      where,
+      limit,
+      offset,
+      order: [['createdAt', 'DESC']],
+    });
 
     return res.status(200).json({
       success: true,
-      summary: { total: totalAll, active: totalAktif, inactive: totalTidakAktif },
-      pagination: { total: count, page: pageNum, limit: pageSize, total_pages: Math.ceil(count / pageSize) },
-      data: rows
+      data: rows,
+      pagination: {
+        total: count,
+        page,
+        limit,
+        totalPages: Math.ceil(count / limit) || 1,
+      },
     });
   } catch (error) {
-    return res.status(500).json({ success: false, message: 'Gagal mengambil data anggota.' });
+    return next(error);
   }
 }
 
-async function getMemberById(req, res) {
+/**
+ * GET /api/members/:id (Detail Anggota + Dokumen Pendukung + Riwayat Perubahan)
+ */
+async function getMemberDetail(req, res, next) {
   try {
-    const member = await Member.findByPk(req.params.id, { include: [{ model: MemberDocument, as: 'documents' }] });
-    if (!member) return res.status(404).json({ success: false, message: 'Data anggota tidak ditemukan.' });
-    return res.status(200).json({ success: true, data: member });
+    const member = await Member.findByPk(req.params.id, {
+      include: [
+        { model: MemberDocument, as: 'documents', order: [['createdAt', 'DESC']] },
+        { model: User, as: 'creator', attributes: ['id', 'username', 'full_name'] },
+      ],
+    });
+
+    if (!member) {
+      return res.status(404).json({ success: false, message: 'Data anggota tidak ditemukan.' });
+    }
+
+    const history = await AuditLog.findAll({
+      where: { module: 'members', target_id: member.id },
+      order: [['createdAt', 'DESC']],
+      limit: 20,
+      include: [{ model: User, as: 'user', attributes: ['id', 'username', 'full_name'] }],
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: member,
+      history,
+    });
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    return next(error);
   }
 }
 
-async function createMember(req, res) {
+/**
+ * POST /api/members (Tambah Anggota + Cek Duplikasi NIK & No Registrasi + Upload Pas Foto 3x4)
+ */
+async function createMember(req, res, next) {
   try {
-    const payload = { ...req.body };
-    if (!payload.full_name || !payload.nik || !payload.gender || !payload.birth_place || !payload.birth_date || !payload.marital_status || !payload.full_address || !payload.phone_whatsapp || !payload.join_date) {
-      return res.status(422).json({ success: false, message: 'Field wajib harus diisi.' });
-    }
-    if (!/^\d{16}$/.test(payload.nik.trim())) {
-      return res.status(422).json({ success: false, message: 'NIK harus terdiri dari tepat 16 digit angka.' });
-    }
-    const existingNik = await Member.findOne({ where: { nik: payload.nik.trim() } });
+    const nik = String(req.body.nik || '').trim();
+    const existingNik = await Member.findOne({ where: { nik } });
     if (existingNik) {
-      return res.status(409).json({ success: false, message: `NIK ${payload.nik} sudah terdaftar atas nama ${existingNik.full_name}.` });
+      if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+      return res.status(409).json({
+        success: false,
+        message: 'NIK ' + nik + ' sudah terdaftar atas nama ' + existingNik.full_name + ' (' + existingNik.registration_number + ').',
+      });
     }
-    if (!payload.registration_number || !payload.registration_number.trim()) {
-      payload.registration_number = await generateRegistrationNumber();
-    } else {
-      const existingReg = await Member.findOne({ where: { registration_number: payload.registration_number.trim() } });
-      if (existingReg) return res.status(409).json({ success: false, message: `Nomor registrasi ${payload.registration_number} sudah digunakan.` });
-    }
-    if (req.file) payload.photo_path = `avatars/${req.file.filename}`;
-    payload.dependents_count = parseInt(payload.dependents_count, 10) || 0;
-    payload.created_by = req.user.id;
 
-    const newMember = await Member.create(payload);
-    return res.status(201).json({ success: true, message: `Anggota ${newMember.full_name} berhasil didaftarkan (${newMember.registration_number}).`, data: newMember });
+    let regNumber = String(req.body.registration_number || '').trim().toUpperCase();
+    if (!regNumber) {
+      regNumber = await generateNextRegistrationNumber('GBK', new Date().getFullYear());
+    } else {
+      const existingReg = await Member.findOne({ where: { registration_number: regNumber } });
+      if (existingReg) {
+        if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+        return res.status(409).json({
+          success: false,
+          message: 'Nomor registrasi ' + regNumber + ' sudah digunakan.',
+        });
+      }
+    }
+
+    const photoPath = req.file ? path.join('photos', req.file.filename).replace(/\\/g, '/') : null;
+
+    const newMember = await Member.create({
+      registration_number: regNumber,
+      full_name: String(req.body.full_name).trim(),
+      nik,
+      gender: req.body.gender,
+      birth_place: String(req.body.birth_place).trim(),
+      birth_date: req.body.birth_date,
+      marital_status: req.body.marital_status || 'Belum Kawin',
+      dependents_count: parseInt(req.body.dependents_count, 10) || 0,
+      nationality: String(req.body.nationality || 'Indonesia').trim(),
+      address: String(req.body.address).trim(),
+      phone_whatsapp: String(req.body.phone_whatsapp).trim(),
+      email: req.body.email ? String(req.body.email).trim().toLowerCase() : null,
+      last_education: req.body.last_education || null,
+      profession: req.body.profession || null,
+      institution: req.body.institution || null,
+      position: req.body.position || null,
+      bank_name: req.body.bank_name || null,
+      bank_account_number: req.body.bank_account_number || null,
+      bank_account_holder: req.body.bank_account_holder || null,
+      bank_branch: req.body.bank_branch || null,
+      membership_type: req.body.membership_type || 'Anggota Biasa',
+      status: req.body.status || 'active',
+      joined_date: req.body.joined_date,
+      special_notes: req.body.special_notes || null,
+      photo_path: photoPath,
+      created_by: req.user.id,
+    });
+
+    await AuditLog.create({
+      user_id: req.user.id,
+      action: 'CREATE_MEMBER',
+      module: 'members',
+      target_id: newMember.id,
+      description: 'Mendaftarkan anggota baru: ' + newMember.full_name + ' (' + newMember.registration_number + ')',
+      ip_address: getClientIp(req),
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: 'Anggota ' + newMember.full_name + ' (' + newMember.registration_number + ') berhasil didaftarkan.',
+      data: newMember,
+    });
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+    return next(error);
   }
 }
 
-async function updateMember(req, res) {
+/**
+ * PUT /api/members/:id (Edit Data Anggota)
+ */
+async function updateMember(req, res, next) {
   try {
     const member = await Member.findByPk(req.params.id);
-    if (!member) return res.status(404).json({ success: false, message: 'Data anggota tidak ditemukan.' });
-    const payload = { ...req.body };
-    if (payload.nik && payload.nik.trim() !== member.nik) {
-      if (!/^\d{16}$/.test(payload.nik.trim())) return res.status(422).json({ success: false, message: 'NIK harus 16 digit angka.' });
-      const dupNik = await Member.findOne({ where: { nik: payload.nik.trim(), id: { [Op.ne]: member.id } } });
-      if (dupNik) return res.status(409).json({ success: false, message: `NIK ${payload.nik} sudah terdaftar.` });
+    if (!member) {
+      if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+      return res.status(404).json({ success: false, message: 'Data anggota tidak ditemukan.' });
     }
+
+    const nik = String(req.body.nik || '').trim();
+    const duplicateNik = await Member.findOne({
+      where: { nik, id: { [Op.ne]: member.id } },
+    });
+    if (duplicateNik) {
+      if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+      return res.status(409).json({
+        success: false,
+        message: 'NIK ' + nik + ' sudah terdaftar pada anggota lain (' + duplicateNik.full_name + ').',
+      });
+    }
+
+    const regNumber = String(req.body.registration_number || member.registration_number).trim().toUpperCase();
+    const duplicateReg = await Member.findOne({
+      where: { registration_number: regNumber, id: { [Op.ne]: member.id } },
+    });
+    if (duplicateReg) {
+      if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+      return res.status(409).json({
+        success: false,
+        message: 'Nomor registrasi ' + regNumber + ' sudah dipakai anggota lain.',
+      });
+    }
+
+    let photoPath = member.photo_path;
     if (req.file) {
       if (member.photo_path) {
-        const oldFullPath = path.join(env.storage.rootPath, member.photo_path);
-        if (fs.existsSync(oldFullPath)) fs.unlinkSync(oldFullPath);
+        const oldFull = path.join(env.storage.basePath, member.photo_path);
+        if (fs.existsSync(oldFull)) fs.unlinkSync(oldFull);
       }
-      payload.photo_path = `avatars/${req.file.filename}`;
+      photoPath = path.join('photos', req.file.filename).replace(/\\/g, '/');
     }
-    if (payload.dependents_count !== undefined) payload.dependents_count = parseInt(payload.dependents_count, 10) || 0;
-    await member.update(payload);
-    return res.status(200).json({ success: true, message: 'Data anggota berhasil diperbarui.', data: member });
+
+    await member.update({
+      registration_number: regNumber,
+      full_name: String(req.body.full_name).trim(),
+      nik,
+      gender: req.body.gender,
+      birth_place: String(req.body.birth_place).trim(),
+      birth_date: req.body.birth_date,
+      marital_status: req.body.marital_status || member.marital_status,
+      dependents_count: parseInt(req.body.dependents_count, 10) || 0,
+      nationality: String(req.body.nationality || 'Indonesia').trim(),
+      address: String(req.body.address).trim(),
+      phone_whatsapp: String(req.body.phone_whatsapp).trim(),
+      email: req.body.email ? String(req.body.email).trim().toLowerCase() : null,
+      last_education: req.body.last_education || null,
+      profession: req.body.profession || null,
+      institution: req.body.institution || null,
+      position: req.body.position || null,
+      bank_name: req.body.bank_name || null,
+      bank_account_number: req.body.bank_account_number || null,
+      bank_account_holder: req.body.bank_account_holder || null,
+      bank_branch: req.body.bank_branch || null,
+      membership_type: req.body.membership_type || member.membership_type,
+      status: req.body.status || member.status,
+      joined_date: req.body.joined_date,
+      special_notes: req.body.special_notes || null,
+      photo_path: photoPath,
+    });
+
+    await AuditLog.create({
+      user_id: req.user.id,
+      action: 'UPDATE_MEMBER',
+      module: 'members',
+      target_id: member.id,
+      description: 'Memperbarui data anggota: ' + member.full_name + ' (' + member.registration_number + ')',
+      ip_address: getClientIp(req),
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Data anggota berhasil diperbarui.',
+      data: member,
+    });
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+    return next(error);
   }
 }
 
-async function deleteMember(req, res) {
+/**
+ * DELETE /api/members/:id (Hapus Anggota)
+ */
+async function deleteMember(req, res, next) {
   try {
-    const member = await Member.findByPk(req.params.id);
-    if (!member) return res.status(404).json({ success: false, message: 'Data anggota tidak ditemukan.' });
+    const member = await Member.findByPk(req.params.id, {
+      include: [{ model: MemberDocument, as: 'documents' }],
+    });
+    if (!member) {
+      return res.status(404).json({ success: false, message: 'Data anggota tidak ditemukan.' });
+    }
+
+    // Hapus file foto & dokumen dari storage
     if (member.photo_path) {
-      const fullPath = path.join(env.storage.rootPath, member.photo_path);
-      if (fs.existsSync(fullPath)) fs.unlinkSync(fullPath);
+      const p = path.join(env.storage.basePath, member.photo_path);
+      if (fs.existsSync(p)) fs.unlinkSync(p);
     }
+    if (member.documents && member.documents.length > 0) {
+      member.documents.forEach((doc) => {
+        const dp = path.join(env.storage.basePath, doc.file_path);
+        if (fs.existsSync(dp)) fs.unlinkSync(dp);
+      });
+    }
+
+    const label = member.full_name + ' (' + member.registration_number + ')';
+    const memberId = member.id;
     await member.destroy();
-    return res.status(200).json({ success: true, message: 'Data anggota berhasil dihapus permanen.' });
+
+    await AuditLog.create({
+      user_id: req.user.id,
+      action: 'DELETE_MEMBER',
+      module: 'members',
+      target_id: memberId,
+      description: 'Menghapus data anggota: ' + label,
+      ip_address: getClientIp(req),
+    });
+
+    return res.status(200).json({ success: true, message: 'Data anggota ' + label + ' berhasil dihapus.' });
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    return next(error);
   }
 }
 
-async function getMemberPhoto(req, res) {
+/**
+ * GET /api/members/:id/photo (Menyajikan Pas Foto 3x4 dari storage terlindungi)
+ */
+async function getMemberPhoto(req, res, next) {
   try {
-    const member = await Member.findByPk(req.params.id);
-    if (!member || !member.photo_path) return res.status(404).json({ success: false, message: 'Pas foto tidak tersedia.' });
-    const fullPath = path.join(env.storage.rootPath, member.photo_path);
-    if (!fs.existsSync(fullPath)) return res.status(404).json({ success: false, message: 'File foto tidak ditemukan.' });
+    const member = await Member.findByPk(req.params.id, { attributes: ['id', 'photo_path'] });
+    if (!member || !member.photo_path) {
+      return res.status(404).json({ success: false, message: 'Pas foto tidak tersedia.' });
+    }
+    const fullPath = path.join(env.storage.basePath, member.photo_path);
+    if (!fs.existsSync(fullPath)) {
+      return res.status(404).json({ success: false, message: 'Berkas pas foto tidak ditemukan di server.' });
+    }
     return res.sendFile(fullPath);
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    return next(error);
   }
 }
 
-async function uploadDocument(req, res) {
+/**
+ * POST /api/members/:id/documents (Unggah Dokumen Pendukung Anggota)
+ */
+async function uploadDocumentForMember(req, res, next) {
   try {
     const member = await Member.findByPk(req.params.id);
-    if (!member) return res.status(404).json({ success: false, message: 'Data anggota tidak ditemukan.' });
-    if (!req.file) return res.status(400).json({ success: false, message: 'File dokumen wajib diunggah.' });
-    const docRecord = await MemberDocument.create({
+    if (!member) {
+      if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+      return res.status(404).json({ success: false, message: 'Anggota tidak ditemukan.' });
+    }
+    if (!req.file) {
+      return res.status(400).json({ success: false, message: 'Pilih berkas dokumen terlebih dahulu.' });
+    }
+
+    const relPath = path.join('documents', req.file.filename).replace(/\\/g, '/');
+    const doc = await MemberDocument.create({
       member_id: member.id,
-      document_type: req.body.document_type || 'DOKUMEN_PENDUKUNG',
-      original_name: req.file.originalname,
-      stored_path: `documents/${req.file.filename}`,
+      document_type: req.body.document_type || 'Dokumen Pendukung Lainnya',
+      title: String(req.body.title || req.file.originalname).trim(),
+      file_name: req.file.originalname,
+      file_path: relPath,
       mime_type: req.file.mimetype,
       file_size: req.file.size,
-      uploaded_by: req.user.id
+      uploaded_by: req.user.id,
     });
-    return res.status(201).json({ success: true, message: 'Dokumen anggota berhasil diunggah.', data: docRecord });
+
+    await AuditLog.create({
+      user_id: req.user.id,
+      action: 'UPLOAD_MEMBER_DOCUMENT',
+      module: 'members',
+      target_id: member.id,
+      description: 'Mengunggah dokumen (' + doc.document_type + ': ' + doc.title + ') untuk ' + member.full_name,
+      ip_address: getClientIp(req),
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: 'Dokumen pendukung berhasil diunggah.',
+      data: doc,
+    });
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+    return next(error);
   }
 }
 
-async function downloadDocument(req, res) {
+/**
+ * GET /api/members/:id/documents/:docId/download (Unduh Dokumen Terproteksi JWT)
+ */
+async function downloadMemberDocument(req, res, next) {
   try {
-    const doc = await MemberDocument.findByPk(req.params.docId);
-    if (!doc) return res.status(404).json({ success: false, message: 'Dokumen tidak ditemukan.' });
-    const fullPath = path.join(env.storage.rootPath, doc.stored_path);
-    if (!fs.existsSync(fullPath)) return res.status(404).json({ success: false, message: 'File fisik tidak ditemukan.' });
-    return res.download(fullPath, doc.original_name);
+    const doc = await MemberDocument.findOne({
+      where: { id: req.params.docId, member_id: req.params.id },
+    });
+    if (!doc) {
+      return res.status(404).json({ success: false, message: 'Dokumen tidak ditemukan.' });
+    }
+    const fullPath = path.join(env.storage.basePath, doc.file_path);
+    if (!fs.existsSync(fullPath)) {
+      return res.status(404).json({ success: false, message: 'File fisik tidak ditemukan di penyimpanan.' });
+    }
+    return res.download(fullPath, doc.file_name);
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    return next(error);
   }
 }
 
-async function deleteDocument(req, res) {
-  try {
-    const doc = await MemberDocument.findByPk(req.params.docId);
-    if (!doc) return res.status(404).json({ success: false, message: 'Dokumen tidak ditemukan.' });
-    const fullPath = path.join(env.storage.rootPath, doc.stored_path);
-    if (fs.existsSync(fullPath)) fs.unlinkSync(fullPath);
-    await doc.destroy();
-    return res.status(200).json({ success: true, message: `Dokumen "${doc.original_name}" berhasil dihapus permanen.` });
-  } catch (error) {
-    return res.status(500).json({ success: false, message: 'Gagal menghapus dokumen: ' + error.message });
-  }
-}
-
-async function exportExcel(req, res) {
+/**
+ * GET /api/members/export/excel (Ekspor seluruh data anggota terfilter ke .xlsx)
+ */
+async function exportMembersExcel(req, res, next) {
   try {
     const members = await Member.findAll({ order: [['registration_number', 'ASC']] });
+
     const rows = members.map((m, idx) => ({
       No: idx + 1,
       'Nomor Registrasi': m.registration_number,
@@ -223,92 +453,183 @@ async function exportExcel(req, res) {
       'Status Perkawinan': m.marital_status,
       'Jumlah Tanggungan': m.dependents_count,
       Kewarganegaraan: m.nationality,
-      'Alamat Lengkap': m.full_address,
+      'Alamat Lengkap': m.address,
       'Nomor WhatsApp': m.phone_whatsapp,
-      Email: m.email || '-',
-      'Pendidikan Terakhir': m.last_education || '-',
-      Pekerjaan: m.occupation || '-',
-      Instansi: m.institution_company || '-',
-      Jabatan: m.position_title || '-',
-      'Nama Bank': m.bank_name || '-',
-      'Nomor Rekening': m.bank_account_number || '-',
-      'Atas Nama Rekening': m.bank_account_holder || '-',
-      'Cabang Bank': m.bank_branch || '-',
+      Email: m.email || '',
+      'Pendidikan Terakhir': m.last_education || '',
+      Profesi: m.profession || '',
+      Instansi: m.institution || '',
+      Jabatan: m.position || '',
+      'Nama Bank': m.bank_name || '',
+      'Nomor Rekening': m.bank_account_number || '',
+      'Atas Nama Rekening': m.bank_account_holder || '',
+      'Cabang Bank': m.bank_branch || '',
       'Jenis Keanggotaan': m.membership_type,
-      'Status Keanggotaan': m.membership_status,
-      'Tanggal Bergabung': m.join_date,
-      'Catatan Khusus': m.special_notes || '-'
+      'Status Keanggotaan': m.status,
+      'Tanggal Bergabung': m.joined_date,
+      'Catatan Khusus': m.special_notes || '',
     }));
-    const worksheet = XLSX.utils.json_to_sheet(rows);
+
     const workbook = XLSX.utils.book_new();
+    const worksheet = XLSX.utils.json_to_sheet(rows.length ? rows : [{
+      'Nomor Registrasi': 'GBK-2026-0001',
+      'Nama Lengkap': '',
+      NIK: '',
+      'Jenis Kelamin': 'Laki-laki',
+      'Tempat Lahir': '',
+      'Tanggal Lahir': '1990-01-01',
+      'Status Perkawinan': 'Belum Kawin',
+      'Jumlah Tanggungan': 0,
+      Kewarganegaraan: 'Indonesia',
+      'Alamat Lengkap': '',
+      'Nomor WhatsApp': '',
+      Email: '',
+      'Pendidikan Terakhir': '',
+      Profesi: '',
+      Instansi: '',
+      Jabatan: '',
+      'Nama Bank': '',
+      'Nomor Rekening': '',
+      'Atas Nama Rekening': '',
+      'Cabang Bank': '',
+      'Jenis Keanggotaan': 'Anggota Biasa',
+      'Status Keanggotaan': 'active',
+      'Tanggal Bergabung': new Date().toISOString().slice(0, 10),
+      'Catatan Khusus': '',
+    }]);
+
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Data Anggota GBK');
     const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
-    res.setHeader('Content-Disposition', 'attachment; filename="Data_Anggota_Galeri_Bung_Karno.xlsx"');
+
+    await AuditLog.create({
+      user_id: req.user.id,
+      action: 'EXPORT_MEMBERS_EXCEL',
+      module: 'members',
+      description: 'Mengekspor ' + members.length + ' data anggota ke Excel (.xlsx)',
+      ip_address: getClientIp(req),
+    });
+
+    res.setHeader('Content-Disposition', 'attachment; filename="Data_Anggota_GBK_' + new Date().toISOString().slice(0, 10) + '.xlsx"');
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     return res.send(buffer);
   } catch (error) {
-    return res.status(500).json({ success: false, message: 'Gagal mengekspor Excel: ' + error.message });
+    return next(error);
   }
 }
 
-async function importExcel(req, res) {
-  if (!req.file) return res.status(400).json({ success: false, message: 'File Excel (.xlsx) wajib diunggah.' });
+/**
+ * POST /api/members/import/excel (Impor Massal Anggota dari Excel dengan Validasi Anti-Duplikasi)
+ */
+async function importMembersExcel(req, res, next) {
   const t = await sequelize.transaction();
   try {
-    const workbook = XLSX.readFile(req.file.path);
-    const records = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
+    if (!req.file) {
+      await t.rollback();
+      return res.status(400).json({ success: false, message: 'Silakan unggah file Excel (.xlsx).' });
+    }
+
+    const workbook = XLSX.read(req.file.buffer, { type: 'buffer' });
+    const sheetName = workbook.SheetNames[0];
+    const records = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: '' });
+
+    if (!records.length) {
+      await t.rollback();
+      return res.status(400).json({ success: false, message: 'Lembar kerja Excel kosong.' });
+    }
+
     let importedCount = 0;
-    let skippedCount = 0;
+    const skippedRows = [];
 
-    for (const row of records) {
-      const nik = String(row['NIK'] || '').trim();
-      const fullName = String(row['Nama Lengkap'] || '').trim();
-      if (!nik || !fullName || !/^\d{16}$/.test(nik)) { skippedCount++; continue; }
+    for (let i = 0; i < records.length; i++) {
+      const row = records[i];
+      const fullName = String(row['Nama Lengkap'] || row.full_name || '').trim();
+      const nik = String(row['NIK'] || row.nik || '').replace(/\D/g, '');
+
+      if (!fullName || nik.length !== 16) {
+        skippedRows.push({ row: i + 2, reason: 'Nama kosong atau NIK tidak 16 digit' });
+        continue;
+      }
+
       const exists = await Member.findOne({ where: { nik }, transaction: t });
-      if (exists) { skippedCount++; continue; }
+      if (exists) {
+        skippedRows.push({ row: i + 2, reason: 'NIK ' + nik + ' sudah terdaftar' });
+        continue;
+      }
 
-      const regNum = await generateRegistrationNumber();
+      let regNum = String(row['Nomor Registrasi'] || row.registration_number || '').trim().toUpperCase();
+      if (!regNum || (await Member.findOne({ where: { registration_number: regNum }, transaction: t }))) {
+        regNum = await generateNextRegistrationNumber('GBK', new Date().getFullYear());
+      }
+
       await Member.create({
         registration_number: regNum,
         full_name: fullName,
         nik,
-        gender: String(row['Jenis Kelamin'] || 'LAKI-LAKI').toUpperCase() === 'PEREMPUAN' ? 'PEREMPUAN' : 'LAKI-LAKI',
-        birth_place: String(row['Tempat Lahir'] || '-'),
-        birth_date: row['Tanggal Lahir'] || '1990-01-01',
-        marital_status: ['BELUM KAWIN', 'KAWIN', 'CERAI HIDUP', 'CERAI MATI'].includes(String(row['Status Perkawinan'] || '').toUpperCase()) ? String(row['Status Perkawinan']).toUpperCase() : 'BELUM KAWIN',
+        gender: String(row['Jenis Kelamin'] || '').includes('Perempuan') ? 'Perempuan' : 'Laki-laki',
+        birth_place: String(row['Tempat Lahir'] || 'Indonesia').trim(),
+        birth_date: String(row['Tanggal Lahir'] || '1990-01-01').slice(0, 10),
+        marital_status: ['Belum Kawin', 'Kawin', 'Cerai Hidup', 'Cerai Mati'].includes(row['Status Perkawinan'])
+          ? row['Status Perkawinan']
+          : 'Belum Kawin',
         dependents_count: parseInt(row['Jumlah Tanggungan'], 10) || 0,
-        nationality: String(row['Kewarganegaraan'] || 'Indonesia'),
-        full_address: String(row['Alamat Lengkap'] || '-'),
-        phone_whatsapp: String(row['Nomor WhatsApp'] || '-'),
-        email: row['Email'] && row['Email'] !== '-' ? String(row['Email']) : null,
-        last_education: row['Pendidikan Terakhir'] && row['Pendidikan Terakhir'] !== '-' ? String(row['Pendidikan Terakhir']) : null,
-        occupation: row['Pekerjaan'] && row['Pekerjaan'] !== '-' ? String(row['Pekerjaan']) : null,
-        institution_company: row['Instansi'] && row['Instansi'] !== '-' ? String(row['Instansi']) : null,
-        position_title: row['Jabatan'] && row['Jabatan'] !== '-' ? String(row['Jabatan']) : null,
-        bank_name: row['Nama Bank'] && row['Nama Bank'] !== '-' ? String(row['Nama Bank']) : null,
-        bank_account_number: row['Nomor Rekening'] && row['Nomor Rekening'] !== '-' ? String(row['Nomor Rekening']) : null,
-        bank_account_holder: row['Atas Nama Rekening'] && row['Atas Nama Rekening'] !== '-' ? String(row['Atas Nama Rekening']) : null,
-        bank_branch: row['Cabang Bank'] && row['Cabang Bank'] !== '-' ? String(row['Cabang Bank']) : null,
-        membership_type: 'BIASA',
-        membership_status: 'AKTIF',
-        join_date: row['Tanggal Bergabung'] || new Date().toISOString().split('T')[0],
-        special_notes: row['Catatan Khusus'] && row['Catatan Khusus'] !== '-' ? String(row['Catatan Khusus']) : null,
-        created_by: req.user.id
+        nationality: String(row['Kewarganegaraan'] || 'Indonesia').trim(),
+        address: String(row['Alamat Lengkap'] || '-').trim(),
+        phone_whatsapp: String(row['Nomor WhatsApp'] || '-').trim(),
+        email: row['Email'] ? String(row['Email']).trim().toLowerCase() : null,
+        last_education: row['Pendidikan Terakhir'] || null,
+        profession: row['Profesi'] || null,
+        institution: row['Instansi'] || null,
+        position: row['Jabatan'] || null,
+        bank_name: row['Nama Bank'] || null,
+        bank_account_number: row['Nomor Rekening'] ? String(row['Nomor Rekening']) : null,
+        bank_account_holder: row['Atas Nama Rekening'] || null,
+        bank_branch: row['Cabang Bank'] || null,
+        membership_type: ['Anggota Biasa', 'Anggota Luar Biasa', 'Anggota Kehormatan', 'Pengurus'].includes(row['Jenis Keanggotaan'])
+          ? row['Jenis Keanggotaan']
+          : 'Anggota Biasa',
+        status: ['active', 'inactive', 'pending', 'suspended'].includes(row['Status Keanggotaan'])
+          ? row['Status Keanggotaan']
+          : 'active',
+        joined_date: String(row['Tanggal Bergabung'] || new Date().toISOString().slice(0, 10)).slice(0, 10),
+        special_notes: row['Catatan Khusus'] || null,
+        created_by: req.user.id,
       }, { transaction: t });
+
       importedCount++;
     }
+
     await t.commit();
-    if (fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
-    return res.status(200).json({ success: true, message: `Impor selesai: ${importedCount} anggota ditambahkan, ${skippedCount} baris dilewati.` });
+
+    await AuditLog.create({
+      user_id: req.user.id,
+      action: 'IMPORT_MEMBERS_EXCEL',
+      module: 'members',
+      description: 'Mengimpor ' + importedCount + ' anggota dari Excel (' + skippedRows.length + ' baris dilewati).',
+      ip_address: getClientIp(req),
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Impor selesai: ' + importedCount + ' anggota berhasil disimpan, ' + skippedRows.length + ' baris dilewati.',
+      importedCount,
+      skippedRows,
+    });
   } catch (error) {
     await t.rollback();
-    if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
-    return res.status(500).json({ success: false, message: 'Gagal mengimpor Excel: ' + error.message });
+    return next(error);
   }
 }
 
 module.exports = {
-  getNextNumber, listMembers, getMemberById, createMember, updateMember,
-  deleteMember, getMemberPhoto, uploadDocument, downloadDocument, deleteDocument,
-  exportExcel, importExcel
+  getNextRegistrationNumber,
+  listMembers,
+  getMemberDetail,
+  createMember,
+  updateMember,
+  deleteMember,
+  getMemberPhoto,
+  uploadDocumentForMember,
+  downloadMemberDocument,
+  exportMembersExcel,
+  importMembersExcel,
 };

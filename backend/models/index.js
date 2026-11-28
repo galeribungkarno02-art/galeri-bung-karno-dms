@@ -8,6 +8,8 @@ const User = require('./User')(sequelize);
 const LoginAttempt = require('./LoginAttempt')(sequelize);
 const PasswordReset = require('./PasswordReset')(sequelize);
 const AuditLog = require('./AuditLog')(sequelize);
+const Member = require('./Member')(sequelize);
+const MemberDocument = require('./MemberDocument')(sequelize);
 
 Role.hasMany(User, { foreignKey: 'role_id', as: 'users' });
 User.belongsTo(Role, { foreignKey: 'role_id', as: 'role' });
@@ -24,4 +26,23 @@ PasswordReset.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
 User.hasMany(AuditLog, { foreignKey: 'user_id', as: 'auditLogs' });
 AuditLog.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
 
-module.exports = { Sequelize, sequelize, Role, Permission, RolePermission, User, LoginAttempt, PasswordReset, AuditLog };
+User.hasOne(Member, { foreignKey: 'user_id', as: 'memberProfile' });
+Member.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
+Member.belongsTo(User, { foreignKey: 'created_by', as: 'creator' });
+
+Member.hasMany(MemberDocument, { foreignKey: 'member_id', as: 'documents' });
+MemberDocument.belongsTo(Member, { foreignKey: 'member_id', as: 'member' });
+
+module.exports = {
+  Sequelize,
+  sequelize,
+  Role,
+  Permission,
+  RolePermission,
+  User,
+  LoginAttempt,
+  PasswordReset,
+  AuditLog,
+  Member,
+  MemberDocument,
+};

@@ -1,7 +1,7 @@
 const GBK_MENU_ITEMS = [
   { id: 'dashboard', label: '1. Dashboard', icon: 'fa-gauge-high', href: '/pages/dashboard.html', section: 'UTAMA', permission: null, ready: true },
-  { id: 'members', label: '2. Data Anggota', icon: 'fa-users', href: '/pages/members.html', section: 'KEANGGOTAAN', permission: 'members.view', ready: false, phase: 'Phase 4' },
-  { id: 'member-register', label: '3. Pendaftaran Anggota', icon: 'fa-user-plus', href: '/pages/members.html?action=create', section: 'KEANGGOTAAN', permission: 'members.manage', ready: false, phase: 'Phase 4' },
+  { id: 'members', label: '2. Data Anggota', icon: 'fa-users', href: '/pages/members.html', section: 'KEANGGOTAAN', permission: 'members.view', ready: true },
+  { id: 'member-register', label: '3. Pendaftaran Anggota', icon: 'fa-user-plus', href: '/pages/members.html?action=create', section: 'KEANGGOTAAN', permission: 'members.manage', ready: true },
   { id: 'member-card', label: '4. Kartu Anggota Digital', icon: 'fa-id-card', href: '/pages/member-card.html', section: 'KEANGGOTAAN', permission: 'self.profile', ready: false, phase: 'Phase 5' },
   { id: 'management', label: '5. Data Pengurus', icon: 'fa-user-tie', href: '/pages/management.html', section: 'ORGANISASI', permission: 'members.view', ready: false, phase: 'Phase 6' },
   { id: 'organization', label: '6. Struktur Organisasi', icon: 'fa-sitemap', href: '/pages/organization.html', section: 'ORGANISASI', permission: 'members.view', ready: false, phase: 'Phase 6' },

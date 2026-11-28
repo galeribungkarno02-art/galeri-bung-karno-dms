@@ -3,598 +3,349 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Data Anggota – Galeri Bung Karno Digital Management System</title>
+  <title>Manajemen Data Anggota – GALERI BUNG KARNO DMS</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
-  <link href="/assets/css/theme.css" rel="stylesheet" />
-  <style>
-    .photo-3x4-preview { width: 113px; height: 151px; border: 2px dashed var(--gbk-gold); border-radius: 6px; object-fit: cover; background-color: #f8fafc; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    .photo-3x4-preview img { width: 100%; height: 100%; object-fit: cover; }
-  </style>
-  <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#7a1c1c">
-  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
-
-  <style id="gbk-modal-scroll-fix">
-    /* 1. Paksa scrollbar atas-bawah dan kanan-kiri halaman utama selalu tampil permanen */
-    html, body {
-      overflow-x: scroll !important;
-      overflow-y: scroll !important;
-      min-height: 100vh;
-    }
-
-    /* 2. Paksa scrollbar kanan-kiri dan atas-bawah tabel anggota selalu tampil permanen */
-    .table-responsive {
-      display: block !important;
-      width: 100% !important;
-      max-height: 65vh !important;
-      overflow-x: scroll !important;
-      overflow-y: scroll !important;
-    }
-    .table-responsive table {
-      min-width: 1100px !important;
-    }
-
-    /* 3. Jaga tampilan track & thumb scrollbar agar terlihat jelas di Chrome/Edge Windows */
-    html::-webkit-scrollbar,
-    body::-webkit-scrollbar,
-    .table-responsive::-webkit-scrollbar,
-    .modal-body::-webkit-scrollbar {
-      width: 12px;
-      height: 12px;
-      display: block !important;
-    }
-    html::-webkit-scrollbar-track,
-    body::-webkit-scrollbar-track,
-    .table-responsive::-webkit-scrollbar-track,
-    .modal-body::-webkit-scrollbar-track {
-      background: #f1f5f9;
-    }
-    html::-webkit-scrollbar-thumb,
-    body::-webkit-scrollbar-thumb,
-    .table-responsive::-webkit-scrollbar-thumb,
-    .modal-body::-webkit-scrollbar-thumb {
-      background: #94a3b8;
-      border-radius: 6px;
-      border: 2px solid #f1f5f9;
-    }
-    html::-webkit-scrollbar-thumb:hover,
-    body::-webkit-scrollbar-thumb:hover,
-    .table-responsive::-webkit-scrollbar-thumb:hover,
-    .modal-body::-webkit-scrollbar-thumb:hover {
-      background: #64748b;
-    }
-
-    /* 4. Tetap jaga 1 scrollbar tunggal pada modal pendaftaran anggota */
-    .modal, .modal-backdrop, .modal-overlay {
-      overflow: hidden !important;
-    }
-    .modal-dialog, .modal-content, .modal-box, .modal-container {
-      max-height: 92vh !important;
-      display: flex !important;
-      flex-direction: column !important;
-      overflow: hidden !important;
-    }
-    .modal-body {
-      display: block !important;
-      flex: 1 1 auto !important;
-      max-height: calc(92vh - 64px) !important;
-      overflow-y: scroll !important;
-      overflow-x: scroll !important;
-    }
-  </style>
-
-<style id="gbk-persistent-scrollbar">
-  html, body {
-    overflow-x: scroll !important;
-    overflow-y: scroll !important;
-    scrollbar-gutter: stable both-edges;
-  }
-  .table-responsive, .overflow-x-auto, .table-container, .card-body {
-    overflow-x: scroll !important;
-    overflow-y: auto !important;
-  }
-  ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-    display: block !important;
-  }
-  ::-webkit-scrollbar-track {
-    background: #f1f5f9;
-    border-radius: 6px;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #991b1b;
-    border-radius: 6px;
-    border: 2px solid #f1f5f9;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #7f1d1d;
-  }
-</style>
-
-<script id="gbk-rbac-guard">
-(function() {
-  try {
-    const rawUser = localStorage.getItem('user') || localStorage.getItem('adminUser') || sessionStorage.getItem('user');
-    if (!rawUser) return;
-    const user = JSON.parse(rawUser);
-    const role = String(user.role || '').toLowerCase();
-    const page = window.location.pathname.toLowerCase();
-
-    if (role === 'petugas_piket' && !page.includes('admin-attendance') && !page.includes('verify-member')) {
-      window.location.replace('/pages/admin-attendance.html');
-    }
-  } catch (e) {}
-})();
-</script>
-
-
-<script id="gbk-kta-shortcut">
-window.addEventListener('DOMContentLoaded', function() {
-  try {
-    const p = window.location.pathname.toLowerCase();
-    if (p.includes('admin-attendance') || p.includes('admin-kta-mass-print') || p.includes('verify-member')) return;
-
-    const rawUser = localStorage.getItem('user') || localStorage.getItem('adminUser') || sessionStorage.getItem('user');
-    if (rawUser) {
-      const u = JSON.parse(rawUser);
-      if (String(u.role || '').toLowerCase() === 'petugas_piket') return;
-    }
-
-    if (!document.getElementById('btn-shortcut-kta-a4')) {
-      const btn = document.createElement('a');
-      btn.id = 'btn-shortcut-kta-a4';
-      btn.href = '/pages/admin-kta-mass-print.html';
-      btn.textContent = 'Cetak Massal KTA (A4)';
-      btn.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:99999;background:#facc15;color:#450a0a;padding:11px 18px;border-radius:999px;font-family:sans-serif;font-weight:800;font-size:13px;text-decoration:none;border:2px solid #7f1d1d;box-shadow:0 6px 18px rgba(0,0,0,0.28);';
-      document.body.appendChild(btn);
-    }
-  } catch (e) {}
-});
-</script>
-
-<style id="gbk-anggota-dir-style">
-  #gbk-anggota-directory {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 9990;
-    background: #d8d6c5;
-    overflow-y: auto;
-    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
-    color: #1c1917;
-  }
-  .gbk-ang-shell {
-    max-width: 520px;
-    min-height: 100vh;
-    margin: 0 auto;
-    background: #e3e2d3;
-    box-shadow: 0 0 28px rgba(0,0,0,0.14);
-    padding-bottom: 96px;
-    position: relative;
-  }
-  .gbk-ang-header {
-    background: #961b1e;
-    color: #ffffff;
-    padding: 16px 18px 0;
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.18);
-  }
-  .gbk-ang-title-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 12px;
-  }
-  .gbk-ang-back {
-    background: transparent !important;
-    border: none !important;
-    color: #ffffff !important;
-    font-size: 22px !important;
-    cursor: pointer;
-    padding: 2px 6px !important;
-    line-height: 1;
-  }
-  .gbk-ang-title-row h2 {
-    margin: 0 !important;
-    font-size: 18px !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.2px;
-    color: #ffffff !important;
-  }
-  .gbk-ang-tabs {
-    display: flex;
-    justify-content: space-between;
-    gap: 4px;
-  }
-  .gbk-ang-tab {
-    flex: 1;
-    background: transparent !important;
-    border: none !important;
-    border-bottom: 3.5px solid transparent !important;
-    border-radius: 0 !important;
-    color: rgba(255,255,255,0.82) !important;
-    font-size: 12.5px !important;
-    font-weight: 600 !important;
-    padding: 10px 6px !important;
-    cursor: pointer;
-    text-align: center;
-    white-space: nowrap;
-  }
-  .gbk-ang-tab.active {
-    color: #ffffff !important;
-    border-bottom: 3.5px solid #facc15 !important;
-  }
-  .gbk-ang-body {
-    padding: 16px 14px 24px;
-  }
-  .gbk-ang-search-box {
-    background: #ffffff;
-    border-radius: 12px;
-    padding: 11px 14px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.07);
-    margin-bottom: 16px;
-  }
-  .gbk-ang-search-box input {
-    border: none !important;
-    outline: none !important;
-    box-shadow: none !important;
-    width: 100%;
-    font-size: 14px;
-    color: #1c1917;
-    background: transparent !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-  .gbk-ang-card {
-    background: #f3f2ea;
-    border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 14px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    border: 1px solid rgba(0,0,0,0.05);
-  }
-  .gbk-ang-card-top {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-  }
-  .gbk-ang-photo {
-    width: 72px;
-    height: 86px;
-    border-radius: 10px;
-    object-fit: cover;
-    background: linear-gradient(180deg, #dc2626 52%, #ffffff 52%);
-    border: 1px solid #d6d3d1;
-    flex-shrink: 0;
-  }
-  .gbk-ang-info {
-    flex: 1;
-    min-width: 0;
-  }
-  .gbk-ang-name {
-    margin: 2px 0 8px;
-    font-size: 15px;
-    font-weight: 800;
-    color: #18181b;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
-    line-height: 1.25;
-  }
-  .gbk-ang-badge {
-    display: inline-block;
-    background: #dfd0cb;
-    color: #7c2d2d;
-    font-size: 11.5px;
-    font-weight: 700;
-    padding: 5px 12px;
-    border-radius: 8px;
-    line-height: 1.35;
-  }
-  .gbk-ang-gender-pill {
-    display: inline-block;
-    margin-top: 12px;
-    background: #ffffff;
-    color: #3f3f46;
-    font-size: 12.5px;
-    font-weight: 500;
-    padding: 6px 14px;
-    border-radius: 8px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-  }
-  .gbk-ang-gender-pill strong {
-    color: #18181b;
-    font-weight: 700;
-  }
-</style>
-<script id="gbk-anggota-dir-script">
-(function() {
-  let anggotaData = [];
-  let activeTier = 'SEMUA';
-  let loaded = false;
-
-  const fallbackSample = [];
-
-  function ensureDirectoryDom() {
-    if (document.getElementById('gbk-anggota-directory')) return;
-    const container = document.createElement('div');
-    container.id = 'gbk-anggota-directory';
-    container.innerHTML = `
-      <div class="gbk-ang-shell">
-        <div class="gbk-ang-header">
-          <div class="gbk-ang-title-row">
-            <button type="button" class="gbk-ang-back" id="gbkAngBackBtn" title="Kembali">&#8592;</button>
-            <h2>Anggota Galeri Bung Karno</h2>
-          </div>
-          <div class="gbk-ang-tabs" id="gbkAngTabs">
-            <button type="button" class="gbk-ang-tab active" data-tier="SEMUA">Semua</button>
-            <button type="button" class="gbk-ang-tab" data-tier="PUSAT">Pengurus Pusat</button>
-            <button type="button" class="gbk-ang-tab" data-tier="PROVINSI">Provinsi</button>
-            <button type="button" class="gbk-ang-tab" data-tier="DESA">Wali Desa / Kab</button>
-          </div>
-        </div>
-        <div class="gbk-ang-body">
-          <div class="gbk-ang-search-box">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#57534e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <input type="text" id="gbkAngSearchInput" placeholder="Cari nama, wilayah, jabatan, atau No. KTA..." />
-          </div>
-          <div id="gbkAngCardsList"></div>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(container);
-
-    document.getElementById('gbkAngSearchInput').addEventListener('input', renderCards);
-    document.querySelectorAll('#gbkAngTabs .gbk-ang-tab').forEach(btn => {
-      btn.addEventListener('click', function() {
-        document.querySelectorAll('#gbkAngTabs .gbk-ang-tab').forEach(b => b.classList.remove('active'));
-        this.classList.add('active');
-        activeTier = this.getAttribute('data-tier') || 'SEMUA';
-        renderCards();
-      });
-    });
-    document.getElementById('gbkAngBackBtn').addEventListener('click', function() {
-      container.style.display = 'none';
-    });
-  }
-
-  async function fetchAnggota() {
-    loaded = true;
-    const token = localStorage.getItem('token') || sessionStorage.getItem('token') || '';
-    const endpoints = ['/api/v1/members/public', '/api/v1/members', '/api/members'];
-    for (const ep of endpoints) {
-      try {
-        const res = await fetch(ep, { headers: token ? { 'Authorization': 'Bearer ' + token } : {} });
-        if (!res.ok) continue;
-        const json = await res.json();
-        const list = Array.isArray(json) ? json : (json.data || json.members || json.rows || []);
-        if (list.length > 0) {
-          anggotaData = list;
-          renderCards();
-          return;
-        }
-      } catch (e) {}
-    }
-    anggotaData = fallbackSample;
-    renderCards();
-  }
-
-  function detectTier(item) {
-    const raw = String(item.tier || item.tingkat || item.position || item.jabatan || item.address || '').toUpperCase();
-    if (raw.includes('PUSAT') || raw.includes('KETUA') || raw.includes('SEKRETARIS') || raw.includes('PENGURUS')) return 'PUSAT';
-    if (raw.includes('PROVINSI') || raw.includes('DPD')) return 'PROVINSI';
-    return 'DESA';
-  }
-
-  function formatGender(g) {
-    const s = String(g || '').trim().toUpperCase();
-    if (s === 'L' || s.includes('LAKI') || s === 'MALE') return 'Laki-Laki';
-    if (s === 'P' || s.includes('PEREMPUAN') || s === 'WANITA' || s === 'FEMALE') return 'Perempuan';
-    return g || 'Laki-Laki';
-  }
-
-  function renderCards() {
-    const container = document.getElementById('gbkAngCardsList');
-    if (!container) return;
-    const q = (document.getElementById('gbkAngSearchInput')?.value || '').toLowerCase().trim();
-
-    const filtered = anggotaData.filter(m => {
-      const nama = String(m.full_name || m.name || m.nama || '').toLowerCase();
-      const wil = String(m.address || m.domisili || m.region || m.jabatan || m.position || '').toLowerCase();
-      const kta = String(m.kta_number || m.no_kta || '').toLowerCase();
-      if (nama.includes("ahmad khoirudin") || kta === "gbk-0002") return false;
-        const matchQuery = !q || nama.includes(q) || wil.includes(q) || kta.includes(q);
-      const matchTier = activeTier === 'SEMUA' || detectTier(m) === activeTier;
-      return matchQuery && matchTier;
-    });
-
-    if (filtered.length === 0) {
-      container.innerHTML = '<div style="text-align:center;padding:32px 16px;color:#57534e;font-size:14px;">Data anggota tidak ditemukan untuk kata kunci tersebut.</div>';
-      return;
-    }
-
-    const defaultAvatar = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="144" viewBox="0 0 120 144"><rect width="120" height="72" fill="#dc2626"/><rect y="72" width="120" height="72" fill="#ffffff"/><circle cx="60" cy="54" r="22" fill="#1c1917"/><path d="M26 128c0-20 15-34 34-34s34 14 34 34" fill="#1c1917"/></svg>');
-
-    container.innerHTML = filtered.map(m => {
-      const nama = (m.full_name || m.name || m.nama || 'ANGGOTA GBK').toUpperCase();
-      const wilayah = (m.address || m.domisili || m.region || m.position || m.jabatan || 'LAMPUNG TIMUR').toUpperCase();
-      const kta = m.kta_number || m.no_kta || '';
-      const badgeText = kta ? `Wilayah ${wilayah} • ${kta}` : `Wilayah ${wilayah}`;
-      const gender = formatGender(m.gender || m.jenis_kelamin);
-      const photo = m.photo_url || m.foto || defaultAvatar;
-
-      return `
-        <div class="gbk-ang-card">
-          <div class="gbk-ang-card-top">
-            <img class="gbk-ang-photo" src="${photo}" alt="${nama}" onerror="this.src='${defaultAvatar}'" />
-            <div class="gbk-ang-info">
-              <div class="gbk-ang-name">${nama}</div>
-              <div class="gbk-ang-badge">${badgeText}</div>
-            </div>
-          </div>
-          <div>
-            <span class="gbk-ang-gender-pill">Jenis Kelamin: <strong>${gender}</strong></span>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  window.openGbkAnggotaDirectory = function() {
-    ensureDirectoryDom();
-    const dir = document.getElementById('gbk-anggota-directory');
-    if (dir) {
-      dir.style.display = 'block';
-      dir.scrollTop = 0;
-    }
-    if (!loaded || anggotaData.length === 0) fetchAnggota();
-  };
-
-  document.addEventListener('click', function(ev) {
-    const page = window.location.pathname.toLowerCase();
-    if (page.includes('admin-attendance') || page.includes('admin-kta-mass-print')) return;
-
-    const target = ev.target.closest('a, button, [role="tab"], nav div, nav li, .bottom-nav div, .nav-item');
-    if (!target) return;
-
-    const label = (target.textContent || '').replace(/s+/g, ' ').trim();
-    if (/^kta$/i.test(label)) { ev.preventDefault(); ev.stopPropagation(); window.location.href = "/pages/verify-member.html"; return; } if (/^anggota$/i.test(label)) { ev.preventDefault(); ev.stopPropagation(); window.openGbkAnggotaDirectory();
-    } else if (/^(beranda|home|kantor|dokumen|profil)$/i.test(label)) {
-      const dir = document.getElementById('gbk-anggota-directory');
-      if (dir) dir.style.display = 'none';
-    }
-  }, true);
-})();
-</script>
-
+  <link href="/assets/css/style.css" rel="stylesheet" />
 </head>
 <body>
-  <div id="gbk-global-loader">
-    <div class="spinner-border" style="color: var(--gbk-maroon); width: 2.5rem; height: 2.5rem;"></div>
-    <div class="small fw-semibold text-muted">Memuat Data Keanggotaan...</div>
-  </div>
-  <div id="gbk-sidebar-container"></div>
-  <div class="gbk-main">
-    <div id="gbk-navbar-container"></div>
-    <main class="gbk-content">
-      <div class="row g-3 mb-4">
-        <div class="col-4"><div class="gbk-card gbk-stat-card p-3"><div class="small text-muted fw-semibold">Total Anggota</div><div class="h4 fw-bold mb-0" id="sum-total">0</div></div></div>
-        <div class="col-4"><div class="gbk-card gbk-stat-card gold-accent p-3"><div class="small text-muted fw-semibold">Anggota Aktif</div><div class="h4 fw-bold text-success mb-0" id="sum-active">0</div></div></div>
-        <div class="col-4"><div class="gbk-card gbk-stat-card navy-accent p-3"><div class="small text-muted fw-semibold">Non-Aktif / Pending</div><div class="h4 fw-bold text-secondary mb-0" id="sum-inactive">0</div></div></div>
+  <div class="sidebar-backdrop" id="gbkSidebarBackdrop"></div>
+
+  <div class="app-wrapper">
+    <aside class="app-sidebar" id="gbkSidebar">
+      <div class="sidebar-brand">
+        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:40px;height:40px;background:#d4af37;color:#54090b;font-weight:800;">GBK</div>
+        <div>
+          <div class="sidebar-brand-title">GALERI BUNG KARNO</div>
+          <div class="sidebar-brand-sub">Digital Management System</div>
+        </div>
       </div>
-      <div class="gbk-card p-3 mb-4">
-        <div class="row g-2 align-items-end">
-          <div class="col-md-4"><label class="form-label small fw-bold mb-1">Pencarian (Nama / No. Reg / NIK)</label><input type="text" id="filter-search" class="form-control form-control-sm" placeholder="Ketik kata kunci..." /></div>
-          <div class="col-6 col-md-2"><label class="form-label small fw-bold mb-1">Status</label><select id="filter-status" class="form-select form-select-sm"><option value="">Semua Status</option><option value="AKTIF">AKTIF</option><option value="TIDAK AKTIF">TIDAK AKTIF</option><option value="PENDING">PENDING</option><option value="DIBEKUKAN">DIBEKUKAN</option></select></div>
-          <div class="col-6 col-md-2"><label class="form-label small fw-bold mb-1">Jenis Anggota</label><select id="filter-type" class="form-select form-select-sm"><option value="">Semua Jenis</option><option value="BIASA">BIASA</option><option value="LUAR BIASA">LUAR BIASA</option><option value="KEHORMATAN">KEHORMATAN</option><option value="PENGURUS">PENGURUS</option><option value="SIMPATISAN">SIMPATISAN</option></select></div>
-          <div class="col-md-4 d-flex flex-wrap gap-2 justify-content-md-end mt-2 mt-md-0">
-            <button class="btn btn-sm gbk-btn-maroon" id="btn-add-member"><i class="fa-solid fa-user-plus me-1"></i>Tambah Anggota</button>
-            <button class="btn btn-sm btn-outline-success" id="btn-export-excel"><i class="fa-solid fa-file-excel me-1"></i>Export Excel</button>
-            <button class="btn btn-sm btn-outline-primary" id="btn-import-excel"><i class="fa-solid fa-file-import me-1"></i>Import</button>
-            <input type="file" id="input-import-excel" accept=".xlsx,.xls" class="d-none" />
+      <nav class="sidebar-menu-scroll" id="gbkSidebarMenu"></nav>
+    </aside>
+
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button class="btn btn-outline-secondary btn-sm d-lg-none" id="btnToggleSidebar"><i class="fa-solid fa-bars"></i></button>
+          <nav aria-label="breadcrumb"><ol class="breadcrumb mb-0 small" id="gbkBreadcrumb"></ol></nav>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-outline-secondary btn-sm" id="btnToggleTheme" title="Ubah Mode Terang/Gelap"><i class="fa-solid fa-moon"></i></button>
+          <div class="dropdown">
+            <button class="btn btn-sm dropdown-toggle d-flex align-items-center gap-2 border" type="button" data-bs-toggle="dropdown">
+              <i class="fa-solid fa-circle-user fs-5" style="color: var(--gbk-maroon);"></i>
+              <div class="text-start d-none d-sm-block">
+                <div class="fw-semibold small lh-1" id="topbarUserName">Memuat...</div>
+                <span class="badge bg-warning text-dark" style="font-size: 0.65rem;" id="topbarUserRole">ROLE</span>
+              </div>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+              <li><a class="dropdown-item small" href="#" data-bs-toggle="modal" data-bs-target="#modalChangePassword"><i class="fa-solid fa-key me-2 text-warning"></i>Ganti Kata Sandi</a></li>
+              <li><hr class="dropdown-divider" /></li>
+              <li><a class="dropdown-item small text-danger fw-semibold" href="#" id="btnLogoutApp"><i class="fa-solid fa-right-from-bracket me-2"></i>Keluar Sistem</a></li>
+            </ul>
           </div>
         </div>
-      </div>
-      <div class="gbk-card p-3">
-        <div class="table-responsive">
-          <table class="table table-hover align-middle small mb-0">
-            <thead class="table-light">
-              <tr><th>No. Registrasi</th><th>Nama Lengkap</th><th>NIK</th><th>No. WhatsApp</th><th>Jenis</th><th>Status</th><th>Tgl Bergabung</th><th class="text-end">Aksi</th></tr>
-            </thead>
-            <tbody id="members-tbody"><tr><td colspan="8" class="text-center py-4 text-muted">Memuat data anggota...</td></tr></tbody>
-          </table>
+      </header>
+
+      <main class="app-content">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+          <div>
+            <h1 class="h4 fw-bold mb-1">Manajemen Data Anggota</h1>
+            <p class="text-muted small mb-0">Pengelolaan basis data anggota terpusat (25 atribut lengkap, validasi NIK, & ekspor/impor Excel).</p>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-outline-success btn-sm" id="btnExportExcel">
+              <i class="fa-solid fa-file-excel me-1"></i>Export Excel
+            </button>
+            <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalImportExcel">
+              <i class="fa-solid fa-file-import me-1"></i>Import Excel
+            </button>
+            <button class="btn gbk-btn-primary btn-sm" id="btnOpenAddMember">
+              <i class="fa-solid fa-user-plus me-1"></i>Tambah Anggota Baru
+            </button>
+          </div>
         </div>
-        <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top small">
-          <div id="pagination-info" class="text-muted">Menampilkan 0 data</div>
-          <div class="btn-group btn-group-sm" id="pagination-controls"></div>
+
+        <!-- Bar Pencarian & Filter -->
+        <div class="gbk-card p-3 mb-3">
+          <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold mb-1">Pencarian (Nama / No. Reg / NIK)</label>
+              <input type="text" id="filterSearch" class="form-control form-control-sm" placeholder="Ketik kata kunci pencarian..." />
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-semibold mb-1">Status</label>
+              <select id="filterStatus" class="form-select form-select-sm">
+                <option value="">Semua Status</option>
+                <option value="active">Aktif</option>
+                <option value="inactive">Tidak Aktif</option>
+                <option value="pending">Menunggu Verifikasi</option>
+                <option value="suspended">Ditangguhkan</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-semibold mb-1">Jenis Anggota</label>
+              <select id="filterType" class="form-select form-select-sm">
+                <option value="">Semua Jenis</option>
+                <option value="Anggota Biasa">Anggota Biasa</option>
+                <option value="Anggota Luar Biasa">Anggota Luar Biasa</option>
+                <option value="Anggota Kehormatan">Anggota Kehormatan</option>
+                <option value="Pengurus">Pengurus</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-semibold mb-1">Dari Tanggal Gabung</label>
+              <input type="date" id="filterDateFrom" class="form-control form-control-sm" />
+            </div>
+            <div class="col-6 col-md-2 d-flex gap-1">
+              <button id="btnApplyFilter" class="btn gbk-btn-primary btn-sm w-100"><i class="fa-solid fa-filter me-1"></i>Filter</button>
+              <button id="btnResetFilter" class="btn btn-outline-secondary btn-sm" title="Reset Filter"><i class="fa-solid fa-rotate-left"></i></button>
+            </div>
+          </div>
         </div>
-      </div>
-    </main>
+
+        <!-- Tabel Data Anggota -->
+        <div class="gbk-card gbk-card-accent p-3">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+              <thead>
+                <tr>
+                  <th>No. Registrasi</th>
+                  <th>Nama Lengkap</th>
+                  <th>NIK</th>
+                  <th>WhatsApp</th>
+                  <th>Jenis Anggota</th>
+                  <th>Tgl Bergabung</th>
+                  <th>Status</th>
+                  <th class="text-end">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyMembers">
+                <tr><td colspan="8" class="text-center py-4 text-muted">Memuat data anggota...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-2 border-top gap-2">
+            <div class="small text-muted" id="paginationInfo">Menampilkan 0 data</div>
+            <nav><ul class="pagination pagination-sm mb-0" id="paginationControls"></ul></nav>
+          </div>
+        </div>
+      </main>
+    </div>
   </div>
 
-  <div class="modal fade" id="memberModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl">
+  <!-- Modal Formulir 25 Field Tambah / Edit Anggota -->
+  <div class="modal fade" id="modalMemberForm" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
       <div class="modal-content">
-        <div class="modal-header" style="background-color: var(--gbk-maroon); color: #fff;">
-          <h5 class="modal-title h6 fw-bold" id="memberModalTitle">Formulir Pendaftaran Anggota Baru</h5>
+        <div class="modal-header text-white" style="background-color: var(--gbk-maroon);">
+          <h5 class="modal-title fs-6" id="modalMemberTitle"><i class="fa-solid fa-user-plus me-2"></i>Formulir Pendaftaran Anggota (25 Field)</h5>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
-        <form id="member-form" enctype="multipart/form-data">
+        <form id="formMember25" enctype="multipart/form-data">
+          <input type="hidden" id="memberId" />
           <div class="modal-body">
-            <input type="hidden" id="member-id" />
             <div class="row g-3">
-              <div class="col-md-3 text-center border-end">
-                <label class="form-label small fw-bold d-block">25. Pas Foto Ukuran 3x4</label>
-                <div class="photo-3x4-preview mx-auto mb-2" id="photo-preview-box"><span class="text-muted small">Pratinjau 3x4</span></div>
-                <input type="file" class="form-control form-control-sm" id="field-photo" name="photo" accept="image/jpeg,image/png,image/webp" />
-                <small class="text-muted d-block mt-1" style="font-size:0.72rem;">JPG/PNG, rasio 3x4, maks. 5MB</small>
+              <!-- Bagian A: Identitas Keanggotaan & Pribadi -->
+              <div class="col-12"><h6 class="fw-bold border-bottom pb-1 text-uppercase small" style="color:var(--gbk-maroon);">A. Identitas Pribadi & Keanggotaan</h6></div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">1. Nomor Registrasi Otomatis *</label>
+                <input type="text" id="f_registration_number" name="registration_number" class="form-control form-control-sm fw-bold" required />
               </div>
-              <div class="col-md-9">
-                <h6 class="fw-bold text-danger border-bottom pb-1 mb-2 small">A. IDENTITAS PRIBADI & KEANGGOTAAN</h6>
-                <div class="row g-2 mb-3">
-                  <div class="col-md-4"><label class="form-label small fw-semibold mb-0">1. Nomor Registrasi *</label><input type="text" class="form-control form-control-sm fw-bold" id="field-registration_number" name="registration_number" required /></div>
-                  <div class="col-md-8"><label class="form-label small fw-semibold mb-0">2. Nama Lengkap (Sesuai KTP) *</label><input type="text" class="form-control form-control-sm" id="field-full_name" name="full_name" required /></div>
-                  <div class="col-md-4"><label class="form-label small fw-semibold mb-0">3. NIK (16 Digit) *</label><input type="text" class="form-control form-control-sm" id="field-nik" name="nik" maxlength="16" pattern="\d{16}" required /></div>
-                  <div class="col-md-4"><label class="form-label small fw-semibold mb-0">4. Jenis Kelamin *</label><select class="form-select form-select-sm" id="field-gender" name="gender" required><option value="LAKI-LAKI">LAKI-LAKI</option><option value="PEREMPUAN">PEREMPUAN</option></select></div>
-                  <div class="col-md-4"><label class="form-label small fw-semibold mb-0">9. Kewarganegaraan *</label><input type="text" class="form-control form-control-sm" id="field-nationality" name="nationality" value="Indonesia" required /></div>
-                  <div class="col-md-4"><label class="form-label small fw-semibold mb-0">5. Tempat Lahir *</label><input type="text" class="form-control form-control-sm" id="field-birth_place" name="birth_place" required /></div>
-                  <div class="col-md-4"><label class="form-label small fw-semibold mb-0">6. Tanggal Lahir *</label><input type="date" class="form-control form-control-sm" id="field-birth_date" name="birth_date" required /></div>
-                  <div class="col-md-2"><label class="form-label small fw-semibold mb-0">7. Status Kawin *</label><select class="form-select form-select-sm" id="field-marital_status" name="marital_status" required><option value="BELUM KAWIN">BELUM KAWIN</option><option value="KAWIN">KAWIN</option><option value="CERAI HIDUP">CERAI HIDUP</option><option value="CERAI MATI">CERAI MATI</option></select></div>
-                  <div class="col-md-2"><label class="form-label small fw-semibold mb-0">8. Tanggungan</label><input type="number" class="form-control form-control-sm" id="field-dependents_count" name="dependents_count" min="0" value="0" /></div>
-                </div>
-                <h6 class="fw-bold text-danger border-bottom pb-1 mb-2 small">B. KONTAK & DOMISILI</h6>
-                <div class="row g-2 mb-3">
-                  <div class="col-md-12"><label class="form-label small fw-semibold mb-0">10. Alamat Lengkap *</label><textarea class="form-control form-control-sm" id="field-full_address" name="full_address" rows="2" required></textarea></div>
-                  <div class="col-md-6"><label class="form-label small fw-semibold mb-0">11. Nomor WhatsApp / HP *</label><input type="text" class="form-control form-control-sm" id="field-phone_whatsapp" name="phone_whatsapp" required /></div>
-                  <div class="col-md-6"><label class="form-label small fw-semibold mb-0">12. Email</label><input type="email" class="form-control form-control-sm" id="field-email" name="email" /></div>
-                </div>
-                <h6 class="fw-bold text-danger border-bottom pb-1 mb-2 small">C. PENDIDIKAN & PEKERJAAN</h6>
-                <div class="row g-2 mb-3">
-                  <div class="col-md-3"><label class="form-label small fw-semibold mb-0">13. Pendidikan</label><select class="form-select form-select-sm" id="field-last_education" name="last_education"><option value="">- Pilih -</option><option value="SD">SD</option><option value="SMP">SMP</option><option value="SMA/SMK">SMA/SMK</option><option value="D3">D3</option><option value="S1">S1</option><option value="S2">S2</option><option value="S3">S3</option></select></div>
-                  <div class="col-md-3"><label class="form-label small fw-semibold mb-0">14. Profesi</label><input type="text" class="form-control form-control-sm" id="field-occupation" name="occupation" /></div>
-                  <div class="col-md-3"><label class="form-label small fw-semibold mb-0">15. Instansi</label><input type="text" class="form-control form-control-sm" id="field-institution_company" name="institution_company" /></div>
-                  <div class="col-md-3"><label class="form-label small fw-semibold mb-0">16. Jabatan</label><input type="text" class="form-control form-control-sm" id="field-position_title" name="position_title" /></div>
-                </div>
-                <h6 class="fw-bold text-danger border-bottom pb-1 mb-2 small">D. DATA REKENING BANK</h6>
-                <div class="row g-2 mb-3">
-                  <div class="col-md-3"><label class="form-label small fw-semibold mb-0">17. Nama Bank</label><input type="text" class="form-control form-control-sm" id="field-bank_name" name="bank_name" /></div>
-                  <div class="col-md-3"><label class="form-label small fw-semibold mb-0">18. No. Rekening</label><input type="text" class="form-control form-control-sm" id="field-bank_account_number" name="bank_account_number" /></div>
-                  <div class="col-md-3"><label class="form-label small fw-semibold mb-0">19. Atas Nama</label><input type="text" class="form-control form-control-sm" id="field-bank_account_holder" name="bank_account_holder" /></div>
-                  <div class="col-md-3"><label class="form-label small fw-semibold mb-0">20. Cabang Bank</label><input type="text" class="form-control form-control-sm" id="field-bank_branch" name="bank_branch" /></div>
-                </div>
-                <h6 class="fw-bold text-danger border-bottom pb-1 mb-2 small">E. STATUS KEANGGOTAAN ORGANISASI</h6>
-                <div class="row g-2">
-                  <div class="col-md-4"><label class="form-label small fw-semibold mb-0">21. Jenis Keanggotaan *</label><select class="form-select form-select-sm" id="field-membership_type" name="membership_type" required><option value="BIASA">BIASA</option><option value="LUAR BIASA">LUAR BIASA</option><option value="KEHORMATAN">KEHORMATAN</option><option value="PENGURUS">PENGURUS</option><option value="SIMPATISAN">SIMPATISAN</option></select></div>
-                  <div class="col-md-4"><label class="form-label small fw-semibold mb-0">22. Status *</label><select class="form-select form-select-sm" id="field-membership_status" name="membership_status" required><option value="AKTIF">AKTIF</option><option value="TIDAK AKTIF">TIDAK AKTIF</option><option value="PENDING">PENDING</option><option value="DIBEKUKAN">DIBEKUKAN</option></select></div>
-                  <div class="col-md-4"><label class="form-label small fw-semibold mb-0">23. Tgl Bergabung *</label><input type="date" class="form-control form-control-sm" id="field-join_date" name="join_date" required /></div>
-                  <div class="col-md-12"><label class="form-label small fw-semibold mb-0">24. Catatan Khusus</label><textarea class="form-control form-control-sm" id="field-special_notes" name="special_notes" rows="2"></textarea></div>
-                </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">2. Nama Lengkap *</label>
+                <input type="text" id="f_full_name" name="full_name" class="form-control form-control-sm" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">3. NIK (16 Digit) *</label>
+                <input type="text" id="f_nik" name="nik" maxlength="16" pattern="\d{16}" class="form-control form-control-sm" placeholder="16 digit angka sesuai KTP" required />
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">4. Jenis Kelamin *</label>
+                <select id="f_gender" name="gender" class="form-select form-select-sm" required>
+                  <option value="Laki-laki">Laki-laki</option>
+                  <option value="Perempuan">Perempuan</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">5. Tempat Lahir *</label>
+                <input type="text" id="f_birth_place" name="birth_place" class="form-control form-control-sm" required />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">6. Tanggal Lahir *</label>
+                <input type="date" id="f_birth_date" name="birth_date" class="form-control form-control-sm" required />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">7. Status Perkawinan</label>
+                <select id="f_marital_status" name="marital_status" class="form-select form-select-sm">
+                  <option value="Belum Kawin">Belum Kawin</option>
+                  <option value="Kawin">Kawin</option>
+                  <option value="Cerai Hidup">Cerai Hidup</option>
+                  <option value="Cerai Mati">Cerai Mati</option>
+                </select>
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">8. Jumlah Tanggungan</label>
+                <input type="number" id="f_dependents_count" name="dependents_count" min="0" value="0" class="form-control form-control-sm" />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">9. Kewarganegaraan</label>
+                <input type="text" id="f_nationality" name="nationality" value="Indonesia" class="form-control form-control-sm" />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">11. Nomor WhatsApp / HP *</label>
+                <input type="text" id="f_phone_whatsapp" name="phone_whatsapp" placeholder="08xxxxxxxxxx" class="form-control form-control-sm" required />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">12. Email</label>
+                <input type="email" id="f_email" name="email" class="form-control form-control-sm" />
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small fw-semibold">10. Alamat Lengkap *</label>
+                <textarea id="f_address" name="address" rows="2" class="form-control form-control-sm" required></textarea>
+              </div>
+
+              <!-- Bagian B: Pendidikan & Pekerjaan -->
+              <div class="col-12 mt-3"><h6 class="fw-bold border-bottom pb-1 text-uppercase small" style="color:var(--gbk-maroon);">B. Pendidikan & Pekerjaan</h6></div>
+
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">13. Pendidikan Terakhir</label>
+                <select id="f_last_education" name="last_education" class="form-select form-select-sm">
+                  <option value="">-- Pilih --</option>
+                  <option value="SD/Sederajat">SD/Sederajat</option>
+                  <option value="SMP/Sederajat">SMP/Sederajat</option>
+                  <option value="SMA/SMK/Sederajat">SMA/SMK/Sederajat</option>
+                  <option value="D1/D2/D3">D1/D2/D3</option>
+                  <option value="D4/S1">D4/S1</option>
+                  <option value="S2">S2</option>
+                  <option value="S3">S3</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">14. Profesi / Pekerjaan</label>
+                <input type="text" id="f_profession" name="profession" class="form-control form-control-sm" />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">15. Instansi / Perusahaan</label>
+                <input type="text" id="f_institution" name="institution" class="form-control form-control-sm" />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">16. Jabatan / Posisi</label>
+                <input type="text" id="f_position" name="position" class="form-control form-control-sm" />
+              </div>
+
+              <!-- Bagian C: Data Rekening Bank -->
+              <div class="col-12 mt-3"><h6 class="fw-bold border-bottom pb-1 text-uppercase small" style="color:var(--gbk-maroon);">C. Informasi Rekening Bank</h6></div>
+
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">17. Nama Bank</label>
+                <input type="text" id="f_bank_name" name="bank_name" placeholder="BRI / BNI / Mandiri / BCA" class="form-control form-control-sm" />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">18. Nomor Rekening</label>
+                <input type="text" id="f_bank_account_number" name="bank_account_number" class="form-control form-control-sm" />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">19. Atas Nama Rekening</label>
+                <input type="text" id="f_bank_account_holder" name="bank_account_holder" class="form-control form-control-sm" />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">20. Cabang Bank</label>
+                <input type="text" id="f_bank_branch" name="bank_branch" class="form-control form-control-sm" />
+              </div>
+
+              <!-- Bagian D: Status Organisasi & Pas Foto 3x4 -->
+              <div class="col-12 mt-3"><h6 class="fw-bold border-bottom pb-1 text-uppercase small" style="color:var(--gbk-maroon);">D. Status Organisasi & Pas Foto 3×4</h6></div>
+
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">21. Jenis Keanggotaan</label>
+                <select id="f_membership_type" name="membership_type" class="form-select form-select-sm">
+                  <option value="Anggota Biasa">Anggota Biasa</option>
+                  <option value="Anggota Luar Biasa">Anggota Luar Biasa</option>
+                  <option value="Anggota Kehormatan">Anggota Kehormatan</option>
+                  <option value="Pengurus">Pengurus</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">22. Status Keanggotaan</label>
+                <select id="f_status" name="status" class="form-select form-select-sm">
+                  <option value="active">Aktif</option>
+                  <option value="inactive">Tidak Aktif</option>
+                  <option value="pending">Menunggu Verifikasi</option>
+                  <option value="suspended">Ditangguhkan</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">23. Tanggal Bergabung *</label>
+                <input type="date" id="f_joined_date" name="joined_date" class="form-control form-control-sm" required />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">25. Pas Foto Ukuran 3×4 (JPG/PNG)</label>
+                <input type="file" id="f_photo" name="photo" accept="image/jpeg,image/png,image/webp" class="form-control form-control-sm" />
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small fw-semibold">24. Catatan Khusus</label>
+                <textarea id="f_special_notes" name="special_notes" rows="2" class="form-control form-control-sm"></textarea>
               </div>
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Batal</button>
-            <button type="submit" class="btn btn-sm gbk-btn-maroon" id="btn-save-member"><i class="fa-solid fa-floppy-disk me-1"></i>Simpan Data Anggota</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" id="btnSaveMember" class="btn gbk-btn-primary btn-sm"><i class="fa-solid fa-floppy-disk me-1"></i>Simpan Data Anggota</button>
           </div>
-        
-      <!-- PANEL PRATINJAU DOKUMEN ADMINISTRASI (KTP, NPWP, KK, BUKU REKENING) -->
-      <div id="adminMemberDocsPanel" class="mt-3 pt-3 border-top" style="display:none;">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <h6 class="fw-bold text-danger mb-0" style="font-size:0.85rem;">
-            F. DOKUMEN ADMINISTRASI TERUNGGAH (KTP, NPWP, KK & BUKU REKENING)
-          </h6>
-          <span class="badge bg-light text-dark border" style="font-size:0.7rem;">Sinkron Portal Anggota</span>
-        </div>
-        <div class="row g-2" id="adminMemberDocsGrid"></div>
+        </form>
       </div>
-    
-</form>
+    </div>
+  </div>
+
+  <!-- Modal Import Excel -->
+  <div class="modal fade" id="modalImportExcel" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header text-white" style="background-color: var(--gbk-navy);">
+          <h5 class="modal-title fs-6"><i class="fa-solid fa-file-excel me-2 text-warning"></i>Import Data Anggota dari Excel</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="formImportExcel">
+          <div class="modal-body">
+            <p class="small text-muted">Gunakan format kolom sesuai hasil <strong>Export Excel</strong> (wajib memuat kolom <code>Nama Lengkap</code> dan <code>NIK</code> 16 digit). Sistem otomatis melewati NIK yang sudah terdaftar.</p>
+            <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" class="form-control form-control-sm" required />
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+            <button type="submit" class="btn gbk-btn-gold btn-sm">Mulai Impor</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Ganti Kata Sandi (Shared Layout) -->
+  <div class="modal fade" id="modalChangePassword" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header text-white" style="background-color: var(--gbk-maroon);">
+          <h5 class="modal-title fs-6"><i class="fa-solid fa-key me-2"></i>Ubah Kata Sandi Akun</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="formChangePassword">
+          <div class="modal-body">
+            <div class="mb-3"><label class="form-label small fw-semibold">Kata Sandi Saat Ini</label><input type="password" id="cpCurrentPassword" class="form-control" required /></div>
+            <div class="mb-3"><label class="form-label small fw-semibold">Kata Sandi Baru</label><input type="password" id="cpNewPassword" class="form-control" required /></div>
+            <div class="mb-2"><label class="form-label small fw-semibold">Konfirmasi Kata Sandi Baru</label><input type="password" id="cpConfirmPassword" class="form-control" required /></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn gbk-btn-primary btn-sm">Simpan Perubahan</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
@@ -603,347 +354,6 @@ window.addEventListener('DOMContentLoaded', function() {
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="/assets/js/api.js"></script>
   <script src="/assets/js/layout.js"></script>
-  <script>
-    let currentPage = 1;
-    let memberModalInstance = null;
-    document.addEventListener('DOMContentLoaded', async () => {
-      const user = await GBK_LAYOUT.init('members', 'Manajemen Data Anggota', ['Keanggotaan', 'Data Anggota']);
-      if (!user) return;
-      memberModalInstance = new bootstrap.Modal(document.getElementById('memberModal'));
-      await loadMembers();
-      if (new URLSearchParams(window.location.search).get('action') === 'create') openCreateModal();
-
-      document.getElementById('field-photo').addEventListener('change', function () {
-        if (!this.files[0]) return;
-        const reader = new FileReader();
-        reader.onload = (e) => { document.getElementById('photo-preview-box').innerHTML = `<img src="${e.target.result}" alt="Pas Foto 3x4" />`; };
-        reader.readAsDataURL(this.files[0]);
-      });
-      document.getElementById('btn-add-member').addEventListener('click', openCreateModal);
-
-      let searchTimer;
-      document.getElementById('filter-search').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { currentPage = 1; loadMembers(); }, 350); });
-      document.getElementById('filter-status').addEventListener('change', () => { currentPage = 1; loadMembers(); });
-      document.getElementById('filter-type').addEventListener('change', () => { currentPage = 1; loadMembers(); });
-
-      document.getElementById('member-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const memberId = document.getElementById('member-id').value;
-        const formData = new FormData(e.target);
-        const btn = document.getElementById('btn-save-member');
-        btn.disabled = true;
-        try {
-          const res = await GBK_API.request(memberId ? `/members/${memberId}` : '/members', { method: memberId ? 'PUT' : 'POST', body: formData });
-          memberModalInstance.hide();
-          await Swal.fire('Berhasil', res.message, 'success');
-          await loadMembers();
-        } catch (err) { Swal.fire('Gagal Menyimpan', err.message, 'error'); } finally { btn.disabled = false; }
-      });
-
-      document.getElementById('btn-export-excel').addEventListener('click', async () => {
-        try {
-          const response = await fetch('/api/v1/members/export/excel', { headers: { Authorization: `Bearer ${GBK_API.getToken()}` } });
-          if (!response.ok) throw new Error('Gagal mengunduh file Excel.');
-          const blob = await response.blob();
-          const url = window.URL.createObjectURL(blob);
-          const a = document.createElement('a'); a.href = url; a.download = 'Data_Anggota_Galeri_Bung_Karno.xlsx'; a.click();
-        } catch (err) { Swal.fire('Error', err.message, 'error'); }
-      });
-
-      const importInput = document.getElementById('input-import-excel');
-      document.getElementById('btn-import-excel').addEventListener('click', () => importInput.click());
-      importInput.addEventListener('change', async function () {
-        if (!this.files[0]) return;
-        const formData = new FormData(); formData.append('file', this.files[0]);
-        try {
-          const res = await GBK_API.request('/members/import/excel', { method: 'POST', body: formData });
-          Swal.fire('Impor Selesai', res.message, 'success');
-          loadMembers();
-        } catch (err) { Swal.fire('Gagal Impor', err.message, 'error'); }
-        this.value = '';
-      });
-    });
-
-    async function loadMembers() {
-      const query = new URLSearchParams({
-        page: currentPage, limit: 15,
-        search: document.getElementById('filter-search').value,
-        status: document.getElementById('filter-status').value,
-        type: document.getElementById('filter-type').value
-      });
-      const tbody = document.getElementById('members-tbody');
-      try {
-        const res = await GBK_API.request(`/members?${query.toString()}`);
-        document.getElementById('sum-total').textContent = res.summary.total;
-        document.getElementById('sum-active').textContent = res.summary.active;
-        document.getElementById('sum-inactive').textContent = res.summary.inactive;
-        if (!res.data.length) {
-          tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">Belum ada data anggota.</td></tr>';
-          document.getElementById('pagination-info').textContent = 'Menampilkan 0 data';
-          document.getElementById('pagination-controls').innerHTML = '';
-          return;
-        }
-        tbody.innerHTML = res.data.map((m) => {
-          const badgeClass = m.membership_status === 'AKTIF' ? 'bg-success' : (m.membership_status === 'PENDING' ? 'bg-warning text-dark' : 'bg-secondary');
-          return `<tr>
-            <td class="fw-bold text-danger">${m.registration_number}</td>
-            <td class="fw-semibold">${m.full_name}</td>
-            <td><code>${m.nik}</code></td>
-            <td>${m.phone_whatsapp}</td>
-            <td><span class="badge bg-light text-dark border">${m.membership_type}</span></td>
-            <td><span class="badge ${badgeClass}">${m.membership_status}</span></td>
-            <td>${m.join_date}</td>
-            <td class="text-end text-nowrap">
-              <a href="/pages/member-profile.html?id=${m.id}" class="btn btn-outline-dark btn-sm" title="Profil"><i class="fa-solid fa-id-badge"></i></a>
-              <button class="btn btn-outline-primary btn-sm" onclick="openEditModal('${m.id}')" title="Edit"><i class="fa-solid fa-pen"></i></button>
-              <button class="btn btn-outline-danger btn-sm" onclick="deleteMember('${m.id}', '${m.full_name}')" title="Hapus"><i class="fa-solid fa-trash"></i></button>
-            </td>
-          </tr>`;
-        }).join('');
-        const { page, total_pages, total } = res.pagination;
-        document.getElementById('pagination-info').textContent = `Halaman ${page} dari ${total_pages} (Total ${total} anggota)`;
-        let pagHtml = '';
-        if (page > 1) pagHtml += `<button class="btn btn-outline-secondary" onclick="changePage(${page - 1})">&laquo; Prev</button>`;
-        if (page < total_pages) pagHtml += `<button class="btn btn-outline-secondary" onclick="changePage(${page + 1})">Next &raquo;</button>`;
-        document.getElementById('pagination-controls').innerHTML = pagHtml;
-      } catch (err) { tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger">${err.message}</td></tr>`; }
-    }
-
-    function changePage(p) { currentPage = p; loadMembers(); }
-
-    async function openCreateModal() {
-      document.getElementById('member-form').reset();
-      document.getElementById('member-id').value = '';
-      document.getElementById('memberModalTitle').textContent = 'Formulir Pendaftaran Anggota Baru (25 Field)';
-      document.getElementById('photo-preview-box').innerHTML = '<span class="text-muted small">Pratinjau 3x4</span>';
-      document.getElementById('field-join_date').value = new Date().toISOString().split('T')[0];
-      try {
-        const res = await GBK_API.request('/members/next-number');
-        document.getElementById('field-registration_number').value = res.data.registration_number;
-      } catch {}
-      memberModalInstance.show();
-    }
-
-    async function openEditModal(id) {
-      try {
-        const res = await GBK_API.request(`/members/${id}`);
-        const m = res.data;
-        document.getElementById('member-id').value = m.id;
-        document.getElementById('memberModalTitle').textContent = `Edit Data Anggota – ${m.registration_number}`;
-        ['registration_number', 'full_name', 'nik', 'gender', 'birth_place', 'birth_date', 'marital_status', 'dependents_count', 'nationality', 'full_address', 'phone_whatsapp', 'email', 'last_education', 'occupation', 'institution_company', 'position_title', 'bank_name', 'bank_account_number', 'bank_account_holder', 'bank_branch', 'membership_type', 'membership_status', 'join_date', 'special_notes'].forEach((f) => {
-          const el = document.getElementById(`field-${f}`);
-          if (el) el.value = m[f] !== null && m[f] !== undefined ? m[f] : '';
-        });
-        document.getElementById('photo-preview-box').innerHTML = m.photo_path ? `<img src="/api/v1/members/${m.id}/photo?t=${Date.now()}" alt="Foto" />` : '<span class="text-muted small">Belum ada foto</span>';
-        memberModalInstance.show();
-      } catch (err) { Swal.fire('Error', err.message, 'error'); }
-    }
-
-    async function deleteMember(id, name) {
-      const confirm = await Swal.fire({ title: 'Hapus Data Anggota?', text: `Data "${name}" akan dihapus permanen.`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#800000', confirmButtonText: 'Ya, Hapus', cancelButtonText: 'Batal' });
-      if (confirm.isConfirmed) {
-        try { const res = await GBK_API.request(`/members/${id}`, { method: 'DELETE' }); Swal.fire('Terhapus', res.message, 'success'); loadMembers(); } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
-      }
-    }
-  </script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
-      });
-    }
-  </script>
-
-<script id="gbk-admin-docs-preview">
-(function initAdminMemberDocsPreview() {
-  const DOC_LABELS = [
-    { key: 'ktp', label: '1. KTP' },
-    { key: 'npwp', label: '2. NPWP' },
-    { key: 'kk', label: '3. Kartu Keluarga (KK)' },
-    { key: 'buku_rekening', label: '4. Buku Rekening' }
-  ];
-
-  async function loadDocsForMember(memberId) {
-    const panel = document.getElementById('adminMemberDocsPanel');
-    const grid = document.getElementById('adminMemberDocsGrid');
-    if (!panel || !grid) return;
-
-    if (!memberId) {
-      panel.style.display = 'none';
-      return;
-    }
-
-    panel.style.display = 'block';
-    grid.innerHTML = '<div class="col-12 small text-muted">Memeriksa berkas dokumen anggota...</div>';
-
-    try {
-      const token = localStorage.getItem('gbk_token') || localStorage.getItem('token') || '';
-      const res = await fetch('/api/v1/member-portal/admin-docs/' + encodeURIComponent(memberId), {
-        headers: token ? { 'Authorization': 'Bearer ' + token } : {}
-      });
-      const json = await res.json();
-      const docs = (json && json.data) ? json.data : {};
-
-      grid.innerHTML = DOC_LABELS.map(item => {
-        const url = docs[item.key];
-        if (!url) {
-          return '<div class="col-6 col-md-3">' +
-            '<div class="border rounded p-2 bg-light text-center h-100">' +
-              '<div class="fw-semibold small text-dark mb-1">' + item.label + '</div>' +
-              '<span class="badge bg-secondary" style="font-size:0.65rem;">Belum Diunggah</span>' +
-            '</div>' +
-          '</div>';
-        }
-        const isPdf = url.toLowerCase().includes('.pdf');
-        const previewBody = isPdf
-          ? '<div class="py-3 text-danger fw-semibold small"><i class="bi bi-file-earmark-pdf-fill fs-4 d-block"></i>Berkas PDF</div>'
-          : '<img src="' + url + '" alt="' + item.label + '" class="rounded border mb-1" style="width:100%;height:88px;object-fit:cover;">';
-
-        return '<div class="col-6 col-md-3">' +
-          '<div class="border rounded p-2 bg-white text-center h-100 shadow-sm">' +
-            '<div class="fw-semibold small text-dark mb-1">' + item.label + '</div>' +
-            previewBody +
-            '<a href="' + url + '" target="_blank" rel="noopener" class="btn btn-outline-danger btn-sm w-100 py-0 mt-1" style="font-size:0.72rem;">Lihat Penuh</a>' +
-          '</div>' +
-        '</div>';
-      }).join('');
-    } catch (e) {
-      grid.innerHTML = '<div class="col-12 small text-danger">Gagal memuat pratinjau dokumen.</div>';
-    }
-  }
-
-  // Pantau perubahan input hidden ID anggota saat tombol Edit / Detail diklik
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('button, a');
-    if (!btn) return;
-    setTimeout(() => {
-      const idInput = document.querySelector('form input[name="id"], #memberId, #member_id, input[id*="memberId" i]');
-      const val = idInput && idInput.value ? idInput.value.trim() : '';
-      loadDocsForMember(val);
-    }, 180);
-  });
-})();
-</script>
-
-
-<script id="gbk-all-portals-sidebar">
-(function() {
-  const portals = [
-    { label: 'Portal Anggota & Pengurus', href: '/pages/member-portal.html' },
-    { label: 'Pos Absensi & Scan QR', href: '/pages/admin-attendance.html' },
-    { label: 'Cetak Massal KTA (A4)', href: '/pages/admin-kta-mass-print.html' },
-    { label: 'Cetak Laporan Bulanan', href: '/pages/admin-dashboard.html?action=cetak-laporan', isMonthlyReport: true },
-    { label: 'Beranda Utama Web', href: '/' }
-  ];
-
-  function triggerMonthlyReport() {
-    const btns = Array.from(document.querySelectorAll('button, a'));
-    const reportBtn = btns.find(b =>
-      !b.closest('#gbk-injected-portal-list') &&
-      b.textContent &&
-      b.textContent.replace(/\s+/g, ' ').trim().toLowerCase().includes('cetak laporan bulanan')
-    );
-    if (reportBtn) {
-      reportBtn.click();
-      return true;
-    }
-    return false;
-  }
-
-  function mountSidebarPortals() {
-    if (document.getElementById('gbk-injected-portal-list')) return;
-    const candidates = Array.from(document.querySelectorAll('a, button, div, li'));
-    const targetBtn = candidates.find(el =>
-      el.children.length <= 3 &&
-      el.textContent &&
-      el.textContent.replace(/\s+/g, ' ').trim().toLowerCase() === 'verifikasi kta publik'
-    );
-    if (!targetBtn || !targetBtn.parentElement) return;
-
-    const wrap = document.createElement('div');
-    wrap.id = 'gbk-injected-portal-list';
-    wrap.style.display = 'flex';
-    wrap.style.flexDirection = 'column';
-    wrap.style.gap = '8px';
-    wrap.style.marginTop = '8px';
-
-    portals.forEach(p => {
-      const link = document.createElement('a');
-      link.href = p.href;
-      if (!p.isMonthlyReport) link.target = '_blank';
-      link.className = targetBtn.className || '';
-      link.style.cssText = targetBtn.style.cssText || '';
-      link.style.display = 'flex';
-      link.style.alignItems = 'center';
-      link.style.gap = '10px';
-      link.style.textDecoration = 'none';
-      link.style.cursor = 'pointer';
-
-      const iconSvg = p.isMonthlyReport
-        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>'
-        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>';
-
-      link.innerHTML = iconSvg + '<span>' + p.label + '</span>';
-
-      if (p.isMonthlyReport) {
-        link.addEventListener('click', function(e) {
-          if (triggerMonthlyReport()) {
-            e.preventDefault();
-          }
-        });
-      }
-
-      wrap.appendChild(link);
-    });
-
-    targetBtn.insertAdjacentElement('afterend', wrap);
-  }
-
-  function checkAutoPrintParam() {
-    if (window.location.search.includes('action=cetak-laporan')) {
-      setTimeout(() => {
-        if (triggerMonthlyReport()) {
-          window.history.replaceState({}, document.title, window.location.pathname);
-        }
-      }, 600);
-    }
-  }
-
-  const obs = new MutationObserver(mountSidebarPortals);
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      mountSidebarPortals();
-      checkAutoPrintParam();
-    });
-  } else {
-    mountSidebarPortals();
-    checkAutoPrintParam();
-  }
-})();
-</script>
-
-<script id="gbk-hide-top-monthly-btn">
-(function() {
-  function hideTopReportButton() {
-    const btns = Array.from(document.querySelectorAll('button, a'));
-    btns.forEach(b => {
-      if (b.closest('#gbk-injected-portal-list')) return;
-      const txt = (b.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
-      if (txt === 'cetak laporan bulanan') {
-        b.style.setProperty('display', 'none', 'important');
-      }
-    });
-  }
-  const obs = new MutationObserver(hideTopReportButton);
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', hideTopReportButton);
-  } else {
-    hideTopReportButton();
-  }
-})();
-</script>
+  <script src="/assets/js/members.js"></script>
 </body>
 </html>
-
