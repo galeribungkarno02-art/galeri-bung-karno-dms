@@ -413,6 +413,150 @@
       font-size: 1.2rem;
     }
 
+
+    .gbk-hero-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 0;
+    }
+    .gbk-news-thumb {
+      width: 74px;
+      height: 74px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid rgba(139, 21, 21, 0.15);
+      background: #7F1D1D;
+    }
+
+
+    /* STYLE EDITORIAL BERITA PROFESIONAL (PORTAL WARTA GBK) */
+    .gbk-featured-news-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(139, 21, 21, 0.12);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+      margin-bottom: 14px;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .gbk-featured-news-card:active {
+      transform: scale(0.985);
+    }
+    .gbk-featured-news-cover {
+      position: relative;
+      width: 100%;
+      height: 175px;
+      background: linear-gradient(135deg, #5C0D0D 0%, #8B1515 55%, #B45309 100%);
+      overflow: hidden;
+    }
+    .gbk-featured-news-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .gbk-featured-news-cover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.05) 35%, rgba(15,15,15,0.78) 100%);
+      pointer-events: none;
+    }
+    .gbk-featured-news-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 2;
+      background: #8B1515;
+      color: #FDE68A;
+      border: 1px solid rgba(253, 230, 138, 0.5);
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 99px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+    .gbk-featured-news-caption {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      right: 12px;
+      z-index: 2;
+      color: #FFFFFF;
+      font-size: 0.68rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .gbk-news-list-item {
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      border: 1px solid rgba(0,0,0,0.05);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      cursor: pointer;
+    }
+    .gbk-news-list-thumb {
+      width: 82px;
+      height: 82px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #7F1D1D, #B45309);
+      border: 1px solid rgba(139, 21, 21, 0.15);
+    }
+    .gbk-article-quote {
+      border-left: 3.5px solid #D97706;
+      background: #FFFBEB;
+      padding: 10px 12px;
+      border-radius: 0 10px 10px 0;
+      font-style: italic;
+      color: #78350F;
+      margin: 12px 0;
+      font-size: 0.8rem;
+    }
+
+
+    .gbk-source-links-box {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 14px;
+    }
+    .gbk-source-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      color: #8B1515;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 99px;
+      text-decoration: none;
+      margin: 3px 4px 3px 0;
+      transition: all 0.15s ease;
+    }
+    .gbk-source-pill:hover {
+      background: #8B1515;
+      color: #FFFFFF;
+      border-color: #8B1515;
+    }
+
   </style>
 </head>
 <body>
@@ -473,6 +617,7 @@
         </div>
 
         <div class="gbk-hero-banner">
+          <img id="heroBannerBgImg" src="/assets/icons/icon-192.png" alt="Kegiatan Galeri Bung Karno" class="gbk-hero-bg-img" onerror="this.style.display='none'">
           <div class="gbk-hero-content">
             <div class="gbk-hero-date" id="heroBannerDate">Soekarno Centre • Lampung Timur</div>
             <h2 class="gbk-hero-headline" id="heroBannerHeadline">
@@ -537,8 +682,8 @@
         <!-- Kartu Berita/Agenda Terbaru dengan Panah Emas -->
         <div class="gbk-mobile-card mx-0 mb-2 d-flex justify-content-between align-items-center" style="cursor:pointer;" data-bs-toggle="collapse" data-bs-target="#gbkAgendaListCollapse">
           <div class="d-flex align-items-center gap-3 min-w-0">
-            <div class="rounded-3 d-flex align-items-center justify-content-center text-white position-relative flex-shrink-0" style="width:54px;height:54px;background:linear-gradient(135deg,#8B1515,#D97706);">
-              <i class="bi bi-calendar2-event-fill fs-4"></i>
+            <div class="position-relative flex-shrink-0">
+              <img id="homeNewsThumbImg" src="/assets/icons/icon-192.png" alt="Foto Kegiatan GBK" class="gbk-news-thumb" onerror="this.src='/assets/icons/icon-192.png'">
               <span id="gbkAgendaBadgeCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="display:none;font-size:0.65rem;">0</span>
             </div>
             <div class="min-w-0">
@@ -929,21 +1074,29 @@
       </div>
     </div>
 
-    <!-- ===================================================================
-         7. TAB VIEW BARU: BERITA & KEGIATAN GALERI BUNG KARNO
+        <!-- ===================================================================
+         7. TAB VIEW: BERITA & WARTA RESMI GALERI BUNG KARNO
          =================================================================== -->
     <div id="viewBerita" class="portal-view">
       <div class="gbk-subpage-header">
         <button type="button" class="gbk-back-btn" onclick="switchPortalTab('viewHome')"><i class="bi bi-arrow-left"></i></button>
         <div class="flex-grow-1">
-          <div class="fw-bold" style="font-size:0.98rem;">Berita &amp; Warta GBK</div>
-          <div style="font-size:0.72rem; opacity:0.85;">Informasi Kegiatan &amp; Pengumuman Resmi</div>
+          <div class="fw-bold" style="font-size:0.98rem;">Berita & Warta GBK</div>
+          <div style="font-size:0.72rem; opacity:0.85;">Kanal Informasi Resmi Soekarno Centre Lampung Timur</div>
         </div>
       </div>
 
-      <div class="gbk-mobile-card">
-        <div id="tabBeritaListContainer" class="list-group list-group-flush small">
-          <div class="text-muted text-center py-3">Memuat berita &amp; agenda terbaru...</div>
+      <div class="px-3 pt-3">
+        <!-- Filter Kategori Berita -->
+        <div class="d-flex gap-2 overflow-auto pb-2 mb-2" style="scrollbar-width:none;">
+          <button type="button" class="btn btn-sm btn-danger rounded-pill fw-bold px-3 text-nowrap gbk-news-cat-btn active" data-cat="ALL" style="background:#8B1515; font-size:0.72rem;">Semua Warta</button>
+          <button type="button" class="btn btn-sm btn-outline-danger rounded-pill fw-semibold px-3 text-nowrap gbk-news-cat-btn" data-cat="PROFIL" style="font-size:0.72rem;">Profil & Empat Pilar</button>
+          <button type="button" class="btn btn-sm btn-outline-danger rounded-pill fw-semibold px-3 text-nowrap gbk-news-cat-btn" data-cat="RAKERNAS" style="font-size:0.72rem;">RAKERNAS</button>
+          <button type="button" class="btn btn-sm btn-outline-danger rounded-pill fw-semibold px-3 text-nowrap gbk-news-cat-btn" data-cat="AGENDA" style="font-size:0.72rem;">Agenda Sekretariat</button>
+        </div>
+
+        <div id="tabBeritaListContainer">
+          <div class="text-muted text-center py-4 small">Memuat warta & publikasi resmi...</div>
         </div>
       </div>
     </div>
@@ -966,7 +1119,7 @@
             <i class="bi bi-award-fill fs-5 text-warning"></i>
           </div>
           <div>
-            <span class="badge bg-danger mb-1" style="font-size:0.62rem; background:#8B1515 !important;">PEMrakarsa &amp; PIMPINAN</span>
+            <span class="badge bg-danger mb-1" style="font-size:0.62rem; background:#8B1515 !important;">PEMRAKARSA &amp; PIMPINAN</span>
             <div class="fw-bold text-dark" style="font-size:0.86rem;">Dewi Ayu Gembirowati Soekarno Putri</div>
             <div class="text-muted" style="font-size:0.72rem;">Inisiator &amp; Pengelola Soekarno Centre / Galeri Bung Karno</div>
           </div>
@@ -990,6 +1143,40 @@
           <div class="list-group-item px-1 py-2">
             <div class="fw-bold text-dark">Divisi Kegiatan, Museum &amp; Dialog Kebangsaan</div>
             <div class="text-muted" style="font-size:0.72rem;">Penyelenggaraan Agenda Kebangsaan &amp; Edukasi Sejarah</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+        <!-- MODAL PEMBACA BERITA LENGKAP -->
+    <div class="modal fade" id="newsReaderModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+          <div class="modal-header text-white py-2 px-3" style="background: linear-gradient(135deg, #681212, #991B1B);">
+            <h6 class="modal-title fw-bold small"><i class="bi bi-journal-richtext me-1 text-warning"></i> Publikasi Resmi Galeri Bung Karno</h6>
+            <button type="button" class="btn-close btn-close-white btn-sm" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body p-3">
+            <div class="position-relative rounded-3 overflow-hidden mb-3 border" style="background:linear-gradient(135deg,#7A1414,#B45309); min-height:150px;">
+              <img id="readerNewsImg" src="" alt="Dokumentasi Kegiatan GBK" class="w-100" style="max-height:210px;object-fit:cover;display:block;" onerror="this.style.display='none'">
+            </div>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-2">
+              <span id="readerNewsCategory" class="badge" style="background:#8B1515; color:#FDE68A; font-size:0.64rem; letter-spacing:0.03em;">PROFIL & PROGRAM</span>
+              <span id="readerNewsMetaTop" class="text-muted fw-semibold" style="font-size:0.72rem;">10 Oktober 2026 • 4 mnt baca</span>
+            </div>
+            <h5 id="readerNewsTitle" class="fw-extrabold text-dark mb-2" style="font-size:1.05rem; line-height:1.38;"></h5>
+            <div class="d-flex align-items-center gap-2 pb-2 mb-3 border-bottom text-muted" style="font-size:0.72rem;">
+              <i class="bi bi-building-check text-danger"></i>
+              <span id="readerNewsAuthor">Redaksi Soekarno Centre • Lampung Timur</span>
+            </div>
+            <div id="readerNewsBody" class="small text-dark" style="line-height:1.7; text-align:justify;"></div>
+          </div>
+          <div class="modal-footer py-2 px-3 bg-light d-flex justify-content-between gap-2">
+            <a id="btnShareNewsWa" href="#" target="_blank" rel="noopener" class="btn btn-success btn-sm fw-semibold flex-grow-1">
+              <i class="bi bi-whatsapp me-1"></i> Bagikan ke WhatsApp
+            </a>
+            <button type="button" class="btn btn-secondary btn-sm fw-semibold px-3" data-bs-dismiss="modal">Tutup</button>
           </div>
         </div>
       </div>
@@ -1801,14 +1988,16 @@
       }
       box.innerHTML = items.map(it => {
         const tgl = it.date ? new Date(it.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Terbaru';
-        return '<div class="list-group-item px-1 py-2">' +
+        return '<div class="list-group-item px-1 py-2 d-flex align-items-start gap-2">' +
+          '<img src="' + (it.image_url || '/assets/icons/icon-192.png') + '" alt="Kegiatan" class="gbk-news-thumb" style="width:62px;height:62px;" onerror="this.style.display=\'none\'">' +
+          '<div class="flex-grow-1 min-w-0">' +
           '<div class="d-flex justify-content-between align-items-start gap-2">' +
             '<div class="fw-bold text-dark">' + it.title + '</div>' +
             '<span class="badge bg-warning text-dark flex-shrink-0" style="font-size:0.65rem;">' + tgl + '</span>' +
           '</div>' +
           '<div class="text-muted mt-1" style="font-size:0.72rem;"><i class="bi bi-geo-alt-fill text-danger me-1"></i>' + (it.location || 'Galeri Bung Karno') + '</div>' +
           (it.description ? '<div class="text-dark mt-1" style="font-size:0.76rem;">' + it.description + '</div>' : '') +
-        '</div>';
+        '</div></div>';
       }).join('');
     } catch (e) {}
   }
@@ -1821,6 +2010,302 @@
 
   loadDirectoryMembers();
   loadBeritaTab();
+})();
+</script>
+
+
+<script id="gbk-featured-news-script">
+(function initFeaturedGbkNews() {
+  const FALLBACK_SVG_HERO = "data:image/svg+xml;utf8," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420">' +
+    '<defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#5C0D0D"/><stop offset="60%" stop-color="#8B1515"/><stop offset="100%" stop-color="#B45309"/></linearGradient></defs>' +
+    '<rect width="800" height="420" fill="url(#g1)"/>' +
+    '<circle cx="670" cy="95" r="140" fill="#F59E0B" fill-opacity="0.16"/>' +
+    '<g fill="none" stroke="#FDE68A" stroke-opacity="0.35" stroke-width="3">' +
+    '<polygon points="400,75 220,165 580,165"/><rect x="245" y="165" width="310" height="15"/>' +
+    '<rect x="270" y="180" width="24" height="130"/><rect x="335" y="180" width="24" height="130"/>' +
+    '<rect x="441" y="180" width="24" height="130"/><rect x="506" y="180" width="24" height="130"/>' +
+    '<rect x="220" y="310" width="360" height="22"/></g>' +
+    '<text x="400" y="372" font-family="sans-serif" font-size="22" font-weight="bold" fill="#FDE68A" text-anchor="middle" letter-spacing="3">SOEKARNO CENTRE • GALERI BUNG KARNO</text>' +
+    '</svg>'
+  );
+
+  const FEATURED_ARTICLES = [
+    {
+      id: 'gbk-profil-empat-pilar',
+      filterKey: 'PROFIL',
+      featured: true,
+      category: 'PROFIL & EMPAT PILAR',
+      date: '10 Oktober 2026',
+      readTime: '5 menit baca',
+      author: 'Humas & Dokumentasi Soekarno Centre Lampung Timur',
+      location: 'Jl. Nusantara Raya, Desa Bumi Jawa, Kec. Batanghari Nuban, Lampung Timur',
+      officialUrl: 'https://galeribungkarno.my.id',
+      officialLabel: 'galeribungkarno.my.id',
+      image_url: '/assets/img/hero-gbk.jpg',
+      title: 'Galeri Bung Karno & Soekarno Centre Lampung Timur: Dari Bumi Jawa untuk 83.000 Desa Melalui Empat Pilar & Portal XIII',
+      summary: 'Berlokasi di Jl. Nusantara Raya, Desa Bumi Jawa (Bumi Jaya), Kec. Batanghari Nuban, Lampung Timur di atas lahan ±5.000 m², kawasan terpadu yang dipimpin Dewi Ayu Gembirowati Soekarno Putri (KRA Fransisca Sunarti / Bunda Ayu) ini mengusung Empat Pilar Gerakan Desa dan Program Portal XIII Bung Karno.',
+      fullHtml: `
+        <p><strong>LAMPUNG TIMUR</strong> — <strong>Galeri Bung Karno</strong> di Lampung Timur adalah pusat edukasi sejarah, kebudayaan, kajian ideologi kebangsaan, serta pemberdayaan ekonomi masyarakat yang berada dalam satu kawasan terpadu bersama <strong>Soekarno Centre</strong>. Lembaga ini berlokasi di <em>Jl. Nusantara Raya, Desa Bumi Jawa (sering juga ditulis Bumi Jaya), Kecamatan Batanghari Nuban, Kabupaten Lampung Timur</em>.</p>
+
+        <div class="gbk-article-quote">
+          “Dari Bumi Jawa, Untuk 83.000 Desa — Menghubungkan nilai-nilai perjuangan Proklamator dan ajaran Trisakti (berdaulat secara politik, berdikari secara ekonomi, dan berkepribadian dalam kebudayaan) dengan kemandirian nyata di tingkat akar rumput.”
+        </div>
+
+        <h6 class="fw-bold text-danger mt-3 mb-2" style="font-size:0.9rem;">1. Profil Kelembagaan & Visi Utama</h6>
+        <ul class="ps-3 mb-3">
+          <li class="mb-2"><strong>Inisiator & Pimpinan.</strong> Digagas dan dipimpin langsung oleh <strong>Dewi Ayu Gembirowati Soekarno Putri</strong> (dikenal juga dengan nama <em>KRA Fransisca Sunarti / Bunda Ayu</em>) selaku Presiden Soekarno Centre.</li>
+          <li class="mb-2"><strong>Konsep Kawasan.</strong> Mengintegrasikan bangunan museum dan galeri (termasuk area <em>Gedung Garuda Gelora Bung Karno</em>) dengan pusat kajian dan pelatihan masyarakat di atas lahan seluas sekitar <strong>5.000 m²</strong>.</li>
+          <li class="mb-0"><strong>Visi & Slogan.</strong> Mengusung semangat <em>"Dari Bumi Jawa, Untuk 83.000 Desa"</em> dengan tujuan menghubungkan nilai-nilai perjuangan Proklamator dan ajaran Trisakti dengan kemandirian nyata di tingkat akar rumput.</li>
+        </ul>
+
+        <h6 class="fw-bold text-danger mt-3 mb-2" style="font-size:0.9rem;">2. Empat Pilar Gerakan Desa (Kerangka Program Utama)</h6>
+        <p>Pada agenda peresmian Soekarno Centre dan Museum/Galeri Bung Karno tanggal <strong>10 Oktober 2026</strong>, ditetapkan empat pilar program utama untuk membangun kemandirian desa dan kelurahan di Indonesia:</p>
+        <div class="bg-light rounded-3 p-3 border mb-3">
+          <ol class="ps-3 mb-0">
+            <li class="mb-2"><strong>Rumahku Istanaku – Soekarno Centre.</strong> Diarahkan sebagai ruang kajian kebangsaan, pusat pembelajaran sejarah perjuangan bangsa, serta pendidikan nilai-nilai ideologi Pancasila bagi pelajar, akademisi, dan masyarakat umum.</li>
+            <li class="mb-2"><strong>Museum dan Galeri Bung Karno.</strong> Berfungsi sebagai fasilitas edukasi visual dan ruang pamer koleksi peninggalan serta dokumentasi sejarah Presiden pertama RI guna melestarikan warisan pemikiran dan perjuangan Soekarno.</li>
+            <li class="mb-2"><strong>Bank Central Soekarno.</strong> Gagasan penguatan kelembagaan ekonomi kerakyatan berbasis koperasi induk di tingkat desa dan kelurahan. Program ini dirancang untuk menyediakan akses permodalan kerja, mendorong produktivitas usaha mikro, serta menargetkan terciptanya kemandirian ekonomi desa secara berkelanjutan.</li>
+            <li class="mb-0"><strong>Wadah Tunggal 83.755 Desa dan Kelurahan NKRI.</strong> Forum konsolidasi, pertukaran informasi, dan koordinasi pembangunan antardesa serta kelurahan seluruh Indonesia (dengan Desa Bumi Jawa sebagai salah satu titik percontohan/<em>pilot project</em>).</li>
+          </ol>
+        </div>
+
+        <h6 class="fw-bold text-danger mt-3 mb-2" style="font-size:0.9rem;">3. Program Pengembangan Desa: Portal XIII Bung Karno</h6>
+        <p>Selain empat pilar di atas, Galeri Bung Karno menjadi pusat penggerak <strong>Program Portal XIII Bung Karno</strong>, yaitu konsep pemberdayaan yang berfokus pada pengelolaan sumber daya alam (SDA), sumber daya manusia (SDM), serta ketahanan sosial di desa-desa tertinggal:</p>
+        <ul class="ps-3 mb-3">
+          <li class="mb-2"><strong>Pelatihan Calon Wali Desa.</strong> Secara berkala menyelenggarakan pelatihan intensif bagi para kader/calon penggerak desa untuk membekali mereka dengan wawasan nasionalisme, integritas, semangat gotong royong, pencegahan korupsi, serta manajemen program padat karya.</li>
+          <li class="mb-0"><strong>Aksi Kemanusiaan & Lingkungan.</strong> Mencakup program pengelolaan amal bakti kemanusiaan, kesiapsiagaan bencana alam, serta pelestarian lingkungan hidup dan tata kelola sumber daya desa yang transparan.</li>
+        </ul>
+
+        <h6 class="fw-bold text-danger mt-3 mb-2" style="font-size:0.9rem;">4. Kegiatan Rutin, Seni Budaya & Forum Publik</h6>
+        <p>Dalam operasional sehari-hari maupun momentum tertentu, kawasan ini aktif menggelar kegiatan yang melibatkan warga Lampung Timur dan tamu tingkat nasional:</p>
+        <ul class="ps-3 mb-3">
+          <li class="mb-2"><strong>Pelestarian Seni & Budaya Rakyat.</strong> Menjadi ruang ekspresi seni tradisional lokal bagi generasi muda dan warga Batanghari Nuban, seperti rutin menggelar pentas kesenian <em>Kuda Lumping (Jaranan)</em>, pertunjukan seni daerah, serta perayaan hari besar nasional. Dokumentasi kegiatan budaya warga ini dipublikasikan melalui akun Instagram <a href="https://www.instagram.com/galeribungkarno/" target="_blank" rel="noopener" class="fw-bold text-danger">@galeribungkarno</a> dan halaman <a href="https://www.facebook.com/search/top?q=Galeri%20Bung%20Karno" target="_blank" rel="noopener" class="fw-bold text-danger">Facebook Galeri Bung Karno</a>.</li>
+          <li class="mb-2"><strong>Dialog Kebangsaan Nasional.</strong> Menjadi tuan rumah forum diskusi lintas sektor yang mempertemukan tokoh masyarakat, organisasi kemasyarakatan (seperti <em>Aliansi Rakyat Indonesia Emas / ARIES</em>), insan pers (seperti <em>Ikatan Penulis Jurnalis Indonesia / IPJI</em>), aparat keamanan, dan unsur pemerintah daerah (<em>Kesbangpol</em>).</li>
+          <li class="mb-0"><strong>Kunjungan Edukasi & Literasi Sejarah.</strong> Terbuka bagi masyarakat umum, komunitas, maupun rombongan pelajar yang ingin mempelajari rekam jejak sejarah Bung Karno serta mengikuti diskusi literasi kebangsaan.</li>
+        </ul>
+
+        <div class="gbk-source-links-box">
+          <div class="fw-bold text-dark mb-1" style="font-size:0.74rem;"><i class="bi bi-link-45deg text-danger me-1"></i> Tautan Resmi & Liputan Media Terkait:</div>
+          <a href="https://galeribungkarno.my.id" target="_blank" rel="noopener" class="gbk-source-pill"><i class="bi bi-globe2"></i> Portal Resmi Galeri Bung Karno</a>
+          <a href="https://www.instagram.com/galeribungkarno/" target="_blank" rel="noopener" class="gbk-source-pill"><i class="bi bi-instagram"></i> Instagram @galeribungkarno</a>
+          <a href="https://www.facebook.com/search/top?q=Galeri%20Bung%20Karno" target="_blank" rel="noopener" class="gbk-source-pill"><i class="bi bi-facebook"></i> Facebook Galeri Bung Karno</a>
+          <a href="https://mitrapol.com/?s=Soekarno+Centre+Bung+Karno+Lampung+Timur" target="_blank" rel="noopener" class="gbk-source-pill"><i class="bi bi-newspaper"></i> Liputan Mitrapol</a>
+          <a href="https://monitorindo.com/?s=Soekarno+Centre+Bung+Karno" target="_blank" rel="noopener" class="gbk-source-pill"><i class="bi bi-newspaper"></i> Liputan Monitorindo</a>
+        </div>
+      `
+    },
+    {
+      id: 'gbk-rakernas-2026',
+      filterKey: 'RAKERNAS',
+      featured: false,
+      category: 'RAKERNAS & KONSOLIDASI',
+      date: 'November 2026',
+      readTime: '3 menit baca',
+      author: 'Sekretariat Panitia RAKERNAS Soekarno Centre',
+      location: 'Gedung Garuda Gelora Bung Karno • Lampung Timur',
+      officialUrl: 'https://galeribungkarno.my.id/pages/member-portal.html',
+      officialLabel: 'galeribungkarno.my.id/portal',
+      image_url: '/assets/img/berita-gbk.jpg',
+      title: 'RAKERNAS Soekarno Centre & Galeri Bung Karno: Konsolidasi Nasional Wadah Tunggal 83.755 Desa/Kelurahan & Portal XIII',
+      summary: 'Rapat Kerja Nasional mempertemukan jajaran pengurus pusat dan koordinator wilayah di Gedung Garuda Gelora Bung Karno guna mematangkan peta jalan Empat Pilar Gerakan Desa, Program Portal XIII Bung Karno, koperasi induk Bank Central Soekarno, serta digitalisasi keanggotaan.',
+      fullHtml: `
+        <p><strong>LAMPUNG TIMUR</strong> — <strong>Rapat Kerja Nasional (RAKERNAS) Soekarno Centre dan Galeri Bung Karno</strong> digelar di kawasan terpadu <em>Gedung Garuda Gelora Bung Karno, Desa Bumi Jawa, Batanghari Nuban</em> sebagai forum tertinggi konsolidasi organisasi di bawah kepemimpinan Presiden Soekarno Centre, <strong>Dewi Ayu Gembirowati Soekarno Putri (KRA Fransisca Sunarti / Bunda Ayu)</strong>.</p>
+        <p>Pertemuan strategis ini menyelaraskan langkah kerja seluruh pengurus pusat, koordinator wilayah, dan kader <strong>Calon Wali Desa</strong> untuk mewujudkan visi besar <em>"Dari Bumi Jawa, Untuk 83.000 Desa"</em>.</p>
+
+        <h6 class="fw-bold text-danger mt-3 mb-2" style="font-size:0.9rem;">Empat Agenda Strategis Hasil RAKERNAS</h6>
+        <div class="bg-light rounded-3 p-3 border mb-3">
+          <ol class="ps-3 mb-0">
+            <li class="mb-2"><strong>Konsolidasi Simpul Wadah Tunggal 83.755 Desa & Kelurahan NKRI.</strong> Memperluas titik percontohan (<em>pilot project</em>) dari Desa Bumi Jawa ke seluruh kabupaten/kota guna mempercepat pertukaran informasi dan koordinasi pembangunan desa berbasis gotong royong.</li>
+            <li class="mb-2"><strong>Akselerasi Program Portal XIII Bung Karno & Pelatihan Wali Desa.</strong> Menetapkan kurikulum pelatihan kader desa yang berfokus pada tata kelola sumber daya alam (SDA), penguatan SDM, pencegahan korupsi, kesiapsiagaan bencana, serta manajemen padat karya.</li>
+            <li class="mb-2"><strong>Operasionalisasi Koperasi Induk Bank Central Soekarno.</strong> Merumuskan skema penyediaan modal kerja dan pendampingan usaha mikro bagi pelaku ekonomi kerakyatan di tingkat desa dan kelurahan.</li>
+            <li class="mb-0"><strong>Transformasi Digital Keanggotaan (GBK-DMS).</strong> Mewajibkan pemanfaatan sistem pendaftaran daring, Kartu Tanda Anggota (KTA) Digital ber-QR Code, absensi kegiatan 24 jam, serta kanal publikasi terpadu di Portal Anggota.</li>
+          </ol>
+        </div>
+
+        <p class="mb-2">Melalui keputusan RAKERNAS ini, seluruh jajaran pengurus dan anggota diharapkan bergerak serempak menjadikan Soekarno Centre dan Galeri Bung Karno sebagai pusat edukasi kebangsaan dan kemandirian ekonomi desa.</p>
+
+        <div class="gbk-source-links-box">
+          <div class="fw-bold text-dark mb-1" style="font-size:0.74rem;"><i class="bi bi-link-45deg text-danger me-1"></i> Tautan Resmi & Publikasi Terkait:</div>
+          <a href="https://galeribungkarno.my.id" target="_blank" rel="noopener" class="gbk-source-pill"><i class="bi bi-globe2"></i> Website Soekarno Centre & GBK</a>
+          <a href="https://galeribungkarno.my.id/pages/register-member.html" target="_blank" rel="noopener" class="gbk-source-pill"><i class="bi bi-person-plus"></i> Pendaftaran Anggota & Kader</a>
+          <a href="https://www.instagram.com/galeribungkarno/" target="_blank" rel="noopener" class="gbk-source-pill"><i class="bi bi-instagram"></i> Dokumentasi @galeribungkarno</a>
+          <a href="https://mitrapol.com/?s=Soekarno+Centre+Bung+Karno+Lampung+Timur" target="_blank" rel="noopener" class="gbk-source-pill"><i class="bi bi-newspaper"></i> Liputan Mitrapol</a>
+          <a href="https://monitorindo.com/?s=Soekarno+Centre+Bung+Karno" target="_blank" rel="noopener" class="gbk-source-pill"><i class="bi bi-newspaper"></i> Liputan Monitorindo</a>
+        </div>
+      `
+    }
+  ];
+
+  let activeCategory = 'ALL';
+  let dynamicAgendaArticles = [];
+
+  window.openFeaturedNewsModal = function(articleId) {
+    const allList = [...FEATURED_ARTICLES, ...dynamicAgendaArticles];
+    const art = allList.find(a => a.id === articleId);
+    if (!art) return;
+
+    const imgEl = document.getElementById('readerNewsImg');
+    if (imgEl) {
+      imgEl.style.display = 'block';
+      imgEl.onerror = function() { this.onerror = null; this.src = FALLBACK_SVG_HERO; };
+      imgEl.src = art.image_url || FALLBACK_SVG_HERO;
+    }
+    document.getElementById('readerNewsCategory').textContent = art.category;
+    document.getElementById('readerNewsMetaTop').textContent = art.date + ' • ' + (art.readTime || '2 menit baca');
+    document.getElementById('readerNewsTitle').textContent = art.title;
+    document.getElementById('readerNewsAuthor').textContent = (art.author || 'Sekretariat Galeri Bung Karno') + ' — ' + (art.location || 'Lampung Timur');
+    document.getElementById('readerNewsBody').innerHTML = art.fullHtml;
+
+    const shareBtn = document.getElementById('btnShareNewsWa');
+    if (shareBtn) {
+      const targetLink = art.officialUrl || 'https://galeribungkarno.my.id/pages/member-portal.html';
+      const shareText = '*' + art.title + '*\n' + art.date + ' | ' + art.location + '\n\n' + art.summary + '\n\nBaca selengkapnya & kunjungi portal resmi:\n' + targetLink;
+      shareBtn.href = 'https://wa.me/?text=' + encodeURIComponent(shareText);
+    }
+
+    const modalEl = document.getElementById('newsReaderModal');
+    if (modalEl && typeof bootstrap !== 'undefined') {
+      new bootstrap.Modal(modalEl).show();
+    }
+  };
+
+  function renderNewsList() {
+    const box = document.getElementById('tabBeritaListContainer');
+    if (!box) return;
+
+    const combined = [...FEATURED_ARTICLES, ...dynamicAgendaArticles].filter(item =>
+      activeCategory === 'ALL' || item.filterKey === activeCategory
+    );
+
+    if (combined.length === 0) {
+      box.innerHTML = '<div class="gbk-mobile-card mx-0 text-center text-muted py-4 small">Belum ada publikasi pada kategori ini.</div>';
+      return;
+    }
+
+    box.innerHTML = combined.map((art, idx) => {
+      const imgSrc = art.image_url || FALLBACK_SVG_HERO;
+      const webLink = art.officialUrl || 'https://galeribungkarno.my.id';
+      const webLabel = art.officialLabel || 'galeribungkarno.my.id';
+
+      if (idx === 0 && art.featured) {
+        return `
+          <div class="gbk-featured-news-card" onclick="openFeaturedNewsModal('${art.id}')">
+            <div class="gbk-featured-news-cover">
+              <span class="gbk-featured-news-badge">${art.category}</span>
+              <img src="${imgSrc}" alt="${art.title}" onerror="this.onerror=null;this.src='${FALLBACK_SVG_HERO}';">
+              <div class="gbk-featured-news-caption">
+                <span><i class="bi bi-calendar3 me-1 text-warning"></i>${art.date}</span>
+                <span>${art.readTime}</span>
+              </div>
+            </div>
+            <div class="p-3">
+              <h6 class="fw-extrabold text-dark mb-1" style="font-size:0.94rem; line-height:1.38;">${art.title}</h6>
+              <p class="text-muted mb-2" style="font-size:0.76rem; line-height:1.48;">${art.summary}</p>
+              <div class="d-flex justify-content-between align-items-center pt-2 border-top gap-2">
+                <a href="${webLink}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="text-decoration-none text-truncate fw-semibold" style="font-size:0.7rem; color:#B45309; max-width:58%;">
+                  <i class="bi bi-globe2 me-1"></i>${webLabel}
+                </a>
+                <span class="fw-bold text-nowrap" style="font-size:0.75rem; color:#8B1515;">Baca Lengkap →</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="gbk-news-list-item" onclick="openFeaturedNewsModal('${art.id}')">
+          <img src="${imgSrc}" alt="${art.title}" class="gbk-news-list-thumb" onerror="this.onerror=null;this.src='${FALLBACK_SVG_HERO}';">
+          <div class="flex-grow-1 min-w-0">
+            <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
+              <span class="badge" style="background:#FEF2F2; color:#991B1B; border:1px solid #FECACA; font-size:0.58rem;">${art.category}</span>
+              <span class="text-muted" style="font-size:0.66rem;">${art.date}</span>
+            </div>
+            <div class="fw-bold text-dark mb-1" style="font-size:0.84rem; line-height:1.34;">${art.title}</div>
+            <div class="d-flex justify-content-between align-items-center gap-1 mt-1">
+              <a href="${webLink}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="text-decoration-none text-truncate fw-semibold" style="font-size:0.68rem; color:#B45309;">
+                <i class="bi bi-link-45deg"></i>${webLabel}
+              </a>
+              <span class="fw-bold" style="font-size:0.7rem; color:#8B1515;">Baca →</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function loadAllNewsSources() {
+    try {
+      const token = localStorage.getItem('gbk_token') || localStorage.getItem('token') || '';
+      const res = await fetch('/api/v1/member-portal/agenda-notifications', {
+        headers: token ? { 'Authorization': 'Bearer ' + token } : {}
+      });
+      const json = await res.json();
+      const items = (json && json.data) ? json.data : [];
+      dynamicAgendaArticles = items.map(it => {
+        const tgl = it.date ? new Date(it.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Agenda Terbaru';
+        return {
+          id: 'agenda-' + it.id,
+          filterKey: 'AGENDA',
+          featured: false,
+          category: 'AGENDA SEKRETARIAT',
+          date: tgl,
+          readTime: '2 menit baca',
+          author: 'Sekretariat Galeri Bung Karno',
+          location: it.location || 'Soekarno Centre • Lampung Timur',
+          officialUrl: 'https://galeribungkarno.my.id/pages/member-portal.html',
+          officialLabel: 'galeribungkarno.my.id',
+          image_url: it.image_url || '/assets/img/berita-gbk.jpg',
+          title: it.title,
+          summary: it.description || 'Agenda kegiatan resmi yang dijadwalkan oleh Sekretariat Galeri Bung Karno.',
+          fullHtml: `
+            <p><strong>${it.title}</strong></p>
+            <p><i class="bi bi-calendar-event text-danger me-1"></i> <strong>Waktu:</strong> ${tgl}${it.time ? ' • ' + it.time : ''}<br>
+            <i class="bi bi-geo-alt-fill text-danger me-1"></i> <strong>Lokasi:</strong> ${it.location || 'Jl. Nusantara Raya, Desa Bumi Jawa, Kec. Batanghari Nuban, Lampung Timur'}</p>
+            <p>${it.description || 'Seluruh anggota diharapkan dapat berpartisipasi sesuai jadwal kegiatan yang telah ditetapkan.'}</p>
+            <div class="gbk-source-links-box">
+              <div class="fw-bold text-dark mb-1" style="font-size:0.74rem;"><i class="bi bi-link-45deg text-danger me-1"></i> Tautan Portal Resmi:</div>
+              <a href="https://galeribungkarno.my.id" target="_blank" rel="noopener" class="gbk-source-pill"><i class="bi bi-globe2"></i> galeribungkarno.my.id</a>
+              <a href="https://www.instagram.com/galeribungkarno/" target="_blank" rel="noopener" class="gbk-source-pill"><i class="bi bi-instagram"></i> @galeribungkarno</a>
+            </div>
+          `
+        };
+      });
+    } catch (e) {}
+
+    renderNewsList();
+
+    const homeSub = document.getElementById('gbkLatestAgendaSub');
+    if (homeSub) {
+      homeSub.textContent = 'Dari Bumi Jawa untuk 83.000 Desa: Empat Pilar, Portal XIII & RAKERNAS';
+    }
+    const homeThumb = document.getElementById('homeNewsThumbImg');
+    if (homeThumb) {
+      homeThumb.onerror = function() { this.onerror = null; this.src = FALLBACK_SVG_HERO; };
+    }
+    const heroImg = document.getElementById('heroBannerBgImg');
+    if (heroImg) {
+      heroImg.style.display = 'block';
+      heroImg.onerror = function() { this.onerror = null; this.src = FALLBACK_SVG_HERO; };
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.gbk-news-cat-btn');
+    if (btn) {
+      activeCategory = btn.getAttribute('data-cat') || 'ALL';
+      document.querySelectorAll('.gbk-news-cat-btn').forEach(b => {
+        const isAct = b === btn;
+        b.classList.toggle('active', isAct);
+        b.classList.toggle('btn-danger', isAct);
+        b.classList.toggle('btn-outline-danger', !isAct);
+        b.style.background = isAct ? '#8B1515' : '';
+      });
+      renderNewsList();
+    }
+  });
+
+  loadAllNewsSources();
 })();
 </script>
 
