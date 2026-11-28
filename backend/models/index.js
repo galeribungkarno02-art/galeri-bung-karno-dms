@@ -17,6 +17,9 @@ const LetterIn = require('./LetterIn')(sequelize);
 const LetterOut = require('./LetterOut')(sequelize);
 const Disposition = require('./Disposition')(sequelize);
 const Document = require('./Document')(sequelize);
+const Activity = require('./Activity')(sequelize);
+const ActivityParticipant = require('./ActivityParticipant')(sequelize);
+const Attendance = require('./Attendance')(sequelize);
 
 Role.hasMany(User, { foreignKey: 'role_id', as: 'users' });
 User.belongsTo(Role, { foreignKey: 'role_id', as: 'role' });
@@ -61,6 +64,16 @@ Disposition.belongsTo(User, { foreignKey: 'created_by', as: 'creator' });
 LetterOut.belongsTo(User, { foreignKey: 'created_by', as: 'creator' });
 Document.belongsTo(User, { foreignKey: 'uploaded_by', as: 'uploader' });
 
+Activity.belongsTo(User, { foreignKey: 'created_by', as: 'creator' });
+Activity.hasMany(ActivityParticipant, { foreignKey: 'activity_id', as: 'participants' });
+ActivityParticipant.belongsTo(Activity, { foreignKey: 'activity_id', as: 'activity' });
+ActivityParticipant.belongsTo(Member, { foreignKey: 'member_id', as: 'member' });
+
+Activity.hasMany(Attendance, { foreignKey: 'activity_id', as: 'attendances' });
+Attendance.belongsTo(Activity, { foreignKey: 'activity_id', as: 'activity' });
+ActivityParticipant.hasOne(Attendance, { foreignKey: 'participant_id', as: 'attendanceRecord' });
+Attendance.belongsTo(ActivityParticipant, { foreignKey: 'participant_id', as: 'participant' });
+
 module.exports = {
   Sequelize,
   sequelize,
@@ -80,4 +93,7 @@ module.exports = {
   LetterOut,
   Disposition,
   Document,
+  Activity,
+  ActivityParticipant,
+  Attendance,
 };

@@ -6,6 +6,7 @@ const memberRoutes = require('./memberRoutes');
 const memberCardRoutes = require('./memberCardRoutes');
 const organizationRoutes = require('./organizationRoutes');
 const administrationRoutes = require('./administrationRoutes');
+const activityRoutes = require('./activityRoutes');
 
 const router = express.Router();
 
@@ -16,5 +17,6 @@ router.use('/members', memberRoutes);
 router.use('/member-cards', memberCardRoutes);
 router.use('/organization', organizationRoutes);
 router.use('/administration', administrationRoutes);
+router.use('/activities', activityRoutes);
 
 module.exports = router;

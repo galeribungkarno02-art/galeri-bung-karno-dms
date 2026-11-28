@@ -3,874 +3,375 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kegiatan & Absensi – Galeri Bung Karno</title>
+  <title>Kegiatan, Kalender &amp; Kehadiran – GALERI BUNG KARNO DMS</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
-  <link href="/assets/css/theme.css" rel="stylesheet" />
-  <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#7a1c1c">
-  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
-
-<style id="gbk-persistent-scrollbar">
-  html, body {
-    overflow-x: scroll !important;
-    overflow-y: scroll !important;
-    scrollbar-gutter: stable both-edges;
-  }
-  .table-responsive, .overflow-x-auto, .table-container, .card-body {
-    overflow-x: scroll !important;
-    overflow-y: auto !important;
-  }
-  ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-    display: block !important;
-  }
-  ::-webkit-scrollbar-track {
-    background: #f1f5f9;
-    border-radius: 6px;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #991b1b;
-    border-radius: 6px;
-    border: 2px solid #f1f5f9;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #7f1d1d;
-  }
-</style>
-
-<script id="gbk-rbac-guard">
-(function() {
-  try {
-    const rawUser = localStorage.getItem('user') || localStorage.getItem('adminUser') || sessionStorage.getItem('user');
-    if (!rawUser) return;
-    const user = JSON.parse(rawUser);
-    const role = String(user.role || '').toLowerCase();
-    const page = window.location.pathname.toLowerCase();
-
-    if (role === 'petugas_piket' && !page.includes('admin-attendance') && !page.includes('verify-member')) {
-      window.location.replace('/pages/admin-attendance.html');
+  <link href="/assets/css/style.css" rel="stylesheet" />
+  <style>
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
     }
-  } catch (e) {}
-})();
-</script>
-
-
-<script id="gbk-kta-shortcut">
-window.addEventListener('DOMContentLoaded', function() {
-  try {
-    const p = window.location.pathname.toLowerCase();
-    if (p.includes('admin-attendance') || p.includes('admin-kta-mass-print') || p.includes('verify-member')) return;
-
-    const rawUser = localStorage.getItem('user') || localStorage.getItem('adminUser') || sessionStorage.getItem('user');
-    if (rawUser) {
-      const u = JSON.parse(rawUser);
-      if (String(u.role || '').toLowerCase() === 'petugas_piket') return;
+    .cal-day-header {
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 6px;
+      background: var(--gbk-navy);
+      color: #ffffff;
+      border-radius: 6px;
     }
-
-    if (!document.getElementById('btn-shortcut-kta-a4')) {
-      const btn = document.createElement('a');
-      btn.id = 'btn-shortcut-kta-a4';
-      btn.href = '/pages/admin-kta-mass-print.html';
-      btn.textContent = 'Cetak Massal KTA (A4)';
-      btn.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:99999;background:#facc15;color:#450a0a;padding:11px 18px;border-radius:999px;font-family:sans-serif;font-weight:800;font-size:13px;text-decoration:none;border:2px solid #7f1d1d;box-shadow:0 6px 18px rgba(0,0,0,0.28);';
-      document.body.appendChild(btn);
+    .cal-cell {
+      min-height: 92px;
+      border: 1px solid var(--gbk-border);
+      border-radius: 8px;
+      padding: 6px;
+      background: var(--gbk-surface);
+      font-size: 0.78rem;
     }
-  } catch (e) {}
-});
-</script>
-
-<style id="gbk-anggota-dir-style">
-  #gbk-anggota-directory {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 9990;
-    background: #d8d6c5;
-    overflow-y: auto;
-    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
-    color: #1c1917;
-  }
-  .gbk-ang-shell {
-    max-width: 520px;
-    min-height: 100vh;
-    margin: 0 auto;
-    background: #e3e2d3;
-    box-shadow: 0 0 28px rgba(0,0,0,0.14);
-    padding-bottom: 96px;
-    position: relative;
-  }
-  .gbk-ang-header {
-    background: #961b1e;
-    color: #ffffff;
-    padding: 16px 18px 0;
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.18);
-  }
-  .gbk-ang-title-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 12px;
-  }
-  .gbk-ang-back {
-    background: transparent !important;
-    border: none !important;
-    color: #ffffff !important;
-    font-size: 22px !important;
-    cursor: pointer;
-    padding: 2px 6px !important;
-    line-height: 1;
-  }
-  .gbk-ang-title-row h2 {
-    margin: 0 !important;
-    font-size: 18px !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.2px;
-    color: #ffffff !important;
-  }
-  .gbk-ang-tabs {
-    display: flex;
-    justify-content: space-between;
-    gap: 4px;
-  }
-  .gbk-ang-tab {
-    flex: 1;
-    background: transparent !important;
-    border: none !important;
-    border-bottom: 3.5px solid transparent !important;
-    border-radius: 0 !important;
-    color: rgba(255,255,255,0.82) !important;
-    font-size: 12.5px !important;
-    font-weight: 600 !important;
-    padding: 10px 6px !important;
-    cursor: pointer;
-    text-align: center;
-    white-space: nowrap;
-  }
-  .gbk-ang-tab.active {
-    color: #ffffff !important;
-    border-bottom: 3.5px solid #facc15 !important;
-  }
-  .gbk-ang-body {
-    padding: 16px 14px 24px;
-  }
-  .gbk-ang-search-box {
-    background: #ffffff;
-    border-radius: 12px;
-    padding: 11px 14px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.07);
-    margin-bottom: 16px;
-  }
-  .gbk-ang-search-box input {
-    border: none !important;
-    outline: none !important;
-    box-shadow: none !important;
-    width: 100%;
-    font-size: 14px;
-    color: #1c1917;
-    background: transparent !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-  .gbk-ang-card {
-    background: #f3f2ea;
-    border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 14px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    border: 1px solid rgba(0,0,0,0.05);
-  }
-  .gbk-ang-card-top {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-  }
-  .gbk-ang-photo {
-    width: 72px;
-    height: 86px;
-    border-radius: 10px;
-    object-fit: cover;
-    background: linear-gradient(180deg, #dc2626 52%, #ffffff 52%);
-    border: 1px solid #d6d3d1;
-    flex-shrink: 0;
-  }
-  .gbk-ang-info {
-    flex: 1;
-    min-width: 0;
-  }
-  .gbk-ang-name {
-    margin: 2px 0 8px;
-    font-size: 15px;
-    font-weight: 800;
-    color: #18181b;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
-    line-height: 1.25;
-  }
-  .gbk-ang-badge {
-    display: inline-block;
-    background: #dfd0cb;
-    color: #7c2d2d;
-    font-size: 11.5px;
-    font-weight: 700;
-    padding: 5px 12px;
-    border-radius: 8px;
-    line-height: 1.35;
-  }
-  .gbk-ang-gender-pill {
-    display: inline-block;
-    margin-top: 12px;
-    background: #ffffff;
-    color: #3f3f46;
-    font-size: 12.5px;
-    font-weight: 500;
-    padding: 6px 14px;
-    border-radius: 8px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-  }
-  .gbk-ang-gender-pill strong {
-    color: #18181b;
-    font-weight: 700;
-  }
-</style>
-<script id="gbk-anggota-dir-script">
-(function() {
-  let anggotaData = [];
-  let activeTier = 'SEMUA';
-  let loaded = false;
-
-  const fallbackSample = [];
-
-  function ensureDirectoryDom() {
-    if (document.getElementById('gbk-anggota-directory')) return;
-    const container = document.createElement('div');
-    container.id = 'gbk-anggota-directory';
-    container.innerHTML = `
-      <div class="gbk-ang-shell">
-        <div class="gbk-ang-header">
-          <div class="gbk-ang-title-row">
-            <button type="button" class="gbk-ang-back" id="gbkAngBackBtn" title="Kembali">&#8592;</button>
-            <h2>Anggota Galeri Bung Karno</h2>
-          </div>
-          <div class="gbk-ang-tabs" id="gbkAngTabs">
-            <button type="button" class="gbk-ang-tab active" data-tier="SEMUA">Semua</button>
-            <button type="button" class="gbk-ang-tab" data-tier="PUSAT">Pengurus Pusat</button>
-            <button type="button" class="gbk-ang-tab" data-tier="PROVINSI">Provinsi</button>
-            <button type="button" class="gbk-ang-tab" data-tier="DESA">Wali Desa / Kab</button>
-          </div>
-        </div>
-        <div class="gbk-ang-body">
-          <div class="gbk-ang-search-box">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#57534e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <input type="text" id="gbkAngSearchInput" placeholder="Cari nama, wilayah, jabatan, atau No. KTA..." />
-          </div>
-          <div id="gbkAngCardsList"></div>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(container);
-
-    document.getElementById('gbkAngSearchInput').addEventListener('input', renderCards);
-    document.querySelectorAll('#gbkAngTabs .gbk-ang-tab').forEach(btn => {
-      btn.addEventListener('click', function() {
-        document.querySelectorAll('#gbkAngTabs .gbk-ang-tab').forEach(b => b.classList.remove('active'));
-        this.classList.add('active');
-        activeTier = this.getAttribute('data-tier') || 'SEMUA';
-        renderCards();
-      });
-    });
-    document.getElementById('gbkAngBackBtn').addEventListener('click', function() {
-      container.style.display = 'none';
-    });
-  }
-
-  async function fetchAnggota() {
-    loaded = true;
-    const token = localStorage.getItem('token') || sessionStorage.getItem('token') || '';
-    const endpoints = ['/api/v1/members/public', '/api/v1/members', '/api/members'];
-    for (const ep of endpoints) {
-      try {
-        const res = await fetch(ep, { headers: token ? { 'Authorization': 'Bearer ' + token } : {} });
-        if (!res.ok) continue;
-        const json = await res.json();
-        const list = Array.isArray(json) ? json : (json.data || json.members || json.rows || []);
-        if (list.length > 0) {
-          anggotaData = list;
-          renderCards();
-          return;
-        }
-      } catch (e) {}
+    .cal-cell.empty {
+      background: rgba(148, 163, 184, 0.08);
     }
-    anggotaData = fallbackSample;
-    renderCards();
-  }
-
-  function detectTier(item) {
-    const raw = String(item.tier || item.tingkat || item.position || item.jabatan || item.address || '').toUpperCase();
-    if (raw.includes('PUSAT') || raw.includes('KETUA') || raw.includes('SEKRETARIS') || raw.includes('PENGURUS')) return 'PUSAT';
-    if (raw.includes('PROVINSI') || raw.includes('DPD')) return 'PROVINSI';
-    return 'DESA';
-  }
-
-  function formatGender(g) {
-    const s = String(g || '').trim().toUpperCase();
-    if (s === 'L' || s.includes('LAKI') || s === 'MALE') return 'Laki-Laki';
-    if (s === 'P' || s.includes('PEREMPUAN') || s === 'WANITA' || s === 'FEMALE') return 'Perempuan';
-    return g || 'Laki-Laki';
-  }
-
-  function renderCards() {
-    const container = document.getElementById('gbkAngCardsList');
-    if (!container) return;
-    const q = (document.getElementById('gbkAngSearchInput')?.value || '').toLowerCase().trim();
-
-    const filtered = anggotaData.filter(m => {
-      const nama = String(m.full_name || m.name || m.nama || '').toLowerCase();
-      const wil = String(m.address || m.domisili || m.region || m.jabatan || m.position || '').toLowerCase();
-      const kta = String(m.kta_number || m.no_kta || '').toLowerCase();
-      if (nama.includes("ahmad khoirudin") || kta === "gbk-0002") return false;
-        const matchQuery = !q || nama.includes(q) || wil.includes(q) || kta.includes(q);
-      const matchTier = activeTier === 'SEMUA' || detectTier(m) === activeTier;
-      return matchQuery && matchTier;
-    });
-
-    if (filtered.length === 0) {
-      container.innerHTML = '<div style="text-align:center;padding:32px 16px;color:#57534e;font-size:14px;">Data anggota tidak ditemukan untuk kata kunci tersebut.</div>';
-      return;
+    .cal-event-pill {
+      display: block;
+      margin-top: 4px;
+      padding: 3px 6px;
+      border-radius: 4px;
+      background: var(--gbk-maroon);
+      color: #ffffff;
+      font-size: 0.7rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
     }
-
-    const defaultAvatar = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="144" viewBox="0 0 120 144"><rect width="120" height="72" fill="#dc2626"/><rect y="72" width="120" height="72" fill="#ffffff"/><circle cx="60" cy="54" r="22" fill="#1c1917"/><path d="M26 128c0-20 15-34 34-34s34 14 34 34" fill="#1c1917"/></svg>');
-
-    container.innerHTML = filtered.map(m => {
-      const nama = (m.full_name || m.name || m.nama || 'ANGGOTA GBK').toUpperCase();
-      const wilayah = (m.address || m.domisili || m.region || m.position || m.jabatan || 'LAMPUNG TIMUR').toUpperCase();
-      const kta = m.kta_number || m.no_kta || '';
-      const badgeText = kta ? `Wilayah ${wilayah} • ${kta}` : `Wilayah ${wilayah}`;
-      const gender = formatGender(m.gender || m.jenis_kelamin);
-      const photo = m.photo_url || m.foto || defaultAvatar;
-
-      return `
-        <div class="gbk-ang-card">
-          <div class="gbk-ang-card-top">
-            <img class="gbk-ang-photo" src="${photo}" alt="${nama}" onerror="this.src='${defaultAvatar}'" />
-            <div class="gbk-ang-info">
-              <div class="gbk-ang-name">${nama}</div>
-              <div class="gbk-ang-badge">${badgeText}</div>
-            </div>
-          </div>
-          <div>
-            <span class="gbk-ang-gender-pill">Jenis Kelamin: <strong>${gender}</strong></span>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  window.openGbkAnggotaDirectory = function() {
-    ensureDirectoryDom();
-    const dir = document.getElementById('gbk-anggota-directory');
-    if (dir) {
-      dir.style.display = 'block';
-      dir.scrollTop = 0;
+    .report-sheet {
+      background: #ffffff;
+      color: #000000;
+      padding: 16mm;
+      font-family: 'Times New Roman', serif;
     }
-    if (!loaded || anggotaData.length === 0) fetchAnggota();
-  };
-
-  document.addEventListener('click', function(ev) {
-    const page = window.location.pathname.toLowerCase();
-    if (page.includes('admin-attendance') || page.includes('admin-kta-mass-print')) return;
-
-    const target = ev.target.closest('a, button, [role="tab"], nav div, nav li, .bottom-nav div, .nav-item');
-    if (!target) return;
-
-    const label = (target.textContent || '').replace(/s+/g, ' ').trim();
-    if (/^kta$/i.test(label)) { ev.preventDefault(); ev.stopPropagation(); window.location.href = "/pages/verify-member.html"; return; } if (/^anggota$/i.test(label)) { ev.preventDefault(); ev.stopPropagation(); window.openGbkAnggotaDirectory();
-    } else if (/^(beranda|home|kantor|dokumen|profil)$/i.test(label)) {
-      const dir = document.getElementById('gbk-anggota-directory');
-      if (dir) dir.style.display = 'none';
-    }
-  }, true);
-})();
-</script>
-
+  </style>
 </head>
 <body>
-  <div id="gbk-global-loader"><div class="spinner-border" style="color: var(--gbk-maroon);"></div></div>
-  <div id="gbk-sidebar-container"></div>
-  <div class="gbk-main">
-    <div id="gbk-navbar-container"></div>
-    <main class="gbk-content">
-      <div class="gbk-card p-3 mb-4">
-        <div class="row g-2 align-items-center">
-          <div class="col-md-5">
-            <input type="text" id="search-activity" class="form-control form-control-sm" placeholder="Cari kode, nama kegiatan, atau lokasi..." />
-          </div>
-          <div class="col-md-3">
-            <select id="filter-status" class="form-select form-select-sm">
-              <option value="">Semua Status</option>
-              <option value="DIRENCANAKAN">DIRENCANAKAN</option>
-              <option value="BERLANGSUNG">BERLANGSUNG</option>
-              <option value="SELESAI">SELESAI</option>
-              <option value="DIBATALKAN">DIBATALKAN</option>
-            </select>
-          </div>
-          <div class="col-md-4 text-md-end">
-            <button class="btn btn-sm gbk-btn-maroon d-none" id="btn-add-activity" data-bs-toggle="modal" data-bs-target="#activityModal">
-              <i class="fa-solid fa-calendar-plus me-1"></i>Tambah Agenda Kegiatan
-            </button>
-          </div>
-        </div>
-      </div>
+  <div class="sidebar-backdrop" id="gbkSidebarBackdrop"></div>
 
-      <div class="gbk-card p-3">
-        <div class="table-responsive">
-          <table class="table table-hover align-middle small mb-0">
-            <thead class="table-light">
-              <tr>
-                <th>Kode</th>
-                <th>Nama Kegiatan & Lokasi</th>
-                <th>Tanggal & Waktu</th>
-                <th>Panitia / Hadir</th>
-                <th>Status</th>
-                <th class="text-end">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="activities-tbody"><tr><td colspan="6" class="text-center py-4 text-muted">Memuat jadwal kegiatan...</td></tr></tbody>
-          </table>
+  <div class="app-wrapper">
+    <aside class="app-sidebar" id="gbkSidebar">
+      <div class="sidebar-brand">
+        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:40px;height:40px;background:#d4af37;color:#54090b;font-weight:800;">GBK</div>
+        <div>
+          <div class="sidebar-brand-title">GALERI BUNG KARNO</div>
+          <div class="sidebar-brand-sub">Digital Management System</div>
         </div>
       </div>
-    </main>
+      <nav class="sidebar-menu-scroll" id="gbkSidebarMenu"></nav>
+    </aside>
+
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button class="btn btn-outline-secondary btn-sm d-lg-none" id="btnToggleSidebar"><i class="fa-solid fa-bars"></i></button>
+          <nav aria-label="breadcrumb"><ol class="breadcrumb mb-0 small" id="gbkBreadcrumb"></ol></nav>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-outline-secondary btn-sm" id="btnToggleTheme"><i class="fa-solid fa-moon"></i></button>
+          <div class="dropdown">
+            <button class="btn btn-sm dropdown-toggle d-flex align-items-center gap-2 border" type="button" data-bs-toggle="dropdown">
+              <i class="fa-solid fa-circle-user fs-5" style="color: var(--gbk-maroon);"></i>
+              <div class="text-start d-none d-sm-block">
+                <div class="fw-semibold small lh-1" id="topbarUserName">Memuat...</div>
+                <span class="badge bg-warning text-dark" style="font-size: 0.65rem;" id="topbarUserRole">ROLE</span>
+              </div>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+              <li><a class="dropdown-item small text-danger fw-semibold" href="#" id="btnLogoutApp"><i class="fa-solid fa-right-from-bracket me-2"></i>Keluar Sistem</a></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <h1 class="h4 fw-bold mb-1">Kegiatan, Agenda &amp; Daftar Kehadiran</h1>
+            <p class="text-muted small mb-0">Pengelolaan agenda kegiatan, kalender bulanan, pendaftaran peserta, absensi kehadiran, serta laporan kegiatan.</p>
+          </div>
+          <button class="btn gbk-btn-primary btn-sm" id="btnOpenAddActivity">
+            <i class="fa-solid fa-calendar-plus me-1"></i>Tambah Kegiatan Baru
+          </button>
+        </div>
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs mb-3" id="activityTabs">
+          <li class="nav-item">
+            <button class="nav-link active fw-semibold" data-bs-toggle="tab" data-bs-target="#tabAgendaList" type="button">
+              <i class="fa-solid fa-list-ul me-1"></i>Daftar Agenda Kegiatan
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tabCalendarView" type="button">
+              <i class="fa-solid fa-calendar-days me-1"></i>Kalender Kegiatan
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tabParticipantsAttendance" type="button">
+              <i class="fa-solid fa-clipboard-user me-1"></i>12. Peserta &amp; Daftar Kehadiran
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- TAB 1: DAFTAR AGENDA -->
+          <div class="tab-pane fade show active" id="tabAgendaList">
+            <div class="gbk-card gbk-card-accent p-3">
+              <div class="row g-2 mb-3">
+                <div class="col-md-5">
+                  <input type="text" id="actSearchInput" class="form-control form-control-sm" placeholder="Cari kode, nama kegiatan, lokasi, atau PJ..." />
+                </div>
+                <div class="col-md-3">
+                  <select id="actStatusFilter" class="form-select form-select-sm">
+                    <option value="">Semua Status Kegiatan</option>
+                    <option value="rencana">Rencana</option>
+                    <option value="berlangsung">Berlangsung</option>
+                    <option value="selesai">Selesai</option>
+                    <option value="dibatalkan">Dibatalkan</option>
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <button id="btnFilterAct" class="btn gbk-btn-primary btn-sm w-100"><i class="fa-solid fa-filter me-1"></i>Filter</button>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                  <thead>
+                    <tr>
+                      <th>Kode</th>
+                      <th>Nama Kegiatan</th>
+                      <th>Tanggal &amp; Waktu</th>
+                      <th>Lokasi</th>
+                      <th>Penanggung Jawab</th>
+                      <th>Peserta / Hadir</th>
+                      <th>Status</th>
+                      <th class="text-end">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyActivities">
+                    <tr><td colspan="8" class="text-center py-4 text-muted">Memuat daftar kegiatan...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: KALENDER KEGIATAN -->
+          <div class="tab-pane fade" id="tabCalendarView">
+            <div class="gbk-card gbk-card-accent p-3">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <button class="btn btn-outline-secondary btn-sm" id="btnPrevMonth"><i class="fa-solid fa-chevron-left"></i></button>
+                <h2 class="h6 fw-bold mb-0 text-uppercase" id="calendarMonthLabel">Bulan Tahun</h2>
+                <button class="btn btn-outline-secondary btn-sm" id="btnNextMonth"><i class="fa-solid fa-chevron-right"></i></button>
+              </div>
+              <div class="cal-grid mb-2">
+                <div class="cal-day-header">Min</div>
+                <div class="cal-day-header">Sen</div>
+                <div class="cal-day-header">Sel</div>
+                <div class="cal-day-header">Rab</div>
+                <div class="cal-day-header">Kam</div>
+                <div class="cal-day-header">Jum</div>
+                <div class="cal-day-header">Sab</div>
+              </div>
+              <div class="cal-grid" id="calendarDaysGrid"></div>
+            </div>
+          </div>
+
+          <!-- TAB 3: PESERTA & DAFTAR KEHADIRAN -->
+          <div class="tab-pane fade" id="tabParticipantsAttendance">
+            <div class="gbk-card gbk-card-accent p-3 mb-3">
+              <div class="row g-2 align-items-end">
+                <div class="col-md-6">
+                  <label class="form-label small fw-semibold mb-1">Pilih Kegiatan untuk Kelola Peserta &amp; Absensi</label>
+                  <select id="selectActivityForAttendance" class="form-select form-select-sm"></select>
+                </div>
+                <div class="col-md-6 d-flex flex-wrap gap-2 justify-content-md-end">
+                  <button class="btn gbk-btn-primary btn-sm" id="btnOpenRegisterParticipant" disabled>
+                    <i class="fa-solid fa-user-plus me-1"></i>Daftarkan Peserta
+                  </button>
+                  <button class="btn gbk-btn-gold btn-sm" id="btnOpenActivityReport" disabled>
+                    <i class="fa-solid fa-file-pdf me-1"></i>Cetak Laporan Kegiatan PDF
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="gbk-card p-3">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                  <thead>
+                    <tr>
+                      <th>Nama Peserta</th>
+                      <th>Peran / Jabatan</th>
+                      <th>Instansi / Asal</th>
+                      <th>Kontak</th>
+                      <th>Status Kehadiran</th>
+                      <th>Waktu Check-In</th>
+                      <th class="text-end">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyParticipants">
+                    <tr><td colspan="7" class="text-center py-4 text-muted">Pilih kegiatan terlebih dahulu.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
   </div>
 
-  <!-- Modal Tambah Kegiatan -->
-  <div class="modal fade" id="activityModal" tabindex="-1">
+  <!-- Modal Tambah / Edit Kegiatan -->
+  <div class="modal fade" id="modalActivityForm" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg">
       <div class="modal-content">
-        <div class="modal-header" style="background: var(--gbk-maroon); color:#fff;">
-          <h5 class="modal-title h6 fw-bold">Jadwalkan Kegiatan Organisasi</h5>
+        <div class="modal-header text-white" style="background-color: var(--gbk-maroon);">
+          <h5 class="modal-title fs-6" id="modalActTitle">Tambah Kegiatan Baru</h5>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
-        <form id="form-activity">
-          <div class="modal-body small">
-            <div class="row g-2">
+        <form id="formActivity" enctype="multipart/form-data">
+          <input type="hidden" id="actId" />
+          <div class="modal-body">
+            <div class="row g-3">
               <div class="col-md-8">
-                <label class="form-label fw-bold mb-1">Nama Kegiatan / Agenda *</label>
-                <input type="text" class="form-control form-control-sm" name="title" required />
+                <label class="form-label small fw-semibold">Nama Kegiatan *</label>
+                <input type="text" id="a_title" name="title" class="form-control form-control-sm" required />
               </div>
               <div class="col-md-4">
-                <label class="form-label fw-bold mb-1">Kategori</label>
-                <select class="form-select form-select-sm" name="category">
-                  <option value="RAPAT">RAPAT PENGURUS</option>
-                  <option value="SEMINAR_DIALOG">SEMINAR / DIALOG KEBANGSAAN</option>
-                  <option value="SOSIAL_BUDAYA">SOSIAL & KEBUDAYAAN</option>
-                  <option value="PELATIHAN">PELATIHAN / WORKSHOP</option>
-                  <option value="PERINGATAN_NASIONAL">PERINGATAN HARI NASIONAL</option>
-                  <option value="LAINNYA">LAINNYA</option>
+                <label class="form-label small fw-semibold">Kategori</label>
+                <input type="text" id="a_category" name="category" value="Kegiatan Organisasi" class="form-control form-control-sm" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Tanggal Kegiatan *</label>
+                <input type="date" id="a_activity_date" name="activity_date" class="form-control form-control-sm" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Jam Mulai</label>
+                <input type="time" id="a_start_time" name="start_time" class="form-control form-control-sm" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Jam Selesai</label>
+                <input type="time" id="a_end_time" name="end_time" class="form-control form-control-sm" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Lokasi Kegiatan *</label>
+                <input type="text" id="a_location" name="location" placeholder="Contoh: Gedung Garuda – Galeri Bung Karno" class="form-control form-control-sm" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Penanggung Jawab *</label>
+                <input type="text" id="a_person_in_charge" name="person_in_charge" class="form-control form-control-sm" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Status Kegiatan</label>
+                <select id="a_status" name="status" class="form-select form-select-sm">
+                  <option value="rencana">Rencana</option>
+                  <option value="berlangsung">Berlangsung</option>
+                  <option value="selesai">Selesai</option>
+                  <option value="dibatalkan">Dibatalkan</option>
                 </select>
               </div>
               <div class="col-md-4">
-                <label class="form-label fw-bold mb-1">Tanggal Pelaksanaan *</label>
-                <input type="date" class="form-control form-control-sm" name="activity_date" id="act-date" required />
+                <label class="form-label small fw-semibold">Dokumentasi Foto (JPG/PNG)</label>
+                <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="form-control form-control-sm" />
               </div>
               <div class="col-md-4">
-                <label class="form-label fw-bold mb-1">Jam Mulai</label>
-                <input type="time" class="form-control form-control-sm" name="start_time" value="09:00" />
-              </div>
-              <div class="col-md-4">
-                <label class="form-label fw-bold mb-1">Jam Selesai</label>
-                <input type="time" class="form-control form-control-sm" name="end_time" value="12:00" />
-              </div>
-              <div class="col-md-8">
-                <label class="form-label fw-bold mb-1">Lokasi Tempat *</label>
-                <input type="text" class="form-control form-control-sm" name="location" placeholder="Gedung Garuda, Galeri Bung Karno" required />
-              </div>
-              <div class="col-md-4">
-                <label class="form-label fw-bold mb-1">Status Awal</label>
-                <select class="form-select form-select-sm" name="status">
-                  <option value="DIRENCANAKAN">DIRENCANAKAN</option>
-                  <option value="BERLANGSUNG">BERLANGSUNG</option>
-                  <option value="SELESAI">SELESAI</option>
-                </select>
+                <label class="form-label small fw-semibold">Lampiran Proposal/Rundown</label>
+                <input type="file" name="attachment" accept=".pdf,.doc,.docx,.jpg,.png" class="form-control form-control-sm" />
               </div>
               <div class="col-12">
-                <label class="form-label fw-bold mb-1">Deskripsi / Catatan Agenda</label>
-                <textarea class="form-control form-control-sm" name="description" rows="2"></textarea>
+                <label class="form-label small fw-semibold">Deskripsi &amp; Agenda Kegiatan</label>
+                <textarea id="a_description" name="description" rows="3" class="form-control form-control-sm"></textarea>
               </div>
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Batal</button>
-            <button type="submit" class="btn btn-sm gbk-btn-maroon">Simpan Kegiatan</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn gbk-btn-primary btn-sm">Simpan Kegiatan</button>
           </div>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- Modal Detail Kepanitiaan & Absensi QR -->
-  <div class="modal fade" id="detailModal" tabindex="-1">
-    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+  <!-- Modal Daftarkan Peserta Kegiatan -->
+  <div class="modal fade" id="modalAddParticipant" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
-        <div class="modal-header" style="background: var(--gbk-navy); color:#fff;">
-          <h5 class="modal-title h6 fw-bold" id="detailModalTitle">Detail Kepanitiaan & Absensi Peserta</h5>
+        <div class="modal-header text-white" style="background-color: var(--gbk-navy);">
+          <h5 class="modal-title fs-6">Pendaftaran Peserta Kegiatan</h5>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
-        <div class="modal-body small">
-          <div class="row g-4">
-            <!-- Kolom Kiri: Panitia -->
-            <div class="col-lg-5 border-end">
-              <h6 class="fw-bold text-danger border-bottom pb-1 mb-2"><i class="fa-solid fa-people-group me-1"></i>Susunan Panitia Kegiatan</h6>
-              <form id="form-committee" class="row g-2 mb-3">
-                <div class="col-7">
-                  <select class="form-select form-select-sm" id="comm-member-id" required></select>
-                </div>
-                <div class="col-5">
-                  <input type="text" class="form-control form-control-sm" id="comm-role" placeholder="Ketua / Sekretaris / Sie..." required />
-                </div>
-                <div class="col-12">
-                  <button type="submit" class="btn btn-sm btn-outline-dark w-100">+ Tambah Panitia</button>
-                </div>
-              </form>
-              <div class="table-responsive">
-                <table class="table table-sm align-middle mb-0">
-                  <thead class="table-light"><tr><th>Nama</th><th>Tugas Panitia</th><th></th></tr></thead>
-                  <tbody id="tbody-committee"></tbody>
-                </table>
+        <form id="formAddParticipant">
+          <div class="modal-body">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Pilih dari Anggota Terdaftar (Opsional)</label>
+              <select id="p_member_id" class="form-select form-select-sm">
+                <option value="">-- Peserta Umum / Non-Anggota --</option>
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Nama Lengkap Peserta *</label>
+              <input type="text" id="p_participant_name" class="form-control form-control-sm" required />
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Peran dalam Kegiatan</label>
+                <input type="text" id="p_participant_role" value="Peserta" placeholder="Peserta / Panitia / Narasumber" class="form-control form-control-sm" />
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Nomor HP / WA</label>
+                <input type="text" id="p_phone" class="form-control form-control-sm" />
               </div>
             </div>
-
-            <!-- Kolom Kanan: Check-In & Daftar Hadir -->
-            <div class="col-lg-7">
-              <h6 class="fw-bold text-danger border-bottom pb-1 mb-2"><i class="fa-solid fa-qrcode me-1"></i>Check-In Absensi (Scan QR Kartu / Manual)</h6>
-              <form id="form-qr-checkin" class="input-group input-group-sm mb-2">
-                <input type="text" class="form-control" id="qr-input" placeholder="Scan QR Kartu Anggota atau ketik No. Registrasi (GBK-2026-0001)..." />
-                <button class="btn gbk-btn-maroon" type="submit">Check-In QR</button>
-              </form>
-
-              <form id="form-manual-checkin" class="row g-2 mb-3">
-                <div class="col-6">
-                  <select class="form-select form-select-sm" id="att-member-id" required></select>
-                </div>
-                <div class="col-3">
-                  <select class="form-select form-select-sm" id="att-status">
-                    <option value="HADIR">HADIR</option>
-                    <option value="IZIN">IZIN</option>
-                    <option value="SAKIT">SAKIT</option>
-                    <option value="ALPA">ALPA</option>
-                  </select>
-                </div>
-                <div class="col-3">
-                  <button type="submit" class="btn btn-sm btn-success w-100">Catat</button>
-                </div>
-              </form>
-
-              <div class="table-responsive">
-                <table class="table table-sm table-hover align-middle mb-0">
-                  <thead class="table-light"><tr><th>No. Reg</th><th>Nama Peserta</th><th>Metode</th><th>Status</th></tr></thead>
-                  <tbody id="tbody-attendance"></tbody>
-                </table>
-              </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Instansi / Wilayah Asal</label>
+              <input type="text" id="p_institution" class="form-control form-control-sm" />
             </div>
           </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn gbk-btn-primary btn-sm">Daftarkan Peserta</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Laporan Kegiatan & Daftar Hadir PDF -->
+  <div class="modal fade" id="modalActivityReport" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header text-white" style="background-color: var(--gbk-maroon);">
+          <h5 class="modal-title fs-6">Laporan Kegiatan &amp; Rekap Kehadiran Resmi</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body bg-light">
+          <div id="activityReportPrintArea" class="report-sheet mx-auto border" style="max-width: 210mm;"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+          <button type="button" id="btnDownloadActReportPdf" class="btn gbk-btn-gold btn-sm"><i class="fa-solid fa-file-pdf me-1"></i>Unduh Laporan PDF</button>
         </div>
       </div>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="/assets/js/api.js"></script>
   <script src="/assets/js/layout.js"></script>
-  <script>
-    let currentUser = null;
-    let activityModal, detailModal;
-    let selectedActivityId = null;
-
-    document.addEventListener('DOMContentLoaded', async () => {
-      currentUser = await GBK_LAYOUT.init('activities', 'Kegiatan & Absensi', ['Program & Keuangan', 'Kegiatan & Absensi']);
-      if (!currentUser) return;
-
-      activityModal = new bootstrap.Modal(document.getElementById('activityModal'));
-      detailModal = new bootstrap.Modal(document.getElementById('detailModal'));
-      document.getElementById('act-date').value = new Date().toISOString().split('T')[0];
-
-      if (GBK_LAYOUT.hasPermission(currentUser, 'activities.manage')) {
-        document.getElementById('btn-add-activity').classList.remove('d-none');
-      }
-
-      await Promise.all([loadActivities(), loadMemberDropdowns()]);
-
-      document.getElementById('search-activity').addEventListener('input', loadActivities);
-      document.getElementById('filter-status').addEventListener('change', loadActivities);
-
-      document.getElementById('form-activity').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const payload = Object.fromEntries(new FormData(e.target).entries());
-        try {
-          const res = await GBK_API.request('/activities', { method: 'POST', body: JSON.stringify(payload) });
-          activityModal.hide();
-          e.target.reset();
-          Swal.fire('Berhasil', res.message, 'success');
-          loadActivities();
-        } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
-      });
-
-      document.getElementById('form-committee').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        try {
-          await GBK_API.request(`/activities/${selectedActivityId}/committees`, {
-            method: 'POST',
-            body: JSON.stringify({
-              member_id: document.getElementById('comm-member-id').value,
-              role_in_committee: document.getElementById('comm-role').value
-            })
-          });
-          document.getElementById('comm-role').value = '';
-          await openActivityDetail(selectedActivityId);
-          loadActivities();
-        } catch (err) { Swal.fire('Error', err.message, 'error'); }
-      });
-
-      document.getElementById('form-qr-checkin').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const qrVal = document.getElementById('qr-input').value.trim();
-        if (!qrVal) return;
-        try {
-          const res = await GBK_API.request(`/activities/${selectedActivityId}/attendance`, {
-            method: 'POST',
-            body: JSON.stringify({ qr_or_reg: qrVal, attendance_status: 'HADIR' })
-          });
-          document.getElementById('qr-input').value = '';
-          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: res.message, showConfirmButton: false, timer: 2500 });
-          await openActivityDetail(selectedActivityId);
-          loadActivities();
-        } catch (err) { Swal.fire('Check-In Gagal', err.message, 'error'); }
-      });
-
-      document.getElementById('form-manual-checkin').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        try {
-          const res = await GBK_API.request(`/activities/${selectedActivityId}/attendance`, {
-            method: 'POST',
-            body: JSON.stringify({
-              member_id: document.getElementById('att-member-id').value,
-              attendance_status: document.getElementById('att-status').value
-            })
-          });
-          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: res.message, showConfirmButton: false, timer: 2000 });
-          await openActivityDetail(selectedActivityId);
-          loadActivities();
-        } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
-      });
-    });
-
-    async function loadMemberDropdowns() {
-      try {
-        const res = await GBK_API.request('/members?limit=100');
-        const opts = '<option value="">-- Pilih Anggota --</option>' +
-          (res.data || []).map((m) => `<option value="${m.id}">${m.registration_number} - ${m.full_name}</option>`).join('');
-        document.getElementById('comm-member-id').innerHTML = opts;
-        document.getElementById('att-member-id').innerHTML = opts;
-      } catch {}
-    }
-
-    async function loadActivities() {
-      const q = new URLSearchParams({
-        search: document.getElementById('search-activity').value,
-        status: document.getElementById('filter-status').value
-      });
-      const tbody = document.getElementById('activities-tbody');
-      try {
-        const res = await GBK_API.request(`/activities?${q.toString()}`);
-        if (!res.data.length) {
-          tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Belum ada agenda kegiatan terdaftar.</td></tr>';
-          return;
-        }
-        const badgeMap = { DIRENCANAKAN: 'bg-info text-dark', BERLANGSUNG: 'bg-warning text-dark', SELESAI: 'bg-success', DIBATALKAN: 'bg-secondary' };
-        tbody.innerHTML = res.data.map((a) => {
-          const hadirCount = (a.attendances || []).filter((x) => x.attendance_status === 'HADIR').length;
-          return `<tr>
-            <td class="fw-bold text-danger">${a.activity_code}</td>
-            <td><div class="fw-bold">${a.title}</div><small class="text-muted"><i class="fa-solid fa-location-dot me-1"></i>${a.location}</small></td>
-            <td><div>${a.activity_date}</div><small class="text-muted">${a.start_time || ''} - ${a.end_time || ''}</small></td>
-            <td><span class="badge bg-light text-dark border">${(a.committees || []).length} Panitia</span> <span class="badge bg-success">${hadirCount} Hadir</span></td>
-            <td><span class="badge ${badgeMap[a.status] || 'bg-secondary'}">${a.status}</span></td>
-            <td class="text-end text-nowrap">
-              <button class="btn btn-sm btn-outline-dark" onclick="openActivityDetail('${a.id}')" title="Panitia & Absensi"><i class="fa-solid fa-clipboard-user me-1"></i>Absensi & Panitia</button>
-              <button class="btn btn-sm btn-outline-danger ms-1" onclick="deleteActivity('${a.id}')" title="Hapus"><i class="fa-solid fa-trash"></i></button>
-            </td>
-          </tr>`;
-        }).join('');
-      } catch (err) { tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger">${err.message}</td></tr>`; }
-    }
-
-    async function openActivityDetail(id) {
-      selectedActivityId = id;
-      try {
-        const res = await GBK_API.request(`/activities/${id}`);
-        const a = res.data;
-        document.getElementById('detailModalTitle').textContent = `${a.activity_code} – ${a.title}`;
-
-        const commBody = document.getElementById('tbody-committee');
-        commBody.innerHTML = (a.committees || []).length
-          ? a.committees.map((c) => `<tr><td>${c.member?.full_name || '-'}</td><td><span class="badge bg-dark">${c.role_in_committee}</span></td><td class="text-end"><button class="btn btn-sm btn-link text-danger p-0" onclick="removeComm('${c.id}')"><i class="fa-solid fa-xmark"></i></button></td></tr>`).join('')
-          : '<tr><td colspan="3" class="text-muted text-center">Belum ada panitia</td></tr>';
-
-        const attBody = document.getElementById('tbody-attendance');
-        attBody.innerHTML = (a.attendances || []).length
-          ? a.attendances.map((at) => `<tr><td class="fw-bold text-danger">${at.member?.registration_number || '-'}</td><td>${at.member?.full_name || '-'}</td><td><span class="badge bg-light text-dark border">${at.check_in_method}</span></td><td><span class="badge bg-success">${at.attendance_status}</span></td></tr>`).join('')
-          : '<tr><td colspan="4" class="text-muted text-center">Belum ada peserta hadir</td></tr>';
-
-        detailModal.show();
-      } catch (err) { Swal.fire('Error', err.message, 'error'); }
-    }
-
-    async function removeComm(commId) {
-      await GBK_API.request(`/activities/committees/${commId}`, { method: 'DELETE' });
-      await openActivityDetail(selectedActivityId);
-      loadActivities();
-    }
-
-    async function deleteActivity(id) {
-      const c = await Swal.fire({ title: 'Hapus Kegiatan?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#800000', confirmButtonText: 'Ya, Hapus', cancelButtonText: 'Batal' });
-      if (c.isConfirmed) {
-        try { await GBK_API.request(`/activities/${id}`, { method: 'DELETE' }); Swal.fire('Terhapus', 'Kegiatan dihapus.', 'success'); loadActivities(); } catch (err) { Swal.fire('Error', err.message, 'error'); }
-      }
-    }
-  </script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
-      });
-    }
-  </script>
-
-<script id="gbk-all-portals-sidebar">
-(function() {
-  const portals = [
-    { label: 'Portal Anggota & Pengurus', href: '/pages/member-portal.html' },
-    { label: 'Pos Absensi & Scan QR', href: '/pages/admin-attendance.html' },
-    { label: 'Cetak Massal KTA (A4)', href: '/pages/admin-kta-mass-print.html' },
-    { label: 'Cetak Laporan Bulanan', href: '/pages/admin-dashboard.html?action=cetak-laporan', isMonthlyReport: true },
-    { label: 'Beranda Utama Web', href: '/' }
-  ];
-
-  function triggerMonthlyReport() {
-    const btns = Array.from(document.querySelectorAll('button, a'));
-    const reportBtn = btns.find(b =>
-      !b.closest('#gbk-injected-portal-list') &&
-      b.textContent &&
-      b.textContent.replace(/\s+/g, ' ').trim().toLowerCase().includes('cetak laporan bulanan')
-    );
-    if (reportBtn) {
-      reportBtn.click();
-      return true;
-    }
-    return false;
-  }
-
-  function mountSidebarPortals() {
-    if (document.getElementById('gbk-injected-portal-list')) return;
-    const candidates = Array.from(document.querySelectorAll('a, button, div, li'));
-    const targetBtn = candidates.find(el =>
-      el.children.length <= 3 &&
-      el.textContent &&
-      el.textContent.replace(/\s+/g, ' ').trim().toLowerCase() === 'verifikasi kta publik'
-    );
-    if (!targetBtn || !targetBtn.parentElement) return;
-
-    const wrap = document.createElement('div');
-    wrap.id = 'gbk-injected-portal-list';
-    wrap.style.display = 'flex';
-    wrap.style.flexDirection = 'column';
-    wrap.style.gap = '8px';
-    wrap.style.marginTop = '8px';
-
-    portals.forEach(p => {
-      const link = document.createElement('a');
-      link.href = p.href;
-      if (!p.isMonthlyReport) link.target = '_blank';
-      link.className = targetBtn.className || '';
-      link.style.cssText = targetBtn.style.cssText || '';
-      link.style.display = 'flex';
-      link.style.alignItems = 'center';
-      link.style.gap = '10px';
-      link.style.textDecoration = 'none';
-      link.style.cursor = 'pointer';
-
-      const iconSvg = p.isMonthlyReport
-        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>'
-        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>';
-
-      link.innerHTML = iconSvg + '<span>' + p.label + '</span>';
-
-      if (p.isMonthlyReport) {
-        link.addEventListener('click', function(e) {
-          if (triggerMonthlyReport()) {
-            e.preventDefault();
-          }
-        });
-      }
-
-      wrap.appendChild(link);
-    });
-
-    targetBtn.insertAdjacentElement('afterend', wrap);
-  }
-
-  function checkAutoPrintParam() {
-    if (window.location.search.includes('action=cetak-laporan')) {
-      setTimeout(() => {
-        if (triggerMonthlyReport()) {
-          window.history.replaceState({}, document.title, window.location.pathname);
-        }
-      }, 600);
-    }
-  }
-
-  const obs = new MutationObserver(mountSidebarPortals);
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      mountSidebarPortals();
-      checkAutoPrintParam();
-    });
-  } else {
-    mountSidebarPortals();
-    checkAutoPrintParam();
-  }
-})();
-</script>
-
-<script id="gbk-hide-top-monthly-btn">
-(function() {
-  function hideTopReportButton() {
-    const btns = Array.from(document.querySelectorAll('button, a'));
-    btns.forEach(b => {
-      if (b.closest('#gbk-injected-portal-list')) return;
-      const txt = (b.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
-      if (txt === 'cetak laporan bulanan') {
-        b.style.setProperty('display', 'none', 'important');
-      }
-    });
-  }
-  const obs = new MutationObserver(hideTopReportButton);
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', hideTopReportButton);
-  } else {
-    hideTopReportButton();
-  }
-})();
-</script>
+  <script src="/assets/js/activities.js"></script>
 </body>
 </html>
-

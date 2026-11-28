@@ -1,19 +1,35 @@
 const express = require('express');
+const {
+  listActivities,
+  getActivityDetail,
+  createActivity,
+  updateActivity,
+  deleteActivity,
+  getActivityPhoto,
+  addActivityParticipant,
+  removeActivityParticipant,
+  recordParticipantAttendance,
+} = require('../controllers/activityController');
+const { authenticateToken, authorizePermissions } = require('../middleware/authMiddleware');
+const { uploadActivityMedia } = require('../middleware/uploadMiddleware');
+
 const router = express.Router();
-const activityController = require('../controllers/activityController');
-const { authenticate, authorizePermission } = require('../middleware/authMiddleware');
 
-router.use(authenticate);
+const uploadFields = uploadActivityMedia.fields([
+  { name: 'photo', maxCount: 1 },
+  { name: 'attachment', maxCount: 1 },
+]);
 
-router.get('/', authorizePermission('activities.view'), activityController.listActivities);
-router.get('/:id', authorizePermission('activities.view'), activityController.getActivityDetail);
-router.post('/', authorizePermission('activities.manage'), activityController.createActivity);
-router.patch('/:id/status', authorizePermission('activities.manage'), activityController.updateActivityStatus);
-router.delete('/:id', authorizePermission('activities.manage'), activityController.deleteActivity);
+router.get('/', authenticateToken, authorizePermissions('activities.manage'), listActivities);
+router.get('/:id', authenticateToken, authorizePermissions('activities.manage'), getActivityDetail);
+router.get('/:id/photo', authenticateToken, authorizePermissions('activities.manage'), getActivityPhoto);
+router.post('/', authenticateToken, authorizePermissions('activities.manage'), uploadFields, createActivity);
+router.put('/:id', authenticateToken, authorizePermissions('activities.manage'), uploadFields, updateActivity);
+router.delete('/:id', authenticateToken, authorizePermissions('activities.manage'), deleteActivity);
 
-router.post('/:id/committees', authorizePermission('activities.manage'), activityController.addCommittee);
-router.delete('/committees/:committeeId', authorizePermission('activities.manage'), activityController.removeCommittee);
-
-router.post('/:id/attendance', authorizePermission('activities.manage'), activityController.recordAttendance);
+// Peserta & Daftar Kehadiran
+router.post('/:id/participants', authenticateToken, authorizePermissions('activities.manage'), addActivityParticipant);
+router.delete('/:id/participants/:participantId', authenticateToken, authorizePermissions('activities.manage'), removeActivityParticipant);
+router.post('/:id/attendance', authenticateToken, authorizePermissions('activities.manage'), recordParticipantAttendance);
 
 module.exports = router;
