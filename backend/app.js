@@ -85,7 +85,7 @@ app.get('/api/v1/members/public', async (req, res) => {
   try {
     const db = require('./models');
     const [rows] = await db.sequelize.query(
-      "SELECT id, kta_number, full_name, gender, position, address, photo_url FROM members ORDER BY id ASC LIMIT 200"
+      "SELECT id, kta_number, full_name, gender, position, address, photo_url FROM members WHERE LOWER(full_name) NOT LIKE '%ahmad khoirudin%' AND UPPER(kta_number) != 'GBK-0002' ORDER BY id ASC LIMIT 200"
     );
     return res.json({ success: true, data: rows });
   } catch (err) {

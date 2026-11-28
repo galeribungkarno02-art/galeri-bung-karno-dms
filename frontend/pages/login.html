@@ -254,10 +254,7 @@ window.addEventListener('DOMContentLoaded', function() {
   let activeTier = 'SEMUA';
   let loaded = false;
 
-  const fallbackSample = [
-    { full_name: 'DEWI AYU GEMBIROWATI SOEKARNO PUTRI', region: 'PUSAT • LAMPUNG TIMUR', tier: 'PUSAT', gender: 'Perempuan', kta_number: 'GBK-0001' },
-    { full_name: 'AHMAD KHOIRUDIN', region: 'BATANGHARI NUBAN, LAMPUNG TIMUR', tier: 'PUSAT', gender: 'Laki-Laki', kta_number: 'GBK-0002' }
-  ];
+  const fallbackSample = [];
 
   function ensureDirectoryDom() {
     if (document.getElementById('gbk-anggota-directory')) return;
@@ -346,7 +343,8 @@ window.addEventListener('DOMContentLoaded', function() {
       const nama = String(m.full_name || m.name || m.nama || '').toLowerCase();
       const wil = String(m.address || m.domisili || m.region || m.jabatan || m.position || '').toLowerCase();
       const kta = String(m.kta_number || m.no_kta || '').toLowerCase();
-      const matchQuery = !q || nama.includes(q) || wil.includes(q) || kta.includes(q);
+      if (nama.includes("ahmad khoirudin") || kta === "gbk-0002") return false;
+        const matchQuery = !q || nama.includes(q) || wil.includes(q) || kta.includes(q);
       const matchTier = activeTier === 'SEMUA' || detectTier(m) === activeTier;
       return matchQuery && matchTier;
     });
