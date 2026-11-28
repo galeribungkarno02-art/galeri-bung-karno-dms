@@ -1,657 +1,270 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login â€“ Galeri Bung Karno Digital Management System</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <title>Login Terpadu — GBK-DMS | Soekarno Centre & Galeri Bung Karno</title>
   <style>
-    :root { --gbk-maroon: #800000; --gbk-maroon-dark: #520000; --gbk-gold: #d4af37; --gbk-navy: #0f172a; }
-    body { min-height: 100vh; background: linear-gradient(135deg, var(--gbk-navy) 0%, var(--gbk-maroon-dark) 55%, var(--gbk-maroon) 100%); display: flex; align-items: center; justify-content: center; padding: 1.25rem; font-family: 'Segoe UI', system-ui, sans-serif; }
-    .login-card { background: #ffffff; border-radius: 16px; border-top: 6px solid var(--gbk-gold); box-shadow: 0 20px 50px rgba(0,0,0,0.35); max-width: 440px; width: 100%; padding: 2.25rem 2rem; }
-    .emblem-circle { width: 68px; height: 68px; border-radius: 50%; background: var(--gbk-maroon); border: 3px solid var(--gbk-gold); color: var(--gbk-gold); font-weight: 800; font-size: 1.25rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; box-shadow: 0 6px 16px rgba(128,0,0,0.25); }
-    .btn-maroon { background-color: var(--gbk-maroon); border-color: var(--gbk-maroon); color: #ffffff; font-weight: 700; padding: 0.65rem; }
-    .btn-maroon:hover { background-color: var(--gbk-maroon-dark); border-color: var(--gbk-maroon-dark); color: #ffffff; }
-    .form-control:focus { border-color: var(--gbk-gold); box-shadow: 0 0 0 0.2rem rgba(212,175,55,0.25); }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(145deg, #063d2c 0%, #03261b 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: #0f172a;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 410px;
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1.5px solid #d4af37;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+    .login-header {
+      background: linear-gradient(135deg, #063d2c 0%, #0a523b 100%);
+      color: #ffffff;
+      padding: 26px 24px 22px;
+      text-align: center;
+      border-bottom: 2px solid #d4af37;
+    }
+    .badge-gbk {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: #03261b;
+      border: 2px solid #facc15;
+      color: #facc15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.6px;
+    }
+    .login-header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #facc15;
+      letter-spacing: 0.5px;
+    }
+    .login-header p {
+      margin: 5px 0 0;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+    .login-body {
+      padding: 24px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus {
+      border-color: #063d2c;
+      box-shadow: 0 0 0 3px rgba(6, 61, 44, 0.12);
+    }
+    .hint-text {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+    .btn-submit {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #063d2c 0%, #0a523b 100%);
+      color: #facc15;
+      border: 1px solid #d4af37;
+      border-radius: 8px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.4px;
+      margin-top: 4px;
+    }
+    .btn-submit:hover {
+      opacity: 0.95;
+    }
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .alert-box {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+    .alert-error {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+    .alert-success {
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+    .login-footer {
+      padding: 14px 24px 20px;
+      text-align: center;
+      border-top: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: #64748b;
+    }
+    .login-footer a {
+      color: #063d2c;
+      font-weight: 700;
+      text-decoration: none;
+    }
   </style>
-  <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#7a1c1c">
-  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
-
-<style id="gbk-persistent-scrollbar">
-  html, body {
-    overflow-x: scroll !important;
-    overflow-y: scroll !important;
-    scrollbar-gutter: stable both-edges;
-  }
-  .table-responsive, .overflow-x-auto, .table-container, .card-body {
-    overflow-x: scroll !important;
-    overflow-y: auto !important;
-  }
-  ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-    display: block !important;
-  }
-  ::-webkit-scrollbar-track {
-    background: #f1f5f9;
-    border-radius: 6px;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #991b1b;
-    border-radius: 6px;
-    border: 2px solid #f1f5f9;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #7f1d1d;
-  }
-</style>
-
-<script id="gbk-rbac-guard">
-(function() {
-  try {
-    const rawUser = localStorage.getItem('user') || localStorage.getItem('adminUser') || sessionStorage.getItem('user');
-    if (!rawUser) return;
-    const user = JSON.parse(rawUser);
-    const role = String(user.role || '').toLowerCase();
-    const page = window.location.pathname.toLowerCase();
-
-    if (role === 'petugas_piket' && !page.includes('admin-attendance') && !page.includes('verify-member')) {
-      window.location.replace('/pages/admin-attendance.html');
-    }
-  } catch (e) {}
-})();
-</script>
-
-
-<script id="gbk-kta-shortcut">
-window.addEventListener('DOMContentLoaded', function() {
-  try {
-    const p = window.location.pathname.toLowerCase();
-    if (p.includes('admin-attendance') || p.includes('admin-kta-mass-print') || p.includes('verify-member')) return;
-
-    const rawUser = localStorage.getItem('user') || localStorage.getItem('adminUser') || sessionStorage.getItem('user');
-    if (rawUser) {
-      const u = JSON.parse(rawUser);
-      if (String(u.role || '').toLowerCase() === 'petugas_piket') return;
-    }
-
-    if (!document.getElementById('btn-shortcut-kta-a4')) {
-      const btn = document.createElement('a');
-      btn.id = 'btn-shortcut-kta-a4';
-      btn.href = '/pages/admin-kta-mass-print.html';
-      btn.textContent = 'Cetak Massal KTA (A4)';
-      btn.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:99999;background:#facc15;color:#450a0a;padding:11px 18px;border-radius:999px;font-family:sans-serif;font-weight:800;font-size:13px;text-decoration:none;border:2px solid #7f1d1d;box-shadow:0 6px 18px rgba(0,0,0,0.28);';
-      document.body.appendChild(btn);
-    }
-  } catch (e) {}
-});
-</script>
-
-<style id="gbk-anggota-dir-style">
-  #gbk-anggota-directory {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 9990;
-    background: #d8d6c5;
-    overflow-y: auto;
-    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
-    color: #1c1917;
-  }
-  .gbk-ang-shell {
-    max-width: 520px;
-    min-height: 100vh;
-    margin: 0 auto;
-    background: #e3e2d3;
-    box-shadow: 0 0 28px rgba(0,0,0,0.14);
-    padding-bottom: 96px;
-    position: relative;
-  }
-  .gbk-ang-header {
-    background: #961b1e;
-    color: #ffffff;
-    padding: 16px 18px 0;
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.18);
-  }
-  .gbk-ang-title-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 12px;
-  }
-  .gbk-ang-back {
-    background: transparent !important;
-    border: none !important;
-    color: #ffffff !important;
-    font-size: 22px !important;
-    cursor: pointer;
-    padding: 2px 6px !important;
-    line-height: 1;
-  }
-  .gbk-ang-title-row h2 {
-    margin: 0 !important;
-    font-size: 18px !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.2px;
-    color: #ffffff !important;
-  }
-  .gbk-ang-tabs {
-    display: flex;
-    justify-content: space-between;
-    gap: 4px;
-  }
-  .gbk-ang-tab {
-    flex: 1;
-    background: transparent !important;
-    border: none !important;
-    border-bottom: 3.5px solid transparent !important;
-    border-radius: 0 !important;
-    color: rgba(255,255,255,0.82) !important;
-    font-size: 12.5px !important;
-    font-weight: 600 !important;
-    padding: 10px 6px !important;
-    cursor: pointer;
-    text-align: center;
-    white-space: nowrap;
-  }
-  .gbk-ang-tab.active {
-    color: #ffffff !important;
-    border-bottom: 3.5px solid #facc15 !important;
-  }
-  .gbk-ang-body {
-    padding: 16px 14px 24px;
-  }
-  .gbk-ang-search-box {
-    background: #ffffff;
-    border-radius: 12px;
-    padding: 11px 14px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.07);
-    margin-bottom: 16px;
-  }
-  .gbk-ang-search-box input {
-    border: none !important;
-    outline: none !important;
-    box-shadow: none !important;
-    width: 100%;
-    font-size: 14px;
-    color: #1c1917;
-    background: transparent !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-  .gbk-ang-card {
-    background: #f3f2ea;
-    border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 14px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    border: 1px solid rgba(0,0,0,0.05);
-  }
-  .gbk-ang-card-top {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-  }
-  .gbk-ang-photo {
-    width: 72px;
-    height: 86px;
-    border-radius: 10px;
-    object-fit: cover;
-    background: linear-gradient(180deg, #dc2626 52%, #ffffff 52%);
-    border: 1px solid #d6d3d1;
-    flex-shrink: 0;
-  }
-  .gbk-ang-info {
-    flex: 1;
-    min-width: 0;
-  }
-  .gbk-ang-name {
-    margin: 2px 0 8px;
-    font-size: 15px;
-    font-weight: 800;
-    color: #18181b;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
-    line-height: 1.25;
-  }
-  .gbk-ang-badge {
-    display: inline-block;
-    background: #dfd0cb;
-    color: #7c2d2d;
-    font-size: 11.5px;
-    font-weight: 700;
-    padding: 5px 12px;
-    border-radius: 8px;
-    line-height: 1.35;
-  }
-  .gbk-ang-gender-pill {
-    display: inline-block;
-    margin-top: 12px;
-    background: #ffffff;
-    color: #3f3f46;
-    font-size: 12.5px;
-    font-weight: 500;
-    padding: 6px 14px;
-    border-radius: 8px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-  }
-  .gbk-ang-gender-pill strong {
-    color: #18181b;
-    font-weight: 700;
-  }
-</style>
-<script id="gbk-anggota-dir-script">
-(function() {
-  let anggotaData = [];
-  let activeTier = 'SEMUA';
-  let loaded = false;
-
-  const fallbackSample = [];
-
-  function ensureDirectoryDom() {
-    if (document.getElementById('gbk-anggota-directory')) return;
-    const container = document.createElement('div');
-    container.id = 'gbk-anggota-directory';
-    container.innerHTML = `
-      <div class="gbk-ang-shell">
-        <div class="gbk-ang-header">
-          <div class="gbk-ang-title-row">
-            <button type="button" class="gbk-ang-back" id="gbkAngBackBtn" title="Kembali">&#8592;</button>
-            <h2>Anggota Galeri Bung Karno</h2>
-          </div>
-          <div class="gbk-ang-tabs" id="gbkAngTabs">
-            <button type="button" class="gbk-ang-tab active" data-tier="SEMUA">Semua</button>
-            <button type="button" class="gbk-ang-tab" data-tier="PUSAT">Pengurus Pusat</button>
-            <button type="button" class="gbk-ang-tab" data-tier="PROVINSI">Provinsi</button>
-            <button type="button" class="gbk-ang-tab" data-tier="DESA">Wali Desa / Kab</button>
-          </div>
-        </div>
-        <div class="gbk-ang-body">
-          <div class="gbk-ang-search-box">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#57534e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <input type="text" id="gbkAngSearchInput" placeholder="Cari nama, wilayah, jabatan, atau No. KTA..." />
-          </div>
-          <div id="gbkAngCardsList"></div>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(container);
-
-    document.getElementById('gbkAngSearchInput').addEventListener('input', renderCards);
-    document.querySelectorAll('#gbkAngTabs .gbk-ang-tab').forEach(btn => {
-      btn.addEventListener('click', function() {
-        document.querySelectorAll('#gbkAngTabs .gbk-ang-tab').forEach(b => b.classList.remove('active'));
-        this.classList.add('active');
-        activeTier = this.getAttribute('data-tier') || 'SEMUA';
-        renderCards();
-      });
-    });
-    document.getElementById('gbkAngBackBtn').addEventListener('click', function() {
-      container.style.display = 'none';
-    });
-  }
-
-  async function fetchAnggota() {
-    loaded = true;
-    const token = localStorage.getItem('token') || sessionStorage.getItem('token') || '';
-    const endpoints = ['/api/v1/members/public', '/api/v1/members', '/api/members'];
-    for (const ep of endpoints) {
-      try {
-        const res = await fetch(ep, { headers: token ? { 'Authorization': 'Bearer ' + token } : {} });
-        if (!res.ok) continue;
-        const json = await res.json();
-        const list = Array.isArray(json) ? json : (json.data || json.members || json.rows || []);
-        if (list.length > 0) {
-          anggotaData = list;
-          renderCards();
-          return;
-        }
-      } catch (e) {}
-    }
-    anggotaData = fallbackSample;
-    renderCards();
-  }
-
-  function detectTier(item) {
-    const raw = String(item.tier || item.tingkat || item.position || item.jabatan || item.address || '').toUpperCase();
-    if (raw.includes('PUSAT') || raw.includes('KETUA') || raw.includes('SEKRETARIS') || raw.includes('PENGURUS')) return 'PUSAT';
-    if (raw.includes('PROVINSI') || raw.includes('DPD')) return 'PROVINSI';
-    return 'DESA';
-  }
-
-  function formatGender(g) {
-    const s = String(g || '').trim().toUpperCase();
-    if (s === 'L' || s.includes('LAKI') || s === 'MALE') return 'Laki-Laki';
-    if (s === 'P' || s.includes('PEREMPUAN') || s === 'WANITA' || s === 'FEMALE') return 'Perempuan';
-    return g || 'Laki-Laki';
-  }
-
-  function renderCards() {
-    const container = document.getElementById('gbkAngCardsList');
-    if (!container) return;
-    const q = (document.getElementById('gbkAngSearchInput')?.value || '').toLowerCase().trim();
-
-    const filtered = anggotaData.filter(m => {
-      const nama = String(m.full_name || m.name || m.nama || '').toLowerCase();
-      const wil = String(m.address || m.domisili || m.region || m.jabatan || m.position || '').toLowerCase();
-      const kta = String(m.kta_number || m.no_kta || '').toLowerCase();
-      if (nama.includes("ahmad khoirudin") || kta === "gbk-0002") return false;
-        const matchQuery = !q || nama.includes(q) || wil.includes(q) || kta.includes(q);
-      const matchTier = activeTier === 'SEMUA' || detectTier(m) === activeTier;
-      return matchQuery && matchTier;
-    });
-
-    if (filtered.length === 0) {
-      container.innerHTML = '<div style="text-align:center;padding:32px 16px;color:#57534e;font-size:14px;">Data anggota tidak ditemukan untuk kata kunci tersebut.</div>';
-      return;
-    }
-
-    const defaultAvatar = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="144" viewBox="0 0 120 144"><rect width="120" height="72" fill="#dc2626"/><rect y="72" width="120" height="72" fill="#ffffff"/><circle cx="60" cy="54" r="22" fill="#1c1917"/><path d="M26 128c0-20 15-34 34-34s34 14 34 34" fill="#1c1917"/></svg>');
-
-    container.innerHTML = filtered.map(m => {
-      const nama = (m.full_name || m.name || m.nama || 'ANGGOTA GBK').toUpperCase();
-      const wilayah = (m.address || m.domisili || m.region || m.position || m.jabatan || 'LAMPUNG TIMUR').toUpperCase();
-      const kta = m.kta_number || m.no_kta || '';
-      const badgeText = kta ? `Wilayah ${wilayah} • ${kta}` : `Wilayah ${wilayah}`;
-      const gender = formatGender(m.gender || m.jenis_kelamin);
-      const photo = m.photo_url || m.foto || defaultAvatar;
-
-      return `
-        <div class="gbk-ang-card">
-          <div class="gbk-ang-card-top">
-            <img class="gbk-ang-photo" src="${photo}" alt="${nama}" onerror="this.src='${defaultAvatar}'" />
-            <div class="gbk-ang-info">
-              <div class="gbk-ang-name">${nama}</div>
-              <div class="gbk-ang-badge">${badgeText}</div>
-            </div>
-          </div>
-          <div>
-            <span class="gbk-ang-gender-pill">Jenis Kelamin: <strong>${gender}</strong></span>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  window.openGbkAnggotaDirectory = function() {
-    ensureDirectoryDom();
-    const dir = document.getElementById('gbk-anggota-directory');
-    if (dir) {
-      dir.style.display = 'block';
-      dir.scrollTop = 0;
-    }
-    if (!loaded || anggotaData.length === 0) fetchAnggota();
-  };
-
-  document.addEventListener('click', function(ev) {
-    const page = window.location.pathname.toLowerCase();
-    if (page.includes('admin-attendance') || page.includes('admin-kta-mass-print')) return;
-
-    const target = ev.target.closest('a, button, [role="tab"], nav div, nav li, .bottom-nav div, .nav-item');
-    if (!target) return;
-
-    const label = (target.textContent || '').replace(/s+/g, ' ').trim();
-    if (/^kta$/i.test(label)) { ev.preventDefault(); ev.stopPropagation(); window.location.href = "/pages/verify-member.html"; return; } if (/^anggota$/i.test(label)) { ev.preventDefault(); ev.stopPropagation(); window.openGbkAnggotaDirectory();
-    } else if (/^(beranda|home|kantor|dokumen|profil)$/i.test(label)) {
-      const dir = document.getElementById('gbk-anggota-directory');
-      if (dir) dir.style.display = 'none';
-    }
-  }, true);
-})();
-</script>
-
 </head>
 <body>
   <div class="login-card">
-    <div class="text-center mb-4">
-      <div class="emblem-circle">GBK</div>
-      <h1 class="h5 fw-bold mb-1" style="color: var(--gbk-maroon);">GALERI BUNG KARNO</h1>
-      <p class="small text-muted fw-semibold mb-0">DIGITAL MANAGEMENT SYSTEM</p>
+    <div class="login-header">
+      <div class="badge-gbk">GBK</div>
+      <h1>PORTAL MASUK TERPADU</h1>
+      <p>Soekarno Centre &amp; Galeri Bung Karno</p>
     </div>
-    <div id="session-alert" class="alert alert-warning small d-none">Sesi Anda telah berakhir. Silakan masuk kembali.</div>
-    <form id="login-form">
-      <div class="mb-3">
-        <label for="username" class="form-label small fw-bold text-secondary">Username atau Email</label>
-        <div class="input-group">
-          <span class="input-group-text bg-light"><i class="fa-solid fa-user text-muted"></i></span>
-          <input type="text" class="form-control" id="username" placeholder="Masukkan username atau email" required autocomplete="username" />
+    <div class="login-body">
+      <div id="alertBox" class="alert-box"></div>
+      <form id="unifiedLoginForm">
+        <div class="form-group">
+          <label for="identifier">Email / Username / Nomor KTA</label>
+          <input type="text" id="identifier" placeholder="Contoh: admin@gbk.id atau GBK-0001" required autocomplete="username" />
+          <div class="hint-text">Gunakan akun Admin, Petugas Piket, atau Nomor KTA Anggota.</div>
         </div>
-      </div>
-      <div class="mb-3">
-        <div class="d-flex justify-content-between align-items-center">
-          <label for="password" class="form-label small fw-bold text-secondary mb-1">Password</label>
-          <a href="#" id="link-forgot-password" class="small text-decoration-none" style="color: var(--gbk-maroon);">Lupa Password?</a>
+        <div class="form-group" id="passwordGroup">
+          <label for="password">Kata Sandi / PIN</label>
+          <input type="password" id="password" placeholder="Masukkan kata sandi" autocomplete="current-password" />
         </div>
-        <div class="input-group">
-          <span class="input-group-text bg-light"><i class="fa-solid fa-lock text-muted"></i></span>
-          <input type="password" class="form-control" id="password" placeholder="Masukkan password" required autocomplete="current-password" />
-          <button class="btn btn-outline-secondary" type="button" id="toggle-password"><i class="fa-solid fa-eye"></i></button>
-        </div>
-      </div>
-      <button type="submit" class="btn btn-maroon w-100 mt-2" id="btn-submit"><i class="fa-solid fa-right-to-bracket me-2"></i>MASUK KE SISTEM</button>
-    </form>
-<div class="text-center mt-3 pt-2 border-top small">Calon anggota baru? <a href="/pages/register-member.html" class="text-danger fw-bold text-decoration-none">Daftar Mandiri di Sini</a></div>
-    <div class="text-center mt-4 pt-3 border-top">
-      <small class="text-muted">&copy; 2026 Galeri Bung Karno &bull; Sistem Administrasi Terintegrasi</small>
+        <button type="submit" class="btn-submit" id="submitBtn">Masuk ke Portal</button>
+      </form>
+    </div>
+    <div class="login-footer">
+      <a href="/index.html">&larr; Kembali ke Beranda Utama</a>
     </div>
   </div>
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="/assets/js/api.js"></script>
+
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      if (GBK_API.getToken()) { window.location.href = ((function isRegularMember() {
-  try {
-    const raw = localStorage.getItem('gbk_user') || localStorage.getItem('user') || localStorage.getItem('userData') || '{}';
-    const u = JSON.parse(raw);
-    const roleStr = [
-      u.role, u.role_name, u.slug, u.level, u.jabatan,
-      ...(Array.isArray(u.roles) ? u.roles.map(r => (typeof r === 'string' ? r : (r.slug || r.name || ''))) : [])
-    ].filter(Boolean).join(' ').toLowerCase();
-
-    if (!roleStr) return false;
-    if (roleStr.includes('admin') || roleStr.includes('super') || roleStr.includes('staff') || roleStr.includes('sekretaris') || roleStr.includes('bendahara')) {
-      return false;
+    function showAlert(msg, isError) {
+      const box = document.getElementById('alertBox');
+      box.textContent = msg;
+      box.className = 'alert-box ' + (isError ? 'alert-error' : 'alert-success');
+      box.style.display = 'block';
     }
-    return roleStr.includes('anggota') || roleStr.includes('member') || roleStr.includes('viewer');
-  } catch (e) {
-    return false;
-  }
-})() ? '/pages/member-portal.html' : '/pages/dashboard.html'); return; }
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('reason') === 'session_expired') document.getElementById('session-alert').classList.remove('d-none');
-      const passInput = document.getElementById('password');
-      document.getElementById('toggle-password').addEventListener('click', function () {
-        const isPass = passInput.type === 'password';
-        passInput.type = isPass ? 'text' : 'password';
-        this.innerHTML = isPass ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
-      });
-      document.getElementById('login-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const btn = document.getElementById('btn-submit');
-        btn.disabled = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Memverifikasi...';
-        try {
-          const res = await GBK_API.request('/auth/login', {
-            method: 'POST',
-            body: JSON.stringify({ username: document.getElementById('username').value.trim(), password: passInput.value })
-          });
-          GBK_API.setSession(res.data.token, res.data.user);
-          await Swal.fire({ icon: 'success', title: 'Login Berhasil', text: `Selamat datang, ${res.data.user.full_name}`, timer: 1100, showConfirmButton: false });
-          window.location.href = ((function isRegularMember() {
-  try {
-    const raw = localStorage.getItem('gbk_user') || localStorage.getItem('user') || localStorage.getItem('userData') || '{}';
-    const u = JSON.parse(raw);
-    const roleStr = [
-      u.role, u.role_name, u.slug, u.level, u.jabatan,
-      ...(Array.isArray(u.roles) ? u.roles.map(r => (typeof r === 'string' ? r : (r.slug || r.name || ''))) : [])
-    ].filter(Boolean).join(' ').toLowerCase();
 
-    if (!roleStr) return false;
-    if (roleStr.includes('admin') || roleStr.includes('super') || roleStr.includes('staff') || roleStr.includes('sekretaris') || roleStr.includes('bendahara')) {
-      return false;
+    function redirectByRole(user) {
+      const role = String((user && (user.role || user.jabatan_sistem || user.type)) || '').toLowerCase();
+      if (role.includes('petugas') || role.includes('piket') || role.includes('scanner')) {
+        window.location.href = '/pages/admin-attendance.html';
+      } else if (role.includes('admin') || role.includes('super') || role.includes('pengurus')) {
+        window.location.href = '/pages/admin-dashboard.html';
+      } else if (user && (user.kta_number || user.no_kta)) {
+        const kta = encodeURIComponent(user.kta_number || user.no_kta);
+        window.location.href = '/pages/verify-member.html?kta=' + kta;
+      } else {
+        window.location.href = '/pages/member-portal.html';
+      }
     }
-    return roleStr.includes('anggota') || roleStr.includes('member') || roleStr.includes('viewer');
-  } catch (e) {
-    return false;
-  }
-})() ? '/pages/member-portal.html' : '/pages/dashboard.html');
-        } catch (err) {
-          Swal.fire({ icon: 'error', title: 'Login Gagal', text: err.message, confirmButtonColor: '#800000' });
-          btn.disabled = false;
-          btn.innerHTML = '<i class="fa-solid fa-right-to-bracket me-2"></i>MASUK KE SISTEM';
-        }
-      });
-      document.getElementById('link-forgot-password').addEventListener('click', async (e) => {
-        e.preventDefault();
-        const { value: email } = await Swal.fire({
-          title: 'Pemulihan Password', input: 'email', inputLabel: 'Masukkan alamat email akun yang terdaftar',
-          showCancelButton: true, confirmButtonText: 'Kirim Token Reset', confirmButtonColor: '#800000', cancelButtonText: 'Batal'
-        });
-        if (email) {
-          try {
-            const res = await GBK_API.request('/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) });
-            Swal.fire('Permintaan Diproses', res.message, 'info');
-          } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
-        }
-      });
-    });
-  </script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
-      });
-    }
-  </script>
 
-<script id="gbk-all-portals-sidebar">
-(function() {
-  const portals = [
-    { label: 'Portal Anggota & Pengurus', href: '/pages/member-portal.html' },
-    { label: 'Pos Absensi & Scan QR', href: '/pages/admin-attendance.html' },
-    { label: 'Cetak Massal KTA (A4)', href: '/pages/admin-kta-mass-print.html' },
-    { label: 'Cetak Laporan Bulanan', href: '/pages/admin-dashboard.html?action=cetak-laporan', isMonthlyReport: true },
-    { label: 'Beranda Utama Web', href: '/index.html' }
-  ];
+    document.getElementById('unifiedLoginForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const idVal = document.getElementById('identifier').value.trim();
+      const pwVal = document.getElementById('password').value;
+      const btn = document.getElementById('submitBtn');
 
-  function triggerMonthlyReport() {
-    const btns = Array.from(document.querySelectorAll('button, a'));
-    const reportBtn = btns.find(b =>
-      !b.closest('#gbk-injected-portal-list') &&
-      b.textContent &&
-      b.textContent.replace(/\s+/g, ' ').trim().toLowerCase().includes('cetak laporan bulanan')
-    );
-    if (reportBtn) {
-      reportBtn.click();
-      return true;
-    }
-    return false;
-  }
+      if (!idVal) return;
+      btn.disabled = true;
+      btn.textContent = 'Memverifikasi akun...';
 
-  function mountSidebarPortals() {
-    if (document.getElementById('gbk-injected-portal-list')) return;
-    const candidates = Array.from(document.querySelectorAll('a, button, div, li'));
-    const targetBtn = candidates.find(el =>
-      el.children.length <= 3 &&
-      el.textContent &&
-      el.textContent.replace(/\s+/g, ' ').trim().toLowerCase() === 'verifikasi kta publik'
-    );
-    if (!targetBtn || !targetBtn.parentElement) return;
-
-    const wrap = document.createElement('div');
-    wrap.id = 'gbk-injected-portal-list';
-    wrap.style.display = 'flex';
-    wrap.style.flexDirection = 'column';
-    wrap.style.gap = '8px';
-    wrap.style.marginTop = '8px';
-
-    portals.forEach(p => {
-      const link = document.createElement('a');
-      link.href = p.href;
-      if (!p.isMonthlyReport) link.target = '_blank';
-      link.className = targetBtn.className || '';
-      link.style.cssText = targetBtn.style.cssText || '';
-      link.style.display = 'flex';
-      link.style.alignItems = 'center';
-      link.style.gap = '10px';
-      link.style.textDecoration = 'none';
-      link.style.cursor = 'pointer';
-
-      const iconSvg = p.isMonthlyReport
-        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>'
-        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>';
-
-      link.innerHTML = iconSvg + '<span>' + p.label + '</span>';
-
-      if (p.isMonthlyReport) {
-        link.addEventListener('click', function(e) {
-          if (triggerMonthlyReport()) {
-            e.preventDefault();
+      try {
+        // 1. Cek jika login menggunakan Nomor KTA (format GBK-xxxx) tanpa kata sandi admin
+        if (/^GBK-d+/i.test(idVal) && !pwVal) {
+          const resKta = await fetch('/api/members/verify/' + encodeURIComponent(idVal.toUpperCase()));
+          const dataKta = await resKta.json();
+          if (resKta.ok && (dataKta.member || dataKta.data || dataKta.kta_number)) {
+            const memberObj = dataKta.member || dataKta.data || dataKta;
+            localStorage.setItem('memberUser', JSON.stringify(memberObj));
+            showAlert('KTA terverifikasi! Mengarahkan ke Portal KTA Anggota...', false);
+            setTimeout(() => {
+              window.location.href = '/pages/verify-member.html?kta=' + encodeURIComponent(idVal.toUpperCase());
+            }, 500);
+            return;
           }
-        });
-      }
-
-      wrap.appendChild(link);
-    });
-
-    targetBtn.insertAdjacentElement('afterend', wrap);
-  }
-
-  function checkAutoPrintParam() {
-    if (window.location.search.includes('action=cetak-laporan')) {
-      setTimeout(() => {
-        if (triggerMonthlyReport()) {
-          window.history.replaceState({}, document.title, window.location.pathname);
         }
-      }, 600);
-    }
-  }
 
-  const obs = new MutationObserver(mountSidebarPortals);
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      mountSidebarPortals();
-      checkAutoPrintParam();
-    });
-  } else {
-    mountSidebarPortals();
-    checkAutoPrintParam();
-  }
-})();
-</script>
+        // 2. Autentikasi akun staf/admin/petugas/anggota melalui endpoint login backend
+        const endpoints = ['/api/auth/login', '/api/login'];
+        let loggedIn = false;
+        let lastError = 'Email/Username atau kata sandi tidak sesuai.';
 
-<script id="gbk-hide-top-monthly-btn">
-(function() {
-  function hideTopReportButton() {
-    const btns = Array.from(document.querySelectorAll('button, a'));
-    btns.forEach(b => {
-      if (b.closest('#gbk-injected-portal-list')) return;
-      const txt = (b.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
-      if (txt === 'cetak laporan bulanan') {
-        b.style.setProperty('display', 'none', 'important');
+        for (const ep of endpoints) {
+          try {
+            const res = await fetch(ep, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                email: idVal,
+                username: idVal,
+                identifier: idVal,
+                password: pwVal
+              })
+            });
+            if (res.status === 404) continue;
+            const data = await res.json();
+            if (res.ok && (data.token || data.user || data.data)) {
+              const userObj = data.user || data.data || { email: idVal, role: data.role || 'admin' };
+              if (data.token) {
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('adminToken', data.token);
+              }
+              localStorage.setItem('user', JSON.stringify(userObj));
+              localStorage.setItem('adminUser', JSON.stringify(userObj));
+              showAlert('Login berhasil! Mengarahkan ke portal Anda...', false);
+              loggedIn = true;
+              setTimeout(() => redirectByRole(userObj), 500);
+              break;
+            } else if (data && data.message) {
+              lastError = data.message;
+            }
+          } catch (_) {}
+        }
+
+        if (!loggedIn) {
+          showAlert(lastError, true);
+          btn.disabled = false;
+          btn.textContent = 'Masuk ke Portal';
+        }
+      } catch (err) {
+        showAlert('Gagal terhubung ke server. Periksa koneksi Anda.', true);
+        btn.disabled = false;
+        btn.textContent = 'Masuk ke Portal';
       }
     });
-  }
-  const obs = new MutationObserver(hideTopReportButton);
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', hideTopReportButton);
-  } else {
-    hideTopReportButton();
-  }
-})();
-</script>
+  </script>
 </body>
 </html>
-
-
-
