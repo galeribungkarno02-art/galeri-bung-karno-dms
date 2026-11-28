@@ -82,6 +82,82 @@
   }
 </style>
 
+
+<script id="gbk-rbac-guard">
+(function() {
+  try {
+    const rawUser = localStorage.getItem('user') || localStorage.getItem('adminUser') || sessionStorage.getItem('user');
+    if (!rawUser) return;
+    const user = JSON.parse(rawUser);
+    const role = String(user.role || '').toLowerCase();
+    const page = window.location.pathname.toLowerCase();
+
+    // Petugas piket hanya boleh berada di halaman Pos Absensi & Verifikasi KTA
+    if (role === 'petugas_piket' && !page.includes('admin-attendance') && !page.includes('verify-member')) {
+      alert('Akses dibatasi: Akun Petugas Piket hanya memiliki wewenang pada Pos Absensi & Scan QR.');
+      window.location.replace('/pages/admin-attendance.html');
+      return;
+    }
+
+    // Staff administrasi tidak boleh menghapus arsip surat atau catatan keuangan permanen
+    if (role === 'staff' || role === 'operator') {
+      window.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('[data-action="delete"], .btn-delete, button[onclick*="delete"], button[onclick*="hapus"]').forEach(btn => {
+          btn.style.display = 'none';
+        });
+      });
+    }
+  } catch (e) {}
+})();
+</script>
+
+
+<style id="gbk-print-attendance-pdf">
+  @media print {
+    body * { visibility: hidden; }
+    #gbk-print-area, #gbk-print-area * { visibility: visible; }
+    #gbk-print-area { position: absolute; left: 0; top: 0; width: 100%; background: #fff; color: #000; padding: 16px; }
+    .no-print { display: none !important; }
+  }
+</style>
+<script>
+window.cetakRekapAbsensiPDF = function() {
+  const tableEl = document.querySelector('table');
+  if (!tableEl) {
+    alert('Tabel data absensi belum tersedia untuk dicetak.');
+    return;
+  }
+  const bulan = new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+  const win = window.open('', '_blank', 'width=900,height=700');
+  win.document.write(`
+    <html><head><title>Rekap Absensi - ${bulan}</title>
+    <style>
+      body { font-family: Arial, sans-serif; padding: 24px; color: #111; }
+      .kop { text-align: center; border-bottom: 3px double #7f1d1d; padding-bottom: 12px; margin-bottom: 18px; }
+      .kop h2 { margin: 0; color: #7f1d1d; font-size: 18px; letter-spacing: 0.5px; }
+      .kop p { margin: 4px 0 0; font-size: 12px; color: #444; }
+      table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 12px; }
+      th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+      th { background: #7f1d1d; color: #fff; }
+      .ttd { margin-top: 32px; text-align: right; font-size: 12px; }
+    </style></head><body>
+      <div class="kop">
+        <h2>SOEKARNO CENTRE & MUSEUM DAN GALERI BUNG KARNO</h2>
+        <p>Desa Bumi Jawa, Kec. Batanghari Nuban, Kab. Lampung Timur, Lampung</p>
+        <p><strong>REKAPITULASI LOG KEHADIRAN & PIKET — ${bulan.toUpperCase()}</strong></p>
+      </div>
+      ${tableEl.outerHTML}
+      <div class="ttd">
+        <p>Lampung Timur, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+        <p style="margin-top: 48px;"><strong>Pengelola / Admin Galeri Bung Karno</strong></p>
+      </div>
+      <script>window.onload = function() { window.print(); };</script>
+    </body></html>
+  `);
+  win.document.close();
+};
+</script>
+
 </head>
 <body>
 
@@ -236,6 +312,7 @@
               <button type="button" id="btnExportLiveCsv" class="btn btn-warning btn-sm fw-bold text-dark">
                 <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export CSV
               </button>
+<button type="button" onclick="window.cetakRekapAbsensiPDF()" class="no-print" style="background:#7f1d1d;color:#fff;padding:8px 14px;border-radius:8px;font-weight:600;border:none;cursor:pointer;margin-left:8px;">Cetak Rekap PDF</button>
             </div>
           </div>
 

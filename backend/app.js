@@ -80,6 +80,23 @@ app.use((req, res, next) => {
 });
 // endGbkUniversalPiketLogin
 
+// gbkRbacApiGuard
+app.use(['/api/v1/letters', '/api/v1/correspondence', '/api/v1/finance', '/api/v1/transactions'], (req, res, next) => {
+  try {
+    const auth = req.headers.authorization || '';
+    if (auth.startsWith('Bearer ')) {
+      const jwt = require('jsonwebtoken');
+      const decoded = jwt.verify(auth.slice(7), process.env.JWT_SECRET || 'gbk_secret_key_2026');
+      if (decoded && decoded.role === 'petugas_piket') {
+        return res.status(403).json({ success: false, message: 'Akses ditolak: Role Petugas Piket tidak diizinkan mengakses modul ini.' });
+      }
+    }
+  } catch (e) {}
+  return next();
+});
+// endGbkRbacApiGuard
+
+
 
 
 
