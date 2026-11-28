@@ -1,5 +1,26 @@
 const express = require('express');
 const router = express.Router();
+const jwt = require('jsonwebtoken');
+const { allowAttendanceRoles } = require('../middleware/attendanceRoleGuard');
+
+// Ekstrak payload user dari Authorization Bearer token agar req.user selalu terisi
+router.use((req, res, next) => {
+  try {
+    const authHeader = req.headers.authorization || '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    if (token) {
+      const secret = process.env.JWT_SECRET || 'gbk_secret_key_2026';
+      try {
+        req.user = jwt.verify(token, secret);
+      } catch (e) {
+        const decoded = jwt.decode(token);
+        if (decoded && typeof decoded === 'object') req.user = decoded;
+      }
+    }
+  } catch (err) {}
+  next();
+});
+
 const db = require('../models');
 
 let tableReady = false;
@@ -188,7 +209,7 @@ router.post('/check-out', async (req, res) => {
 });
 
 // GET Rekap Absensi 24 Jam untuk Admin
-router.get('/admin-list', async (req, res) => {
+router.get('/admin-list', allowAttendanceRoles('super_admin', 'admin', 'petugas_piket'), async (req, res) => {
   try {
     await ensureAttendanceTable();
     const [rows] = await db.sequelize.query(
@@ -202,7 +223,7 @@ router.get('/admin-list', async (req, res) => {
 
 
 // POST Absensi Cepat via Scan QR Code Kartu Anggota (24 Jam)
-router.post('/qr-scan', async (req, res) => {
+router.post('/qr-scan', allowAttendanceRoles('super_admin', 'admin', 'petugas_piket', 'anggota'), async (req, res) => {
   try {
     await ensureAttendanceTable();
     const rawQr = String(req.body.qr_data || '').trim();
@@ -331,7 +352,7 @@ router.post('/qr-scan', async (req, res) => {
 
 
 // POST Check-Out Paksa / Selesai Manual oleh Admin berdasarkan ID absensi
-router.post('/admin-checkout/:id', async (req, res) => {
+router.post('/admin-checkout/:id', allowAttendanceRoles('super_admin', 'admin', 'petugas_piket'), async (req, res) => {
   try {
     await ensureAttendanceTable();
     const attId = Number(req.params.id);
@@ -367,6 +388,23 @@ router.post('/admin-checkout/:id', async (req, res) => {
       success: true,
       message: 'Sesi tugas ' + (row.full_name || 'anggota') + ' berhasil diselesaikan oleh Admin.'
     });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+
+// DELETE log absensi (Khusus Super Admin & Admin Sekretariat)
+router.delete('/:id', allowAttendanceRoles('super_admin', 'admin'), async (req, res) => {
+  try {
+    await ensureAttendanceTable();
+    const attId = Number(req.params.id);
+    if (!attId) return res.status(400).json({ success: false, message: 'ID absensi tidak valid.' });
+
+    await db.sequelize.query('DELETE FROM member_attendances WHERE id = :id', {
+      replacements: { id: attId }
+    });
+    return res.json({ success: true, message: 'Log absensi berhasil dihapus oleh Admin.' });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
   }

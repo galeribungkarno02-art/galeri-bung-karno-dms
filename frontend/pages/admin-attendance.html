@@ -73,6 +73,7 @@
       </div>
 
       <div class="d-flex align-items-center gap-2">
+        <span id="activeRoleBadge" class="badge bg-light text-danger fw-extrabold px-2 py-2" style="font-size:0.72rem;">ADMIN</span>
         <span id="liveWibClock" class="badge bg-warning text-dark fw-bold px-3 py-2" style="font-size:0.8rem;">--:--:-- WIB</span>
         <a href="/pages/dashboard.html" class="btn btn-outline-light btn-sm fw-semibold">
           <i class="bi bi-speedometer2 me-1"></i> Dasbor Utama
@@ -499,7 +500,39 @@
           });
           const json = await res.json();
           if (json && json.success) {
-            await loadAttendanceData();
+            await 
+      (function applyUiRoleMatrix() {
+        try {
+          const u = JSON.parse(localStorage.getItem('gbk_user') || localStorage.getItem('user') || '{}');
+          let rawRole = String(u.role || u.member_type || u.jabatan || '').toLowerCase();
+
+          if (!rawRole && token && token.split('.').length === 3) {
+            const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+            rawRole = String(payload.role || payload.member_type || '').toLowerCase();
+          }
+
+          let roleLabel = 'ADMIN SEKRETARIAT';
+          let isPiketOnly = false;
+
+          if (/(super|pimpinan|presiden|ketua)/.test(rawRole)) {
+            roleLabel = 'SUPER ADMIN';
+          } else if (/(piket|pos|petugas|keamanan)/.test(rawRole)) {
+            roleLabel = 'PETUGAS PIKET';
+            isPiketOnly = true;
+          }
+
+          const badgeEl = document.getElementById('activeRoleBadge');
+          if (badgeEl) badgeEl.textContent = roleLabel;
+
+          // Sesuai matriks: Petugas Piket tidak memiliki akses Export CSV
+          if (isPiketOnly) {
+            const exportBtn = document.getElementById('btnExportLiveCsv');
+            if (exportBtn) exportBtn.style.display = 'none';
+          }
+        } catch (e) {}
+      })();
+
+      loadAttendanceData();
           } else {
             alert((json && json.message) || 'Gagal melakukan check-out manual.');
           }
