@@ -55,27 +55,32 @@ function formatSqlValue(val) {
 
     const fileName = `gbk_dms_${stamp}.sql.gz`;
     const localFile = path.join(backupDir, fileName);
-    fs.writeFileSync(localFile, zlib.gzipSync(Buffer.from(dump, 'utf8')));
+    const gzBuffer = zlib.gzipSync(Buffer.from(dump, 'utf8'));
+    fs.writeFileSync(localFile, gzBuffer);
     console.log('Backup lokal berhasil:', localFile);
 
-    const drivePaths = [
-      'G:\\My Drive\\Backup_GBK_DMS',
-      'G:\\Drive Saya\\Backup_GBK_DMS',
-      path.join(process.env.USERPROFILE || '', 'Google Drive', 'Backup_GBK_DMS'),
-      path.join(process.env.USERPROFILE || '', 'My Drive', 'Backup_GBK_DMS')
-    ];
+    const gasUrl = process.env.BACKUP_GAS_WEBHOOK_URL;
+    const gasSecret = process.env.BACKUP_GAS_SECRET || 'GBK_BACKUP_SECRET_2026';
 
-    let synced = false;
-    for (const target of drivePaths) {
-      if (fs.existsSync(path.dirname(target))) {
-        if (!fs.existsSync(target)) fs.mkdirSync(target, { recursive: true });
-        fs.copyFileSync(localFile, path.join(target, fileName));
-        console.log('Salinan Google Drive berhasil:', path.join(target, fileName));
-        synced = true;
-        break;
+    if (gasUrl && gasUrl.startsWith('https://script.google.com/')) {
+      const resp = await fetch(gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          secret: gasSecret,
+          fileName: fileName,
+          base64Data: gzBuffer.toString('base64')
+        })
+      });
+      const result = await resp.json();
+      if (result.success) {
+        console.log('Unggah Google Drive berhasil:', result.fileName, '| Folder:', result.folderUrl);
+      } else {
+        console.error('Gagal unggah ke Google Drive:', result.message);
       }
+    } else {
+      console.log('Info: BACKUP_GAS_WEBHOOK_URL belum diisi di .env.');
     }
-    if (!synced) console.log('Info: Google Drive Desktop belum terpasang (backup tersimpan di folder lokal backups/).');
 
     const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
     for (const f of fs.readdirSync(backupDir)) {
