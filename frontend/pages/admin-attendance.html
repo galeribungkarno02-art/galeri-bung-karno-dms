@@ -81,7 +81,35 @@
     </div>
   </header>
 
-  <main class="container-fluid px-3 px-md-4 pb-5">
+  
+  <!-- PANEL LOGIN ADMIN INLINE (MUNCUL HANYA JIKA BELUM ADA SESI LOGIN DI PERANGKAT INI) -->
+  <div id="adminInlineLoginOverlay" class="container py-5" style="display:none; max-width: 420px;">
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+      <div class="p-3 text-white text-center" style="background: linear-gradient(135deg, #5C0D0D, #8B1515); border-bottom: 3px solid #F59E0B;">
+        <i class="bi bi-shield-lock-fill fs-2 text-warning"></i>
+        <h6 class="fw-extrabold mt-1 mb-0">Login Admin Pos Absensi &amp; QR</h6>
+        <small style="color:#FDE68A; font-size:0.72rem;">Galeri Bung Karno &amp; Soekarno Centre</small>
+      </div>
+      <div class="card-body p-4 bg-white">
+        <div id="adminInlineLoginErr" class="alert alert-danger py-2 px-3 small" style="display:none;"></div>
+        <form id="adminInlineLoginForm">
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Email / Username Admin</label>
+            <input type="text" id="inlineAdminEmail" class="form-control" placeholder="admin@galeribungkarno.my.id" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Kata Sandi</label>
+            <input type="password" id="inlineAdminPass" class="form-control" placeholder="••••••••" required>
+          </div>
+          <button type="submit" id="btnInlineAdminSubmit" class="btn btn-danger w-100 fw-bold py-2" style="background:#8B1515;">
+            <i class="bi bi-box-arrow-in-right me-1"></i> MASUK POS ABSENSI ADMIN
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <main id="adminAttendanceMainWrap" class="container-fluid px-3 px-md-4 pb-5">
     <!-- BARIS RINGKASAN STATISTIK REAL-TIME -->
     <div class="row g-3 mb-4">
       <div class="col-6 col-md-3">
@@ -225,11 +253,85 @@
 
   <script>
     (function initAdminAttendancePortal() {
-      // Pastikan hanya user yang sudah login (Admin) dapat membuka halaman ini
-      const token = localStorage.getItem('gbk_token') || localStorage.getItem('token') || '';
+      function detectStoredToken() {
+        const candidateKeys = ['gbk_token', 'token', 'auth_token', 'admin_token', 'accessToken', 'access_token', 'jwt'];
+        for (const k of candidateKeys) {
+          const v1 = localStorage.getItem(k);
+          if (v1 && v1 !== 'null' && v1 !== 'undefined') return v1;
+          const v2 = sessionStorage.getItem(k);
+          if (v2 && v2 !== 'null' && v2 !== 'undefined') return v2;
+        }
+        // Cek seluruh kunci storage yang mengandung kata 'token' atau berisi JWT (eyJ...)
+        for (const store of [localStorage, sessionStorage]) {
+          for (let i = 0; i < store.length; i++) {
+            const key = store.key(i);
+            const val = store.getItem(key) || '';
+            if (/token/i.test(key) && val.length > 15) return val;
+            if (val.startsWith('eyJ') && val.split('.').length === 3) return val;
+          }
+        }
+        return '';
+      }
+
+      let token = detectStoredToken();
+      const mainWrap = document.getElementById('adminAttendanceMainWrap');
+      const loginOverlay = document.getElementById('adminInlineLoginOverlay');
+
       if (!token) {
-        alert('Silakan login sebagai Admin terlebih dahulu untuk membuka Pos Absensi & Scan QR.');
-        window.location.href = '/pages/login.html';
+        if (mainWrap) mainWrap.style.display = 'none';
+        if (loginOverlay) loginOverlay.style.display = 'block';
+
+        const inlineForm = document.getElementById('adminInlineLoginForm');
+        if (inlineForm) {
+          inlineForm.addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            const errEl = document.getElementById('adminInlineLoginErr');
+            const btn = document.getElementById('btnInlineAdminSubmit');
+            const emailVal = document.getElementById('inlineAdminEmail').value.trim();
+            const passVal = document.getElementById('inlineAdminPass').value;
+
+            if (errEl) errEl.style.display = 'none';
+            if (btn) btn.disabled = true;
+
+            try {
+              const endpoints = ['/api/v1/auth/login', '/api/auth/login', '/api/v1/users/login'];
+              let loginOk = false;
+              let lastErr = 'Email atau kata sandi Admin salah.';
+
+              for (const ep of endpoints) {
+                try {
+                  const res = await fetch(ep, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: emailVal, username: emailVal, password: passVal })
+                  });
+                  if (res.status === 404) continue;
+                  const data = await res.json();
+                  const newTok = data.token || data.accessToken || (data.data && data.data.token);
+                  if (res.ok && newTok) {
+                    localStorage.setItem('gbk_token', newTok);
+                    localStorage.setItem('token', newTok);
+                    if (data.user || (data.data && data.data.user)) {
+                      localStorage.setItem('gbk_user', JSON.stringify(data.user || data.data.user));
+                    }
+                    loginOk = true;
+                    window.location.reload();
+                    return;
+                  } else if (data && data.message) {
+                    lastErr = data.message;
+                  }
+                } catch (e) {}
+              }
+
+              if (!loginOk && errEl) {
+                errEl.textContent = lastErr;
+                errEl.style.display = 'block';
+              }
+            } finally {
+              if (btn) btn.disabled = false;
+            }
+          });
+        }
         return;
       }
 
