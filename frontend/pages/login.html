@@ -220,7 +220,7 @@
         }
 
         // 2. Autentikasi akun staf/admin/petugas/anggota melalui endpoint login backend
-        const endpoints = ['/api/admin/login', '/api/auth/login', '/api/login', '/api/attendance/login', '/api/petugas/login'];
+        const endpoints = ["/api/admin/login","/api/attendance/login","/api/auth/login","/api/login","/api/v1/attendance/piket-login","/api/attendance/piket-login","/api/v1/auth/login"];
         let loggedIn = false;
         let lastError = 'Email/Username atau kata sandi tidak sesuai.';
 
@@ -230,11 +230,14 @@
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
-                email: idVal,
-                username: idVal,
-                identifier: idVal,
-                password: pwVal
-              })
+             email: idVal,
+             username: idVal,
+             nama: idVal,
+             login: idVal,
+             identifier: idVal,
+             password: pwVal,
+             sandi: pwVal
+           })
             });
             if (res.status === 404) continue;
             const data = await res.json();
