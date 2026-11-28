@@ -1,0 +1,22 @@
+:root {
+  --gbk-maroon: #7b1113;
+  --gbk-maroon-dark: #54090b;
+  --gbk-gold: #d4af37;
+  --gbk-gold-light: #f3e5ab;
+  --gbk-navy: #0f2537;
+  --gbk-white: #ffffff;
+  --gbk-gray-bg: #f4f6f9;
+  --gbk-gray-border: #dee2e6;
+  --gbk-text-dark: #1e293b;
+}
+body { font-family: 'Segoe UI', system-ui, sans-serif; background-color: var(--gbk-gray-bg); color: var(--gbk-text-dark); margin: 0; }
+.gbk-navbar { background: linear-gradient(135deg, var(--gbk-maroon-dark) 0%, var(--gbk-maroon) 100%); border-bottom: 3px solid var(--gbk-gold); }
+.gbk-brand-title { color: var(--gbk-white); font-weight: 700; letter-spacing: 0.5px; }
+.gbk-brand-subtitle { color: var(--gbk-gold-light); font-size: 0.78rem; letter-spacing: 1.2px; text-transform: uppercase; }
+.gbk-card { background-color: var(--gbk-white); border: 1px solid var(--gbk-gray-border); border-top: 4px solid var(--gbk-maroon); border-radius: 10px; box-shadow: 0 4px 14px rgba(15, 37, 55, 0.06); }
+.gbk-badge-gold { background-color: var(--gbk-gold); color: var(--gbk-navy); font-weight: 700; }
+.gbk-btn-primary { background-color: var(--gbk-maroon); border-color: var(--gbk-maroon); color: var(--gbk-white); font-weight: 600; }
+.gbk-btn-primary:hover { background-color: var(--gbk-maroon-dark); color: var(--gbk-gold-light); }
+.status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 50px; font-size: 0.875rem; font-weight: 600; }
+.status-online { background-color: #dcfce7; color: #166534; }
+.status-error { background-color: #fee2e2; color: #991b1b; }
