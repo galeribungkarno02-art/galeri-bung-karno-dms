@@ -531,6 +531,60 @@ window.addEventListener('DOMContentLoaded', function() {
       });
     }
   </script>
+
+<script id="gbk-all-portals-sidebar">
+(function() {
+  const portals = [
+    { label: 'Portal Anggota & Pengurus', href: '/pages/member-portal.html' },
+    { label: 'Pos Absensi & Scan QR', href: '/pages/admin-attendance.html' },
+    { label: 'Cetak Massal KTA (A4)', href: '/pages/admin-kta-mass-print.html' },
+    { label: 'Beranda Utama Web', href: '/index.html' }
+  ];
+
+  function mountSidebarPortals() {
+    if (document.getElementById('gbk-injected-portal-list')) return;
+    const candidates = Array.from(document.querySelectorAll('a, button, div, li'));
+    const targetBtn = candidates.find(el =>
+      el.children.length <= 3 &&
+      el.textContent &&
+      el.textContent.trim() === 'Verifikasi KTA Publik'
+    );
+    if (!targetBtn || !targetBtn.parentElement) return;
+
+    const wrap = document.createElement('div');
+    wrap.id = 'gbk-injected-portal-list';
+    wrap.style.display = 'flex';
+    wrap.style.flexDirection = 'column';
+    wrap.style.gap = '8px';
+    wrap.style.marginTop = '8px';
+
+    portals.forEach(p => {
+      const link = document.createElement('a');
+      link.href = p.href;
+      link.target = '_blank';
+      link.className = targetBtn.className || '';
+      link.style.cssText = targetBtn.style.cssText || '';
+      link.style.display = 'flex';
+      link.style.alignItems = 'center';
+      link.style.gap = '10px';
+      link.style.textDecoration = 'none';
+      link.style.cursor = 'pointer';
+      link.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg><span>' + p.label + '</span>';
+      wrap.appendChild(link);
+    });
+
+    targetBtn.insertAdjacentElement('afterend', wrap);
+  }
+
+  const obs = new MutationObserver(mountSidebarPortals);
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountSidebarPortals);
+  } else {
+    mountSidebarPortals();
+  }
+})();
+</script>
 </body>
 </html>
 
