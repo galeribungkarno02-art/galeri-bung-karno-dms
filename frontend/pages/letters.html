@@ -3,671 +3,453 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Administrasi Persuratan – Galeri Bung Karno</title>
+  <title>Administrasi Surat – GALERI BUNG KARNO DMS</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
-  <link href="/assets/css/theme.css" rel="stylesheet" />
-  <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#7a1c1c">
-  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
-
-<style id="gbk-persistent-scrollbar">
-  html, body {
-    overflow-x: scroll !important;
-    overflow-y: scroll !important;
-    scrollbar-gutter: stable both-edges;
-  }
-  .table-responsive, .overflow-x-auto, .table-container, .card-body {
-    overflow-x: scroll !important;
-    overflow-y: auto !important;
-  }
-  ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-    display: block !important;
-  }
-  ::-webkit-scrollbar-track {
-    background: #f1f5f9;
-    border-radius: 6px;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #991b1b;
-    border-radius: 6px;
-    border: 2px solid #f1f5f9;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #7f1d1d;
-  }
-</style>
-
-<script id="gbk-rbac-guard">
-(function() {
-  try {
-    const rawUser = localStorage.getItem('user') || localStorage.getItem('adminUser') || sessionStorage.getItem('user');
-    if (!rawUser) return;
-    const user = JSON.parse(rawUser);
-    const role = String(user.role || '').toLowerCase();
-    const page = window.location.pathname.toLowerCase();
-
-    if (role === 'petugas_piket' && !page.includes('admin-attendance') && !page.includes('verify-member')) {
-      window.location.replace('/pages/admin-attendance.html');
+  <link href="/assets/css/style.css" rel="stylesheet" />
+  <style>
+    /* Kop Surat Resmi Galeri Bung Karno */
+    .official-letterhead-paper {
+      background: #ffffff;
+      color: #000000;
+      padding: 18mm 20mm;
+      font-family: 'Times New Roman', Times, serif;
+      border: 1px solid #cbd5e1;
+      line-height: 1.5;
     }
-  } catch (e) {}
-})();
-</script>
-
-
-<script id="gbk-kta-shortcut">
-window.addEventListener('DOMContentLoaded', function() {
-  try {
-    const p = window.location.pathname.toLowerCase();
-    if (p.includes('admin-attendance') || p.includes('admin-kta-mass-print') || p.includes('verify-member')) return;
-
-    const rawUser = localStorage.getItem('user') || localStorage.getItem('adminUser') || sessionStorage.getItem('user');
-    if (rawUser) {
-      const u = JSON.parse(rawUser);
-      if (String(u.role || '').toLowerCase() === 'petugas_piket') return;
+    .kop-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 4px double #7b1113;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
     }
-
-    if (!document.getElementById('btn-shortcut-kta-a4')) {
-      const btn = document.createElement('a');
-      btn.id = 'btn-shortcut-kta-a4';
-      btn.href = '/pages/admin-kta-mass-print.html';
-      btn.textContent = 'Cetak Massal KTA (A4)';
-      btn.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:99999;background:#facc15;color:#450a0a;padding:11px 18px;border-radius:999px;font-family:sans-serif;font-weight:800;font-size:13px;text-decoration:none;border:2px solid #7f1d1d;box-shadow:0 6px 18px rgba(0,0,0,0.28);';
-      document.body.appendChild(btn);
+    .kop-emblem {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #7b1113;
+      color: #d4af37;
+      border: 2px solid #d4af37;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18pt;
+      font-family: sans-serif;
+      flex-shrink: 0;
     }
-  } catch (e) {}
-});
-</script>
-
-<style id="gbk-anggota-dir-style">
-  #gbk-anggota-directory {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 9990;
-    background: #d8d6c5;
-    overflow-y: auto;
-    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
-    color: #1c1917;
-  }
-  .gbk-ang-shell {
-    max-width: 520px;
-    min-height: 100vh;
-    margin: 0 auto;
-    background: #e3e2d3;
-    box-shadow: 0 0 28px rgba(0,0,0,0.14);
-    padding-bottom: 96px;
-    position: relative;
-  }
-  .gbk-ang-header {
-    background: #961b1e;
-    color: #ffffff;
-    padding: 16px 18px 0;
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.18);
-  }
-  .gbk-ang-title-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 12px;
-  }
-  .gbk-ang-back {
-    background: transparent !important;
-    border: none !important;
-    color: #ffffff !important;
-    font-size: 22px !important;
-    cursor: pointer;
-    padding: 2px 6px !important;
-    line-height: 1;
-  }
-  .gbk-ang-title-row h2 {
-    margin: 0 !important;
-    font-size: 18px !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.2px;
-    color: #ffffff !important;
-  }
-  .gbk-ang-tabs {
-    display: flex;
-    justify-content: space-between;
-    gap: 4px;
-  }
-  .gbk-ang-tab {
-    flex: 1;
-    background: transparent !important;
-    border: none !important;
-    border-bottom: 3.5px solid transparent !important;
-    border-radius: 0 !important;
-    color: rgba(255,255,255,0.82) !important;
-    font-size: 12.5px !important;
-    font-weight: 600 !important;
-    padding: 10px 6px !important;
-    cursor: pointer;
-    text-align: center;
-    white-space: nowrap;
-  }
-  .gbk-ang-tab.active {
-    color: #ffffff !important;
-    border-bottom: 3.5px solid #facc15 !important;
-  }
-  .gbk-ang-body {
-    padding: 16px 14px 24px;
-  }
-  .gbk-ang-search-box {
-    background: #ffffff;
-    border-radius: 12px;
-    padding: 11px 14px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.07);
-    margin-bottom: 16px;
-  }
-  .gbk-ang-search-box input {
-    border: none !important;
-    outline: none !important;
-    box-shadow: none !important;
-    width: 100%;
-    font-size: 14px;
-    color: #1c1917;
-    background: transparent !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-  .gbk-ang-card {
-    background: #f3f2ea;
-    border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 14px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    border: 1px solid rgba(0,0,0,0.05);
-  }
-  .gbk-ang-card-top {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-  }
-  .gbk-ang-photo {
-    width: 72px;
-    height: 86px;
-    border-radius: 10px;
-    object-fit: cover;
-    background: linear-gradient(180deg, #dc2626 52%, #ffffff 52%);
-    border: 1px solid #d6d3d1;
-    flex-shrink: 0;
-  }
-  .gbk-ang-info {
-    flex: 1;
-    min-width: 0;
-  }
-  .gbk-ang-name {
-    margin: 2px 0 8px;
-    font-size: 15px;
-    font-weight: 800;
-    color: #18181b;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
-    line-height: 1.25;
-  }
-  .gbk-ang-badge {
-    display: inline-block;
-    background: #dfd0cb;
-    color: #7c2d2d;
-    font-size: 11.5px;
-    font-weight: 700;
-    padding: 5px 12px;
-    border-radius: 8px;
-    line-height: 1.35;
-  }
-  .gbk-ang-gender-pill {
-    display: inline-block;
-    margin-top: 12px;
-    background: #ffffff;
-    color: #3f3f46;
-    font-size: 12.5px;
-    font-weight: 500;
-    padding: 6px 14px;
-    border-radius: 8px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-  }
-  .gbk-ang-gender-pill strong {
-    color: #18181b;
-    font-weight: 700;
-  }
-</style>
-<script id="gbk-anggota-dir-script">
-(function() {
-  let anggotaData = [];
-  let activeTier = 'SEMUA';
-  let loaded = false;
-
-  const fallbackSample = [];
-
-  function ensureDirectoryDom() {
-    if (document.getElementById('gbk-anggota-directory')) return;
-    const container = document.createElement('div');
-    container.id = 'gbk-anggota-directory';
-    container.innerHTML = `
-      <div class="gbk-ang-shell">
-        <div class="gbk-ang-header">
-          <div class="gbk-ang-title-row">
-            <button type="button" class="gbk-ang-back" id="gbkAngBackBtn" title="Kembali">&#8592;</button>
-            <h2>Anggota Galeri Bung Karno</h2>
-          </div>
-          <div class="gbk-ang-tabs" id="gbkAngTabs">
-            <button type="button" class="gbk-ang-tab active" data-tier="SEMUA">Semua</button>
-            <button type="button" class="gbk-ang-tab" data-tier="PUSAT">Pengurus Pusat</button>
-            <button type="button" class="gbk-ang-tab" data-tier="PROVINSI">Provinsi</button>
-            <button type="button" class="gbk-ang-tab" data-tier="DESA">Wali Desa / Kab</button>
-          </div>
-        </div>
-        <div class="gbk-ang-body">
-          <div class="gbk-ang-search-box">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#57534e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <input type="text" id="gbkAngSearchInput" placeholder="Cari nama, wilayah, jabatan, atau No. KTA..." />
-          </div>
-          <div id="gbkAngCardsList"></div>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(container);
-
-    document.getElementById('gbkAngSearchInput').addEventListener('input', renderCards);
-    document.querySelectorAll('#gbkAngTabs .gbk-ang-tab').forEach(btn => {
-      btn.addEventListener('click', function() {
-        document.querySelectorAll('#gbkAngTabs .gbk-ang-tab').forEach(b => b.classList.remove('active'));
-        this.classList.add('active');
-        activeTier = this.getAttribute('data-tier') || 'SEMUA';
-        renderCards();
-      });
-    });
-    document.getElementById('gbkAngBackBtn').addEventListener('click', function() {
-      container.style.display = 'none';
-    });
-  }
-
-  async function fetchAnggota() {
-    loaded = true;
-    const token = localStorage.getItem('token') || sessionStorage.getItem('token') || '';
-    const endpoints = ['/api/v1/members/public', '/api/v1/members', '/api/members'];
-    for (const ep of endpoints) {
-      try {
-        const res = await fetch(ep, { headers: token ? { 'Authorization': 'Bearer ' + token } : {} });
-        if (!res.ok) continue;
-        const json = await res.json();
-        const list = Array.isArray(json) ? json : (json.data || json.members || json.rows || []);
-        if (list.length > 0) {
-          anggotaData = list;
-          renderCards();
-          return;
-        }
-      } catch (e) {}
+    .kop-title-box {
+      text-align: center;
+      flex: 1;
     }
-    anggotaData = fallbackSample;
-    renderCards();
-  }
-
-  function detectTier(item) {
-    const raw = String(item.tier || item.tingkat || item.position || item.jabatan || item.address || '').toUpperCase();
-    if (raw.includes('PUSAT') || raw.includes('KETUA') || raw.includes('SEKRETARIS') || raw.includes('PENGURUS')) return 'PUSAT';
-    if (raw.includes('PROVINSI') || raw.includes('DPD')) return 'PROVINSI';
-    return 'DESA';
-  }
-
-  function formatGender(g) {
-    const s = String(g || '').trim().toUpperCase();
-    if (s === 'L' || s.includes('LAKI') || s === 'MALE') return 'Laki-Laki';
-    if (s === 'P' || s.includes('PEREMPUAN') || s === 'WANITA' || s === 'FEMALE') return 'Perempuan';
-    return g || 'Laki-Laki';
-  }
-
-  function renderCards() {
-    const container = document.getElementById('gbkAngCardsList');
-    if (!container) return;
-    const q = (document.getElementById('gbkAngSearchInput')?.value || '').toLowerCase().trim();
-
-    const filtered = anggotaData.filter(m => {
-      const nama = String(m.full_name || m.name || m.nama || '').toLowerCase();
-      const wil = String(m.address || m.domisili || m.region || m.jabatan || m.position || '').toLowerCase();
-      const kta = String(m.kta_number || m.no_kta || '').toLowerCase();
-      if (nama.includes("ahmad khoirudin") || kta === "gbk-0002") return false;
-        const matchQuery = !q || nama.includes(q) || wil.includes(q) || kta.includes(q);
-      const matchTier = activeTier === 'SEMUA' || detectTier(m) === activeTier;
-      return matchQuery && matchTier;
-    });
-
-    if (filtered.length === 0) {
-      container.innerHTML = '<div style="text-align:center;padding:32px 16px;color:#57534e;font-size:14px;">Data anggota tidak ditemukan untuk kata kunci tersebut.</div>';
-      return;
+    .kop-title-box h2 {
+      margin: 0;
+      font-size: 15pt;
+      font-weight: 700;
+      color: #7b1113;
+      letter-spacing: 0.5px;
     }
-
-    const defaultAvatar = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="144" viewBox="0 0 120 144"><rect width="120" height="72" fill="#dc2626"/><rect y="72" width="120" height="72" fill="#ffffff"/><circle cx="60" cy="54" r="22" fill="#1c1917"/><path d="M26 128c0-20 15-34 34-34s34 14 34 34" fill="#1c1917"/></svg>');
-
-    container.innerHTML = filtered.map(m => {
-      const nama = (m.full_name || m.name || m.nama || 'ANGGOTA GBK').toUpperCase();
-      const wilayah = (m.address || m.domisili || m.region || m.position || m.jabatan || 'LAMPUNG TIMUR').toUpperCase();
-      const kta = m.kta_number || m.no_kta || '';
-      const badgeText = kta ? `Wilayah ${wilayah} • ${kta}` : `Wilayah ${wilayah}`;
-      const gender = formatGender(m.gender || m.jenis_kelamin);
-      const photo = m.photo_url || m.foto || defaultAvatar;
-
-      return `
-        <div class="gbk-ang-card">
-          <div class="gbk-ang-card-top">
-            <img class="gbk-ang-photo" src="${photo}" alt="${nama}" onerror="this.src='${defaultAvatar}'" />
-            <div class="gbk-ang-info">
-              <div class="gbk-ang-name">${nama}</div>
-              <div class="gbk-ang-badge">${badgeText}</div>
-            </div>
-          </div>
-          <div>
-            <span class="gbk-ang-gender-pill">Jenis Kelamin: <strong>${gender}</strong></span>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  window.openGbkAnggotaDirectory = function() {
-    ensureDirectoryDom();
-    const dir = document.getElementById('gbk-anggota-directory');
-    if (dir) {
-      dir.style.display = 'block';
-      dir.scrollTop = 0;
+    .kop-title-box p {
+      margin: 2px 0 0;
+      font-size: 9.5pt;
+      color: #1e293b;
     }
-    if (!loaded || anggotaData.length === 0) fetchAnggota();
-  };
-
-  document.addEventListener('click', function(ev) {
-    const page = window.location.pathname.toLowerCase();
-    if (page.includes('admin-attendance') || page.includes('admin-kta-mass-print')) return;
-
-    const target = ev.target.closest('a, button, [role="tab"], nav div, nav li, .bottom-nav div, .nav-item');
-    if (!target) return;
-
-    const label = (target.textContent || '').replace(/s+/g, ' ').trim();
-    if (/^kta$/i.test(label)) { ev.preventDefault(); ev.stopPropagation(); window.location.href = "/pages/verify-member.html"; return; } if (/^anggota$/i.test(label)) { ev.preventDefault(); ev.stopPropagation(); window.openGbkAnggotaDirectory();
-    } else if (/^(beranda|home|kantor|dokumen|profil)$/i.test(label)) {
-      const dir = document.getElementById('gbk-anggota-directory');
-      if (dir) dir.style.display = 'none';
-    }
-  }, true);
-})();
-</script>
-
+  </style>
 </head>
 <body>
-  <div id="gbk-global-loader"><div class="spinner-border" style="color: var(--gbk-maroon);"></div></div>
-  <div id="gbk-sidebar-container"></div>
-  <div class="gbk-main">
-    <div id="gbk-navbar-container"></div>
-    <main class="gbk-content">
-      <ul class="nav nav-pills mb-4 gap-2" id="letterTabs">
-        <li class="nav-item">
-          <button class="nav-link active fw-semibold" data-bs-toggle="pill" data-bs-target="#tab-in" type="button">
-            <i class="fa-solid fa-envelope-open-text me-1"></i>Surat Masuk
-          </button>
-        </li>
-        <li class="nav-item">
-          <button class="nav-link fw-semibold" data-bs-toggle="pill" data-bs-target="#tab-out" type="button">
-            <i class="fa-solid fa-paper-plane me-1"></i>Surat Keluar
-          </button>
-        </li>
-        <li class="nav-item">
-          <button class="nav-link fw-semibold" data-bs-toggle="pill" data-bs-target="#tab-disposition" type="button">
-            <i class="fa-solid fa-share-nodes me-1"></i>Disposisi Surat
-          </button>
-        </li>
-      </ul>
+  <div class="sidebar-backdrop" id="gbkSidebarBackdrop"></div>
 
-      <div class="tab-content">
-        <!-- TAB 1: SURAT MASUK -->
-        <div class="tab-pane fade show active" id="tab-in">
-          <div class="gbk-card p-3 mb-3">
-            <div class="row g-2 align-items-center">
-              <div class="col-md-5">
-                <input type="text" id="search-in" class="form-control form-control-sm" placeholder="Cari No. Agenda, No. Surat, Pengirim, atau Perihal..." />
+  <div class="app-wrapper">
+    <aside class="app-sidebar" id="gbkSidebar">
+      <div class="sidebar-brand">
+        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:40px;height:40px;background:#d4af37;color:#54090b;font-weight:800;">GBK</div>
+        <div>
+          <div class="sidebar-brand-title">GALERI BUNG KARNO</div>
+          <div class="sidebar-brand-sub">Digital Management System</div>
+        </div>
+      </div>
+      <nav class="sidebar-menu-scroll" id="gbkSidebarMenu"></nav>
+    </aside>
+
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button class="btn btn-outline-secondary btn-sm d-lg-none" id="btnToggleSidebar"><i class="fa-solid fa-bars"></i></button>
+          <nav aria-label="breadcrumb"><ol class="breadcrumb mb-0 small" id="gbkBreadcrumb"></ol></nav>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-outline-secondary btn-sm" id="btnToggleTheme"><i class="fa-solid fa-moon"></i></button>
+          <div class="dropdown">
+            <button class="btn btn-sm dropdown-toggle d-flex align-items-center gap-2 border" type="button" data-bs-toggle="dropdown">
+              <i class="fa-solid fa-circle-user fs-5" style="color: var(--gbk-maroon);"></i>
+              <div class="text-start d-none d-sm-block">
+                <div class="fw-semibold small lh-1" id="topbarUserName">Memuat...</div>
+                <span class="badge bg-warning text-dark" style="font-size: 0.65rem;" id="topbarUserRole">ROLE</span>
               </div>
-              <div class="col-md-7 text-md-end">
-                <button class="btn btn-sm gbk-btn-maroon" data-bs-toggle="modal" data-bs-target="#incomingModal">
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+              <li><a class="dropdown-item small text-danger fw-semibold" href="#" id="btnLogoutApp"><i class="fa-solid fa-right-from-bracket me-2"></i>Keluar Sistem</a></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <h1 class="h4 fw-bold mb-1">Administrasi Surat &amp; Disposisi</h1>
+            <p class="text-muted small mb-0">Pengelolaan Surat Masuk, Surat Keluar bernomor otomatis dengan Kop Resmi, serta Disposisi Tindak Lanjut.</p>
+          </div>
+        </div>
+
+        <!-- Navigasi Tab -->
+        <ul class="nav nav-tabs mb-3" id="letterTabs">
+          <li class="nav-item">
+            <button class="nav-link active fw-semibold" data-bs-toggle="tab" data-bs-target="#tabSuratMasuk" type="button">
+              <i class="fa-solid fa-envelope-open-text me-1"></i>7. Surat Masuk
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tabSuratKeluar" type="button">
+              <i class="fa-solid fa-paper-plane me-1"></i>8. Surat Keluar &amp; Kop Resmi
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tabDisposisi" type="button">
+              <i class="fa-solid fa-share-nodes me-1"></i>9. Disposisi Surat
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- TAB 1: SURAT MASUK -->
+          <div class="tab-pane fade show active" id="tabSuratMasuk">
+            <div class="gbk-card gbk-card-accent p-3">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div class="d-flex flex-wrap gap-2">
+                  <input type="text" id="searchInInput" class="form-control form-control-sm" style="width: 240px;" placeholder="Cari nomor, pengirim, perihal..." />
+                  <select id="statusInFilter" class="form-select form-select-sm" style="width: 160px;">
+                    <option value="">Semua Status</option>
+                    <option value="baru">Baru</option>
+                    <option value="didisposisi">Didisposisi</option>
+                    <option value="diproses">Diproses</option>
+                    <option value="selesai">Selesai</option>
+                    <option value="diarsipkan">Diarsipkan</option>
+                  </select>
+                  <button class="btn btn-outline-secondary btn-sm" id="btnFilterIn"><i class="fa-solid fa-filter"></i></button>
+                </div>
+                <button class="btn gbk-btn-primary btn-sm" id="btnOpenAddIn">
                   <i class="fa-solid fa-plus me-1"></i>Catat Surat Masuk
                 </button>
               </div>
-            </div>
-          </div>
-          <div class="gbk-card p-3">
-            <div class="table-responsive">
-              <table class="table table-hover align-middle small mb-0">
-                <thead class="table-light">
-                  <tr>
-                    <th>No. Agenda</th>
-                    <th>No. Surat & Tgl</th>
-                    <th>Pengirim</th>
-                    <th>Perihal</th>
-                    <th>Status</th>
-                    <th class="text-end">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="tbody-incoming"><tr><td colspan="6" class="text-center py-4 text-muted">Memuat surat masuk...</td></tr></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
 
-        <!-- TAB 2: SURAT KELUAR -->
-        <div class="tab-pane fade" id="tab-out">
-          <div class="gbk-card p-3 mb-3">
-            <div class="row g-2 align-items-center">
-              <div class="col-md-5">
-                <input type="text" id="search-out" class="form-control form-control-sm" placeholder="Cari No. Surat, Tujuan Penerima, atau Perihal..." />
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                  <thead>
+                    <tr>
+                      <th>Nomor Surat</th>
+                      <th>Tgl Surat / Terima</th>
+                      <th>Pengirim</th>
+                      <th>Perihal</th>
+                      <th>Tujuan Disposisi</th>
+                      <th>Status</th>
+                      <th class="text-end">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyLettersIn">
+                    <tr><td colspan="7" class="text-center py-4 text-muted">Memuat data surat masuk...</td></tr>
+                  </tbody>
+                </table>
               </div>
-              <div class="col-md-7 text-md-end">
-                <button class="btn btn-sm gbk-btn-maroon" id="btn-open-outgoing">
-                  <i class="fa-solid fa-plus me-1"></i>Buat Surat Keluar
+            </div>
+          </div>
+
+          <!-- TAB 2: SURAT KELUAR -->
+          <div class="tab-pane fade" id="tabSuratKeluar">
+            <div class="gbk-card gbk-card-accent p-3">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div class="d-flex flex-wrap gap-2">
+                  <input type="text" id="searchOutInput" class="form-control form-control-sm" style="width: 240px;" placeholder="Cari nomor, tujuan, perihal..." />
+                  <select id="statusOutFilter" class="form-select form-select-sm" style="width: 160px;">
+                    <option value="">Semua Status</option>
+                    <option value="draft">Draft</option>
+                    <option value="menunggu_ttd">Menunggu TTD</option>
+                    <option value="terkirim">Terkirim</option>
+                    <option value="diarsipkan">Diarsipkan</option>
+                  </select>
+                  <button class="btn btn-outline-secondary btn-sm" id="btnFilterOut"><i class="fa-solid fa-filter"></i></button>
+                </div>
+                <button class="btn gbk-btn-primary btn-sm" id="btnOpenAddOut">
+                  <i class="fa-solid fa-file-signature me-1"></i>Buat Surat Keluar (Kop Resmi)
                 </button>
               </div>
-            </div>
-          </div>
-          <div class="gbk-card p-3">
-            <div class="table-responsive">
-              <table class="table table-hover align-middle small mb-0">
-                <thead class="table-light">
-                  <tr>
-                    <th>Nomor Surat</th>
-                    <th>Tanggal</th>
-                    <th>Tujuan Penerima</th>
-                    <th>Perihal</th>
-                    <th>Sifat / Status</th>
-                    <th class="text-end">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="tbody-outgoing"><tr><td colspan="6" class="text-center py-4 text-muted">Memuat surat keluar...</td></tr></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
 
-        <!-- TAB 3: DISPOSISI SURAT -->
-        <div class="tab-pane fade" id="tab-disposition">
-          <div class="gbk-card p-4">
-            <h5 class="h6 fw-bold mb-3" style="color: var(--gbk-maroon);">Lembar Pemantauan Disposisi Pengurus</h5>
-            <div class="table-responsive">
-              <table class="table table-hover align-middle small mb-0">
-                <thead class="table-light">
-                  <tr>
-                    <th>Agenda / Surat</th>
-                    <th>Diteruskan Kepada</th>
-                    <th>Instruksi Disposisi</th>
-                    <th>Batas Waktu</th>
-                    <th>Status</th>
-                    <th class="text-end">Tindak Lanjut</th>
-                  </tr>
-                </thead>
-                <tbody id="tbody-dispositions"><tr><td colspan="6" class="text-center py-4 text-muted">Memuat data disposisi...</td></tr></tbody>
-              </table>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                  <thead>
+                    <tr>
+                      <th>Nomor Surat Otomatis</th>
+                      <th>Tanggal</th>
+                      <th>Tujuan Surat</th>
+                      <th>Perihal</th>
+                      <th>Penanggung Jawab</th>
+                      <th>Status</th>
+                      <th class="text-end">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyLettersOut">
+                    <tr><td colspan="7" class="text-center py-4 text-muted">Memuat data surat keluar...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: DISPOSISI SURAT -->
+          <div class="tab-pane fade" id="tabDisposisi">
+            <div class="gbk-card gbk-card-accent p-3">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 fw-bold mb-0">Lembar Disposisi &amp; Tindak Lanjut Surat Masuk</h2>
+                <button class="btn gbk-btn-gold btn-sm" id="btnOpenAddDisp">
+                  <i class="fa-solid fa-share-nodes me-1"></i>Buat Disposisi Baru
+                </button>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                  <thead>
+                    <tr>
+                      <th>Nomor &amp; Perihal Surat Masuk</th>
+                      <th>Tujuan Disposisi</th>
+                      <th>Instruksi</th>
+                      <th>Batas Waktu</th>
+                      <th>Status Tindak Lanjut</th>
+                      <th class="text-end">Ubah Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyDispositions">
+                    <tr><td colspan="6" class="text-center py-4 text-muted">Memuat data disposisi...</td></tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
   </div>
 
-  <!-- Modal Catat Surat Masuk -->
-  <div class="modal fade" id="incomingModal" tabindex="-1">
+  <!-- Modal Tambah/Edit Surat Masuk -->
+  <div class="modal fade" id="modalLetterIn" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg">
       <div class="modal-content">
-        <div class="modal-header" style="background: var(--gbk-maroon); color:#fff;">
-          <h5 class="modal-title h6 fw-bold">Catat Agenda Surat Masuk</h5>
+        <div class="modal-header text-white" style="background-color: var(--gbk-maroon);">
+          <h5 class="modal-title fs-6" id="modalInTitle">Catat Surat Masuk</h5>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
-        <form id="form-incoming" enctype="multipart/form-data">
-          <div class="modal-body small">
-            <div class="row g-2">
+        <form id="formLetterIn" enctype="multipart/form-data">
+          <input type="hidden" id="inId" />
+          <div class="modal-body">
+            <div class="row g-3">
               <div class="col-md-6">
-                <label class="form-label fw-bold mb-1">Nomor Surat Asli *</label>
-                <input type="text" class="form-control form-control-sm" name="letter_number" required />
+                <label class="form-label small fw-semibold">Nomor Surat *</label>
+                <input type="text" id="in_letter_number" name="letter_number" class="form-control form-control-sm" required />
               </div>
               <div class="col-md-3">
-                <label class="form-label fw-bold mb-1">Tanggal Surat *</label>
-                <input type="date" class="form-control form-control-sm" name="letter_date" required />
+                <label class="form-label small fw-semibold">Tanggal Surat *</label>
+                <input type="date" id="in_letter_date" name="letter_date" class="form-control form-control-sm" required />
               </div>
               <div class="col-md-3">
-                <label class="form-label fw-bold mb-1">Tanggal Diterima *</label>
-                <input type="date" class="form-control form-control-sm" name="received_date" id="in-received-date" required />
+                <label class="form-label small fw-semibold">Tanggal Diterima *</label>
+                <input type="date" id="in_received_date" name="received_date" class="form-control form-control-sm" required />
               </div>
-              <div class="col-md-8">
-                <label class="form-label fw-bold mb-1">Instansi / Nama Pengirim *</label>
-                <input type="text" class="form-control form-control-sm" name="sender" required />
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Pengirim *</label>
+                <input type="text" id="in_sender" name="sender" class="form-control form-control-sm" required />
               </div>
-              <div class="col-md-4">
-                <label class="form-label fw-bold mb-1">Klasifikasi</label>
-                <select class="form-select form-select-sm" name="classification">
-                  <option value="BIASA">BIASA</option>
-                  <option value="PENTING">PENTING</option>
-                  <option value="UNDANGAN">UNDANGAN</option>
-                  <option value="RAHASIA">RAHASIA</option>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Tujuan Disposisi</label>
+                <input type="text" id="in_disposition_target" name="disposition_target" placeholder="Contoh: Ketua Umum / Sekretaris" class="form-control form-control-sm" />
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-semibold">Perihal Surat *</label>
+                <input type="text" id="in_subject" name="subject" class="form-control form-control-sm" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Status Tindak Lanjut</label>
+                <select id="in_status" name="status" class="form-select form-select-sm">
+                  <option value="baru">Baru</option>
+                  <option value="didisposisi">Didisposisi</option>
+                  <option value="diproses">Diproses</option>
+                  <option value="selesai">Selesai</option>
+                  <option value="diarsipkan">Diarsipkan</option>
                 </select>
               </div>
-              <div class="col-12">
-                <label class="form-label fw-bold mb-1">Perihal Surat *</label>
-                <input type="text" class="form-control form-control-sm" name="subject" required />
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Unggah Scan Surat (PDF/JPG/PNG)</label>
+                <input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="form-control form-control-sm" />
               </div>
               <div class="col-12">
-                <label class="form-label fw-bold mb-1">Ringkasan Isi</label>
-                <textarea class="form-control form-control-sm" name="summary" rows="2"></textarea>
-              </div>
-              <div class="col-12">
-                <label class="form-label fw-bold mb-1">Unggah Scan Surat (PDF / JPG / PNG)</label>
-                <input type="file" class="form-control form-control-sm" name="file" accept=".pdf,.jpg,.jpeg,.png" />
+                <label class="form-label small fw-semibold">Keterangan</label>
+                <textarea id="in_notes" name="notes" rows="2" class="form-control form-control-sm"></textarea>
               </div>
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Batal</button>
-            <button type="submit" class="btn btn-sm gbk-btn-maroon">Simpan Surat Masuk</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn gbk-btn-primary btn-sm">Simpan Surat Masuk</button>
           </div>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- Modal Buat Surat Keluar -->
-  <div class="modal fade" id="outgoingModal" tabindex="-1">
+  <!-- Modal Buat/Edit Surat Keluar -->
+  <div class="modal fade" id="modalLetterOut" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg">
       <div class="modal-content">
-        <div class="modal-header" style="background: var(--gbk-maroon); color:#fff;">
-          <h5 class="modal-title h6 fw-bold">Registrasi Surat Keluar</h5>
+        <div class="modal-header text-white" style="background-color: var(--gbk-navy);">
+          <h5 class="modal-title fs-6" id="modalOutTitle">Buat Surat Keluar Resmi</h5>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
-        <form id="form-outgoing" enctype="multipart/form-data">
-          <div class="modal-body small">
-            <div class="row g-2">
-              <div class="col-md-6">
-                <label class="form-label fw-bold mb-1">Nomor Surat Otomatis *</label>
-                <input type="text" class="form-control form-control-sm fw-bold" name="letter_number" id="out-letter-number" required />
+        <form id="formLetterOut" enctype="multipart/form-data">
+          <input type="hidden" id="outId" />
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-md-5">
+                <label class="form-label small fw-semibold">Nomor Surat Otomatis *</label>
+                <input type="text" id="out_letter_number" name="letter_number" class="form-control form-control-sm fw-bold" required />
               </div>
               <div class="col-md-3">
-                <label class="form-label fw-bold mb-1">Tanggal Surat *</label>
-                <input type="date" class="form-control form-control-sm" name="letter_date" id="out-letter-date" required />
-              </div>
-              <div class="col-md-3">
-                <label class="form-label fw-bold mb-1">Jenis / Klasifikasi</label>
-                <select class="form-select form-select-sm" name="classification" id="out-classification">
-                  <option value="BIASA">BIASA</option>
-                  <option value="PENTING">PENTING</option>
-                  <option value="UNDANGAN">UNDANGAN</option>
-                  <option value="SK">SURAT KEPUTUSAN (SK)</option>
-                  <option value="RAHASIA">RAHASIA</option>
-                </select>
-              </div>
-              <div class="col-md-8">
-                <label class="form-label fw-bold mb-1">Tujuan Penerima *</label>
-                <input type="text" class="form-control form-control-sm" name="recipient" required />
+                <label class="form-label small fw-semibold">Tanggal Surat *</label>
+                <input type="date" id="out_letter_date" name="letter_date" class="form-control form-control-sm" required />
               </div>
               <div class="col-md-4">
-                <label class="form-label fw-bold mb-1">Status Surat</label>
-                <select class="form-select form-select-sm" name="status">
-                  <option value="TERKIRIM">TERKIRIM</option>
-                  <option value="MENUNGGU_TTD">MENUNGGU TTD</option>
-                  <option value="DRAFT">DRAFT</option>
+                <label class="form-label small fw-semibold">Status Surat</label>
+                <select id="out_status" name="status" class="form-select form-select-sm">
+                  <option value="draft">Draft</option>
+                  <option value="menunggu_ttd">Menunggu TTD</option>
+                  <option value="terkirim">Terkirim</option>
+                  <option value="diarsipkan">Diarsipkan</option>
                 </select>
               </div>
-              <div class="col-12">
-                <label class="form-label fw-bold mb-1">Perihal *</label>
-                <input type="text" class="form-control form-control-sm" name="subject" required />
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Tujuan Surat (Kepada Yth.) *</label>
+                <input type="text" id="out_recipient" name="recipient" class="form-control form-control-sm" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Perihal Surat *</label>
+                <input type="text" id="out_subject" name="subject" class="form-control form-control-sm" required />
               </div>
               <div class="col-12">
-                <label class="form-label fw-bold mb-1">Ringkasan / Keterangan</label>
-                <textarea class="form-control form-control-sm" name="content_summary" rows="2"></textarea>
+                <label class="form-label small fw-semibold">Isi Surat Resmi *</label>
+                <textarea id="out_content" name="content" rows="5" class="form-control form-control-sm" required></textarea>
               </div>
-              <div class="col-12">
-                <label class="form-label fw-bold mb-1">Unggah Dokumen Surat Final (PDF / JPG)</label>
-                <input type="file" class="form-control form-control-sm" name="file" accept=".pdf,.jpg,.jpeg,.png" />
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Penanggung Jawab / Penandatangan *</label>
+                <input type="text" id="out_person_in_charge" name="person_in_charge" class="form-control form-control-sm" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Jabatan Penandatangan</label>
+                <input type="text" id="out_signer_title" name="signer_title" value="Ketua Umum Galeri Bung Karno" class="form-control form-control-sm" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Lampiran Arsip (Opsional)</label>
+                <input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="form-control form-control-sm" />
               </div>
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Batal</button>
-            <button type="submit" class="btn btn-sm gbk-btn-maroon">Simpan Surat Keluar</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn gbk-btn-primary btn-sm">Simpan Surat Keluar</button>
           </div>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- Modal Disposisi Surat -->
-  <div class="modal fade" id="dispositionModal" tabindex="-1">
-    <div class="modal-dialog">
+  <!-- Modal Pratinjau & Cetak Kop Surat Resmi Galeri Bung Karno -->
+  <div class="modal fade" id="modalPrintKopSurat" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
       <div class="modal-content">
-        <div class="modal-header" style="background: var(--gbk-navy); color:#fff;">
-          <h5 class="modal-title h6 fw-bold">Lembar Disposisi Surat Masuk</h5>
+        <div class="modal-header text-white" style="background-color: var(--gbk-maroon);">
+          <h5 class="modal-title fs-6"><i class="fa-solid fa-file-pdf me-2"></i>Pratinjau Surat Kop Resmi Galeri Bung Karno (Dapat Diedit Sebelum Cetak PDF)</h5>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
-        <form id="form-disposition">
-          <div class="modal-body small">
-            <input type="hidden" id="disp-letter-id" />
-            <div class="alert alert-light border py-2 mb-3" id="disp-letter-info">-</div>
+        <div class="modal-body bg-secondary bg-opacity-10">
+          <div id="officialLetterPrintCanvas" class="official-letterhead-paper mx-auto" style="max-width: 210mm;" contenteditable="true">
+            <div class="kop-header">
+              <div class="kop-emblem">GBK</div>
+              <div class="kop-title-box">
+                <h2>SOEKARNO CENTRE &amp; GALERI BUNG KARNO</h2>
+                <p>Jl. Nusantara Raya, Desa Bumi Jawa, Kec. Batanghari Nuban, Kab. Lampung Timur, Lampung</p>
+                <p>Website: https://galeribungkarno.or.id &bull; Email: sekretariat@galeribungkarno.or.id</p>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:14px;font-size:11pt;">
+              <div>
+                <div>Nomor : <strong id="kopNumber">-</strong></div>
+                <div>Lampiran : 1 (Satu) Berkas</div>
+                <div>Perihal : <strong id="kopSubject">-</strong></div>
+              </div>
+              <div id="kopDate">Lampung Timur, -</div>
+            </div>
+            <div style="margin-bottom:14px;font-size:11pt;">
+              Kepada Yth.<br />
+              <strong id="kopRecipient">-</strong><br />
+              di Tempat
+            </div>
+            <div id="kopBodyContent" style="font-size:11pt;text-align:justify;white-space:pre-line;min-height:160px;"></div>
+            <div style="margin-top:32px;display:flex;justify-content:flex-end;font-size:11pt;">
+              <div style="text-align:center;min-width:220px;">
+                <div id="kopSignerTitle">Ketua Umum Galeri Bung Karno</div>
+                <div style="height:64px;"></div>
+                <div><strong style="text-decoration:underline;" id="kopSignerName">-</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <span class="me-auto small text-muted"><i class="fa-solid fa-pen me-1"></i>Klik langsung pada teks surat di atas jika ingin menyunting redaksi sebelum unduh PDF.</span>
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+          <button type="button" id="btnDownloadLetterPdf" class="btn gbk-btn-gold btn-sm"><i class="fa-solid fa-file-pdf me-1"></i>Unduh PDF Surat Resmi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Disposisi Baru -->
+  <div class="modal fade" id="modalDisposition" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header text-white" style="background-color: var(--gbk-maroon);">
+          <h5 class="modal-title fs-6">Buat Disposisi Surat Masuk</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="formDisposition">
+          <div class="modal-body">
             <div class="mb-2">
-              <label class="form-label fw-bold mb-1">Diteruskan Kepada Pengurus *</label>
-              <select class="form-select form-select-sm" id="disp-board-id" required></select>
+              <label class="form-label small fw-semibold">Pilih Surat Masuk *</label>
+              <select id="disp_letter_in_id" class="form-select form-select-sm" required></select>
             </div>
             <div class="mb-2">
-              <label class="form-label fw-bold mb-1">Instruksi / Catatan Disposisi *</label>
-              <textarea class="form-control form-control-sm" id="disp-instruction" rows="3" placeholder="Contoh: Mohon ditindaklanjuti..." required></textarea>
+              <label class="form-label small fw-semibold">Tujuan Disposisi (Jabatan / Bidang / Nama) *</label>
+              <input type="text" id="disp_assigned_to" placeholder="Contoh: Sekretaris / Bendahara / Bidang Kegiatan" class="form-control form-control-sm" required />
             </div>
             <div class="mb-2">
-              <label class="form-label fw-bold mb-1">Batas Waktu Tindak Lanjut</label>
-              <input type="date" class="form-control form-control-sm" id="disp-due-date" />
+              <label class="form-label small fw-semibold">Instruksi Disposisi *</label>
+              <textarea id="disp_instruction" rows="3" placeholder="Contoh: Mohon segera ditindaklanjuti dan siapkan balasan surat." class="form-control form-control-sm" required></textarea>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Batas Waktu Tindak Lanjut</label>
+              <input type="date" id="disp_due_date" class="form-control form-control-sm" />
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Batal</button>
-            <button type="submit" class="btn btn-sm gbk-btn-maroon">Kirim Disposisi</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn gbk-btn-primary btn-sm">Kirim Disposisi</button>
           </div>
         </form>
       </div>
@@ -675,344 +457,10 @@ window.addEventListener('DOMContentLoaded', function() {
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="/assets/js/api.js"></script>
   <script src="/assets/js/layout.js"></script>
-  <script>
-    let incomingModal, outgoingModal, dispositionModal;
-
-    document.addEventListener('DOMContentLoaded', async () => {
-      const tabParam = new URLSearchParams(window.location.search).get('tab');
-      const activeMenu = tabParam === 'out' ? 'letters-out' : (tabParam === 'disposition' ? 'dispositions' : 'letters-in');
-      const user = await GBK_LAYOUT.init(activeMenu, 'Administrasi Persuratan', ['Administrasi & Arsip', 'Persuratan']);
-      if (!user) return;
-
-      incomingModal = new bootstrap.Modal(document.getElementById('incomingModal'));
-      outgoingModal = new bootstrap.Modal(document.getElementById('outgoingModal'));
-      dispositionModal = new bootstrap.Modal(document.getElementById('dispositionModal'));
-
-      if (tabParam === 'out' || tabParam === 'disposition') {
-        const trigger = document.querySelector(`button[data-bs-target="#tab-${tabParam}"]`);
-        if (trigger) new bootstrap.Tab(trigger).show();
-      }
-
-      const today = new Date().toISOString().split('T')[0];
-      document.getElementById('in-received-date').value = today;
-      document.getElementById('out-letter-date').value = today;
-
-      await Promise.all([loadIncoming(), loadOutgoing(), loadDispositions(), loadBoardOptions()]);
-
-      document.getElementById('search-in').addEventListener('input', loadIncoming);
-      document.getElementById('search-out').addEventListener('input', loadOutgoing);
-
-      document.getElementById('btn-open-outgoing').addEventListener('click', async () => {
-        document.getElementById('form-outgoing').reset();
-        document.getElementById('out-letter-date').value = today;
-        const res = await GBK_API.request('/letters/outgoing/next-number');
-        document.getElementById('out-letter-number').value = res.data.letter_number;
-        outgoingModal.show();
-      });
-
-      document.getElementById('out-classification').addEventListener('change', async function () {
-        const res = await GBK_API.request(`/letters/outgoing/next-number?classification=${this.value}`);
-        document.getElementById('out-letter-number').value = res.data.letter_number;
-      });
-
-      document.getElementById('form-incoming').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        try {
-          const res = await GBK_API.request('/letters/incoming', { method: 'POST', body: new FormData(e.target) });
-          incomingModal.hide();
-          e.target.reset();
-          Swal.fire('Berhasil', res.message, 'success');
-          loadIncoming();
-        } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
-      });
-
-      document.getElementById('form-outgoing').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        try {
-          const res = await GBK_API.request('/letters/outgoing', { method: 'POST', body: new FormData(e.target) });
-          outgoingModal.hide();
-          e.target.reset();
-          Swal.fire('Berhasil', res.message, 'success');
-          loadOutgoing();
-        } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
-      });
-
-      document.getElementById('form-disposition').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        try {
-          const res = await GBK_API.request('/letters/dispositions', {
-            method: 'POST',
-            body: JSON.stringify({
-              incoming_letter_id: document.getElementById('disp-letter-id').value,
-              assigned_to_board_id: document.getElementById('disp-board-id').value,
-              instruction: document.getElementById('disp-instruction').value,
-              due_date: document.getElementById('disp-due-date').value || null
-            })
-          });
-          dispositionModal.hide();
-          e.target.reset();
-          Swal.fire('Terkirim', res.message, 'success');
-          loadIncoming();
-          loadDispositions();
-        } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
-      });
-    });
-
-    async function loadBoardOptions() {
-      try {
-        const res = await GBK_API.request('/organization/boards?status=AKTIF');
-        const sel = document.getElementById('disp-board-id');
-        sel.innerHTML = '<option value="">-- Pilih Pengurus Tujuan --</option>' +
-          (res.data || []).map((b) => `<option value="${b.id}">${b.position ? b.position.title : ''} - ${b.member ? b.member.full_name : ''}</option>`).join('');
-      } catch {}
-    }
-
-    async function loadIncoming() {
-      const q = document.getElementById('search-in').value;
-      const tbody = document.getElementById('tbody-incoming');
-      try {
-        const res = await GBK_API.request(`/letters/incoming?search=${encodeURIComponent(q)}`);
-        if (!res.data.length) {
-          tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Belum ada arsip surat masuk.</td></tr>';
-          return;
-        }
-        tbody.innerHTML = res.data.map((l) => {
-          const dlBtn = l.file_path ? `<button class="btn btn-sm btn-outline-primary" onclick="downloadLetter('in','${l.id}','${l.original_file_name || 'surat.pdf'}')" title="Unduh Scan"><i class="fa-solid fa-download"></i></button>` : '';
-          return `<tr>
-            <td class="fw-bold text-danger">${l.agenda_number}</td>
-            <td><div class="fw-semibold">${l.letter_number}</div><small class="text-muted">${l.letter_date}</small></td>
-            <td>${l.sender}</td>
-            <td>${l.subject}</td>
-            <td><span class="badge bg-info text-dark">${l.status}</span></td>
-            <td class="text-end text-nowrap">
-              <button class="btn btn-sm btn-outline-dark" onclick="openDisposition('${l.id}','${l.agenda_number} - ${l.subject.replace(/'/g, '')}')" title="Disposisi"><i class="fa-solid fa-share"></i></button>
-              ${dlBtn}
-              <button class="btn btn-sm btn-outline-danger" onclick="deleteLetter('incoming','${l.id}')" title="Hapus"><i class="fa-solid fa-trash"></i></button>
-            </td>
-          </tr>`;
-        }).join('');
-      } catch (err) { tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger">${err.message}</td></tr>`; }
-    }
-
-    async function loadOutgoing() {
-      const q = document.getElementById('search-out').value;
-      const tbody = document.getElementById('tbody-outgoing');
-      try {
-        const res = await GBK_API.request(`/letters/outgoing?search=${encodeURIComponent(q)}`);
-        if (!res.data.length) {
-          tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Belum ada arsip surat keluar.</td></tr>';
-          return;
-        }
-        tbody.innerHTML = res.data.map((l) => {
-          const dlBtn = l.file_path ? `<button class="btn btn-sm btn-outline-primary" onclick="downloadLetter('out','${l.id}','${l.original_file_name || 'surat_keluar.pdf'}')" title="Unduh File"><i class="fa-solid fa-download"></i></button>` : '';
-          return `<tr>
-            <td class="fw-bold text-danger">${l.letter_number}</td>
-            <td>${l.letter_date}</td>
-            <td>${l.recipient}</td>
-            <td>${l.subject}</td>
-            <td><span class="badge bg-light text-dark border">${l.classification}</span> <span class="badge bg-success">${l.status}</span></td>
-            <td class="text-end text-nowrap">
-              ${dlBtn}
-              <button class="btn btn-sm btn-outline-danger" onclick="deleteLetter('outgoing','${l.id}')" title="Hapus"><i class="fa-solid fa-trash"></i></button>
-            </td>
-          </tr>`;
-        }).join('');
-      } catch (err) { tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger">${err.message}</td></tr>`; }
-    }
-
-    async function loadDispositions() {
-      const tbody = document.getElementById('tbody-dispositions');
-      try {
-        const res = await GBK_API.request('/letters/dispositions');
-        if (!res.data.length) {
-          tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Belum ada riwayat disposisi surat.</td></tr>';
-          return;
-        }
-        tbody.innerHTML = res.data.map((d) => {
-          const badge = d.status === 'SELESAI' ? 'bg-success' : (d.status === 'DIPROSES' ? 'bg-primary' : 'bg-warning text-dark');
-          const targetName = d.assignedBoard ? `${d.assignedBoard.position?.title || ''} (${d.assignedBoard.member?.full_name || ''})` : '-';
-          return `<tr>
-            <td><div class="fw-bold">${d.incomingLetter?.agenda_number || '-'}</div><small class="text-muted">${d.incomingLetter?.subject || ''}</small></td>
-            <td class="fw-semibold">${targetName}</td>
-            <td>${d.instruction}</td>
-            <td>${d.due_date || '-'}</td>
-            <td><span class="badge ${badge}">${d.status}</span></td>
-            <td class="text-end">
-              ${d.status !== 'SELESAI' ? `<button class="btn btn-sm btn-outline-success" onclick="markDispDone('${d.id}')"><i class="fa-solid fa-check me-1"></i>Selesai</button>` : '<span class="text-success small fw-bold">Tuntas</span>'}
-            </td>
-          </tr>`;
-        }).join('');
-      } catch (err) { tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger">${err.message}</td></tr>`; }
-    }
-
-    function openDisposition(letterId, infoText) {
-      document.getElementById('disp-letter-id').value = letterId;
-      document.getElementById('disp-letter-info').textContent = infoText;
-      dispositionModal.show();
-    }
-
-    async function markDispDone(id) {
-      try {
-        const res = await GBK_API.request(`/letters/dispositions/${id}`, {
-          method: 'PATCH',
-          body: JSON.stringify({ status: 'SELESAI', completion_notes: 'Telah ditindaklanjuti.' })
-        });
-        Swal.fire('Selesai', res.message, 'success');
-        loadDispositions();
-        loadIncoming();
-      } catch (err) { Swal.fire('Error', err.message, 'error'); }
-    }
-
-    async function downloadLetter(type, id, fileName) {
-      try {
-        const response = await fetch(`/api/v1/letters/download/${type}/${id}`, { headers: { Authorization: `Bearer ${GBK_API.getToken()}` } });
-        if (!response.ok) throw new Error('Gagal mengunduh file surat.');
-        const blob = await response.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); a.remove();
-      } catch (err) { Swal.fire('Error', err.message, 'error'); }
-    }
-
-    async function deleteLetter(kind, id) {
-      const c = await Swal.fire({ title: 'Hapus Arsip Surat?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#800000', confirmButtonText: 'Ya, Hapus', cancelButtonText: 'Batal' });
-      if (c.isConfirmed) {
-        try {
-          const res = await GBK_API.request(`/letters/${kind}/${id}`, { method: 'DELETE' });
-          Swal.fire('Terhapus', res.message, 'success');
-          kind === 'incoming' ? loadIncoming() : loadOutgoing();
-        } catch (err) { Swal.fire('Error', err.message, 'error'); }
-      }
-    }
-  </script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
-      });
-    }
-  </script>
-
-<script id="gbk-all-portals-sidebar">
-(function() {
-  const portals = [
-    { label: 'Portal Anggota & Pengurus', href: '/pages/member-portal.html' },
-    { label: 'Pos Absensi & Scan QR', href: '/pages/admin-attendance.html' },
-    { label: 'Cetak Massal KTA (A4)', href: '/pages/admin-kta-mass-print.html' },
-    { label: 'Cetak Laporan Bulanan', href: '/pages/admin-dashboard.html?action=cetak-laporan', isMonthlyReport: true },
-    { label: 'Beranda Utama Web', href: '/' }
-  ];
-
-  function triggerMonthlyReport() {
-    const btns = Array.from(document.querySelectorAll('button, a'));
-    const reportBtn = btns.find(b =>
-      !b.closest('#gbk-injected-portal-list') &&
-      b.textContent &&
-      b.textContent.replace(/\s+/g, ' ').trim().toLowerCase().includes('cetak laporan bulanan')
-    );
-    if (reportBtn) {
-      reportBtn.click();
-      return true;
-    }
-    return false;
-  }
-
-  function mountSidebarPortals() {
-    if (document.getElementById('gbk-injected-portal-list')) return;
-    const candidates = Array.from(document.querySelectorAll('a, button, div, li'));
-    const targetBtn = candidates.find(el =>
-      el.children.length <= 3 &&
-      el.textContent &&
-      el.textContent.replace(/\s+/g, ' ').trim().toLowerCase() === 'verifikasi kta publik'
-    );
-    if (!targetBtn || !targetBtn.parentElement) return;
-
-    const wrap = document.createElement('div');
-    wrap.id = 'gbk-injected-portal-list';
-    wrap.style.display = 'flex';
-    wrap.style.flexDirection = 'column';
-    wrap.style.gap = '8px';
-    wrap.style.marginTop = '8px';
-
-    portals.forEach(p => {
-      const link = document.createElement('a');
-      link.href = p.href;
-      if (!p.isMonthlyReport) link.target = '_blank';
-      link.className = targetBtn.className || '';
-      link.style.cssText = targetBtn.style.cssText || '';
-      link.style.display = 'flex';
-      link.style.alignItems = 'center';
-      link.style.gap = '10px';
-      link.style.textDecoration = 'none';
-      link.style.cursor = 'pointer';
-
-      const iconSvg = p.isMonthlyReport
-        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>'
-        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>';
-
-      link.innerHTML = iconSvg + '<span>' + p.label + '</span>';
-
-      if (p.isMonthlyReport) {
-        link.addEventListener('click', function(e) {
-          if (triggerMonthlyReport()) {
-            e.preventDefault();
-          }
-        });
-      }
-
-      wrap.appendChild(link);
-    });
-
-    targetBtn.insertAdjacentElement('afterend', wrap);
-  }
-
-  function checkAutoPrintParam() {
-    if (window.location.search.includes('action=cetak-laporan')) {
-      setTimeout(() => {
-        if (triggerMonthlyReport()) {
-          window.history.replaceState({}, document.title, window.location.pathname);
-        }
-      }, 600);
-    }
-  }
-
-  const obs = new MutationObserver(mountSidebarPortals);
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      mountSidebarPortals();
-      checkAutoPrintParam();
-    });
-  } else {
-    mountSidebarPortals();
-    checkAutoPrintParam();
-  }
-})();
-</script>
-
-<script id="gbk-hide-top-monthly-btn">
-(function() {
-  function hideTopReportButton() {
-    const btns = Array.from(document.querySelectorAll('button, a'));
-    btns.forEach(b => {
-      if (b.closest('#gbk-injected-portal-list')) return;
-      const txt = (b.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
-      if (txt === 'cetak laporan bulanan') {
-        b.style.setProperty('display', 'none', 'important');
-      }
-    });
-  }
-  const obs = new MutationObserver(hideTopReportButton);
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', hideTopReportButton);
-  } else {
-    hideTopReportButton();
-  }
-})();
-</script>
+  <script src="/assets/js/letters.js"></script>
 </body>
 </html>
-

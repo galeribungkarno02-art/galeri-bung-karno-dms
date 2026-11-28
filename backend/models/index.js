@@ -11,6 +11,12 @@ const AuditLog = require('./AuditLog')(sequelize);
 const Member = require('./Member')(sequelize);
 const MemberDocument = require('./MemberDocument')(sequelize);
 const MemberCard = require('./MemberCard')(sequelize);
+const Management = require('./Management')(sequelize);
+const OrganizationStructure = require('./OrganizationStructure')(sequelize);
+const LetterIn = require('./LetterIn')(sequelize);
+const LetterOut = require('./LetterOut')(sequelize);
+const Disposition = require('./Disposition')(sequelize);
+const Document = require('./Document')(sequelize);
 
 Role.hasMany(User, { foreignKey: 'role_id', as: 'users' });
 User.belongsTo(Role, { foreignKey: 'role_id', as: 'role' });
@@ -38,6 +44,23 @@ Member.hasMany(MemberCard, { foreignKey: 'member_id', as: 'cards' });
 MemberCard.belongsTo(Member, { foreignKey: 'member_id', as: 'member' });
 MemberCard.belongsTo(User, { foreignKey: 'issued_by', as: 'issuer' });
 
+Member.hasMany(Management, { foreignKey: 'member_id', as: 'managementRecords' });
+Management.belongsTo(Member, { foreignKey: 'member_id', as: 'member' });
+Management.belongsTo(User, { foreignKey: 'created_by', as: 'creator' });
+
+Management.hasMany(OrganizationStructure, { foreignKey: 'management_id', as: 'structureNodes' });
+OrganizationStructure.belongsTo(Management, { foreignKey: 'management_id', as: 'official' });
+OrganizationStructure.belongsTo(OrganizationStructure, { foreignKey: 'parent_id', as: 'parent' });
+OrganizationStructure.hasMany(OrganizationStructure, { foreignKey: 'parent_id', as: 'children' });
+
+LetterIn.belongsTo(User, { foreignKey: 'created_by', as: 'creator' });
+LetterIn.hasMany(Disposition, { foreignKey: 'letter_in_id', as: 'dispositions' });
+Disposition.belongsTo(LetterIn, { foreignKey: 'letter_in_id', as: 'letterIn' });
+Disposition.belongsTo(User, { foreignKey: 'created_by', as: 'creator' });
+
+LetterOut.belongsTo(User, { foreignKey: 'created_by', as: 'creator' });
+Document.belongsTo(User, { foreignKey: 'uploaded_by', as: 'uploader' });
+
 module.exports = {
   Sequelize,
   sequelize,
@@ -51,4 +74,10 @@ module.exports = {
   Member,
   MemberDocument,
   MemberCard,
+  Management,
+  OrganizationStructure,
+  LetterIn,
+  LetterOut,
+  Disposition,
+  Document,
 };

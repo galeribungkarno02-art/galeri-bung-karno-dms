@@ -1,19 +1,33 @@
 const express = require('express');
+const {
+  listManagement,
+  getManagementDetail,
+  createManagement,
+  updateManagement,
+  deleteManagement,
+  getManagementPhoto,
+  getOrganizationStructure,
+  createStructureNode,
+  updateStructureNode,
+  deleteStructureNode,
+} = require('../controllers/organizationController');
+const { authenticateToken, authorizePermissions } = require('../middleware/authMiddleware');
+const { uploadMemberPhoto } = require('../middleware/uploadMiddleware');
+
 const router = express.Router();
-const orgController = require('../controllers/organizationController');
-const { authenticate, authorizePermission } = require('../middleware/authMiddleware');
 
-router.use(authenticate);
+// Rute Data Pengurus
+router.get('/management', authenticateToken, authorizePermissions('members.view'), listManagement);
+router.get('/management/:id', authenticateToken, authorizePermissions('members.view'), getManagementDetail);
+router.get('/management/:id/photo', authenticateToken, authorizePermissions('members.view'), getManagementPhoto);
+router.post('/management', authenticateToken, authorizePermissions('members.manage'), uploadMemberPhoto.single('photo'), createManagement);
+router.put('/management/:id', authenticateToken, authorizePermissions('members.manage'), uploadMemberPhoto.single('photo'), updateManagement);
+router.delete('/management/:id', authenticateToken, authorizePermissions('members.manage'), deleteManagement);
 
-router.get('/positions', authorizePermission('management.manage'), orgController.listPositions);
-router.post('/positions', authorizePermission('management.manage'), orgController.createPosition);
-router.delete('/positions/:id', authorizePermission('management.manage'), orgController.deletePosition);
-
-router.get('/tree', authorizePermission('management.manage'), orgController.getOrganizationTree);
-
-router.get('/boards', authorizePermission('management.manage'), orgController.listBoards);
-router.post('/boards', authorizePermission('management.manage'), orgController.createBoard);
-router.put('/boards/:id', authorizePermission('management.manage'), orgController.updateBoard);
-router.delete('/boards/:id', authorizePermission('management.manage'), orgController.deleteBoard);
+// Rute Struktur Organisasi Dinamis
+router.get('/structure', authenticateToken, authorizePermissions('members.view'), getOrganizationStructure);
+router.post('/structure', authenticateToken, authorizePermissions('members.manage'), createStructureNode);
+router.put('/structure/:id', authenticateToken, authorizePermissions('members.manage'), updateStructureNode);
+router.delete('/structure/:id', authenticateToken, authorizePermissions('members.manage'), deleteStructureNode);
 
 module.exports = router;
