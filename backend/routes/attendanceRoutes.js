@@ -329,4 +329,47 @@ router.post('/qr-scan', async (req, res) => {
   }
 });
 
+
+// POST Check-Out Paksa / Selesai Manual oleh Admin berdasarkan ID absensi
+router.post('/admin-checkout/:id', async (req, res) => {
+  try {
+    await ensureAttendanceTable();
+    const attId = Number(req.params.id);
+    if (!attId) {
+      return res.status(400).json({ success: false, message: 'ID absensi tidak valid.' });
+    }
+
+    const [rows] = await db.sequelize.query(
+      `SELECT * FROM member_attendances WHERE id = :id LIMIT 1`,
+      { replacements: { id: attId } }
+    );
+
+    if (!rows || rows.length === 0) {
+      return res.status(404).json({ success: false, message: 'Data absensi tidak ditemukan.' });
+    }
+
+    const row = rows[0];
+    if (row.status === 'checked_out') {
+      return res.status(400).json({ success: false, message: 'Sesi absensi ini sudah berstatus selesai.' });
+    }
+
+    await db.sequelize.query(
+      `UPDATE member_attendances
+       SET status = 'checked_out',
+           check_out_at = NOW(),
+           duration_minutes = TIMESTAMPDIFF(MINUTE, check_in_at, NOW()),
+           notes = TRIM(CONCAT(COALESCE(notes, ''), IF(COALESCE(notes, '') = '', '', ' | '), 'Check-out manual oleh Admin'))
+       WHERE id = :id`,
+      { replacements: { id: attId } }
+    );
+
+    return res.json({
+      success: true,
+      message: 'Sesi tugas ' + (row.full_name || 'anggota') + ' berhasil diselesaikan oleh Admin.'
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 module.exports = router;
