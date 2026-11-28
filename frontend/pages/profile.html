@@ -595,7 +595,7 @@ window.addEventListener('DOMContentLoaded', function() {
     const targetBtn = candidates.find(el =>
       el.children.length <= 3 &&
       el.textContent &&
-      el.textContent.trim() === 'Verifikasi KTA Publik'
+      el.textContent.replace(/\s+/g, ' ').trim().toLowerCase() === 'verifikasi kta publik'
     );
     if (!targetBtn || !targetBtn.parentElement) return;
 
