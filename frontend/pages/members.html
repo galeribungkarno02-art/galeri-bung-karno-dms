@@ -83,6 +83,36 @@
       overflow-x: scroll !important;
     }
   </style>
+
+<style id="gbk-persistent-scrollbar">
+  html, body {
+    overflow-x: scroll !important;
+    overflow-y: scroll !important;
+    scrollbar-gutter: stable both-edges;
+  }
+  .table-responsive, .overflow-x-auto, .table-container, .card-body {
+    overflow-x: scroll !important;
+    overflow-y: auto !important;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+    display: block !important;
+  }
+  ::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 6px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #991b1b;
+    border-radius: 6px;
+    border: 2px solid #f1f5f9;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #7f1d1d;
+  }
+</style>
+
 </head>
 <body>
   <div id="gbk-global-loader">
