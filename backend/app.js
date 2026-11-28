@@ -10,13 +10,20 @@ const apiRoutes = require('./routes/index');
 const app = express();
 
 
-// gbkQrRedirectHandler: Alihkan URL hasil scan QR KTA ke halaman visual verify-member.html
-app.get(['/verify', '/verify/:code', '/verify-member', '/verify-member/:code', '/api/v1/verify/:code', '/api/verify/:code'], (req, res) => {
-  const codeParam = req.params.code || req.query.code || req.query.id || '';
-  const targetUrl = codeParam
-    ? '/pages/verify-member.html?code=' + encodeURIComponent(codeParam)
-    : '/pages/verify-member.html';
-  return res.redirect(302, targetUrl);
+
+
+// gbkSafeQrRedirectV5
+app.use((req, res, next) => {
+  if (req.method === 'GET' && /^\/(api\/(v1\/)?)?(verify|verify-member|verifikasi|kta)(\/|$)/i.test(req.path)) {
+    const parts = req.path.split('/').filter(Boolean);
+    const lastSegment = parts[parts.length - 1] || '';
+    const codeParam = req.query.code || req.query.id || req.query.kta || (!/^(verify|verify-member|verifikasi|kta|api|v1)$/i.test(lastSegment) ? lastSegment : '');
+    const targetUrl = codeParam
+      ? '/pages/verify-member.html?code=' + encodeURIComponent(codeParam)
+      : '/pages/verify-member.html';
+    return res.redirect(302, targetUrl);
+  }
+  return next();
 });
 
 app.use(helmet({ contentSecurityPolicy: false }));
@@ -40,3 +47,9 @@ app.use((err, req, res, next) => {
 });
 
 module.exports = app;
+
+
+if (require.main === module) {
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, () => console.log('GBK-DMS Server berjalan di port ' + PORT));
+}
