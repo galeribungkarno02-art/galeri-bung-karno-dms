@@ -105,15 +105,21 @@ window.addEventListener('DOMContentLoaded', function() {
   #gbk-anggota-directory {
     display: none;
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 64px;
+    inset: 0;
     z-index: 9990;
-    background: #e3e2d3;
+    background: #d8d6c5;
     overflow-y: auto;
     font-family: 'Segoe UI', Roboto, Arial, sans-serif;
     color: #1c1917;
+  }
+  .gbk-ang-shell {
+    max-width: 520px;
+    min-height: 100vh;
+    margin: 0 auto;
+    background: #e3e2d3;
+    box-shadow: 0 0 28px rgba(0,0,0,0.14);
+    padding-bottom: 96px;
+    position: relative;
   }
   .gbk-ang-header {
     background: #961b1e;
@@ -128,54 +134,54 @@ window.addEventListener('DOMContentLoaded', function() {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
   .gbk-ang-back {
-    background: transparent;
-    border: none;
-    color: #fff;
-    font-size: 22px;
+    background: transparent !important;
+    border: none !important;
+    color: #ffffff !important;
+    font-size: 22px !important;
     cursor: pointer;
-    padding: 2px 6px;
+    padding: 2px 6px !important;
     line-height: 1;
   }
   .gbk-ang-title-row h2 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 700;
+    margin: 0 !important;
+    font-size: 18px !important;
+    font-weight: 700 !important;
     letter-spacing: 0.2px;
-    color: #ffffff;
+    color: #ffffff !important;
   }
   .gbk-ang-tabs {
     display: flex;
-    justify-content: space-around;
-    gap: 6px;
-    overflow-x: auto;
+    justify-content: space-between;
+    gap: 4px;
   }
   .gbk-ang-tab {
-    background: transparent;
-    border: none;
-    border-bottom: 3.5px solid transparent;
-    color: rgba(255,255,255,0.82);
-    font-size: 13px;
-    font-weight: 600;
-    padding: 10px 12px;
+    flex: 1;
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 3.5px solid transparent !important;
+    border-radius: 0 !important;
+    color: rgba(255,255,255,0.82) !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    padding: 10px 6px !important;
     cursor: pointer;
+    text-align: center;
     white-space: nowrap;
   }
   .gbk-ang-tab.active {
-    color: #ffffff;
-    border-bottom-color: #facc15;
+    color: #ffffff !important;
+    border-bottom: 3.5px solid #facc15 !important;
   }
   .gbk-ang-body {
-    max-width: 640px;
-    margin: 0 auto;
-    padding: 16px 14px 36px;
+    padding: 16px 14px 24px;
   }
   .gbk-ang-search-box {
     background: #ffffff;
     border-radius: 12px;
-    padding: 12px 14px;
+    padding: 11px 14px;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -183,12 +189,15 @@ window.addEventListener('DOMContentLoaded', function() {
     margin-bottom: 16px;
   }
   .gbk-ang-search-box input {
-    border: none;
-    outline: none;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
     width: 100%;
     font-size: 14px;
     color: #1c1917;
-    background: transparent;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
   }
   .gbk-ang-card {
     background: #f3f2ea;
@@ -218,7 +227,7 @@ window.addEventListener('DOMContentLoaded', function() {
   }
   .gbk-ang-name {
     margin: 2px 0 8px;
-    font-size: 15.5px;
+    font-size: 15px;
     font-weight: 800;
     color: #18181b;
     text-transform: uppercase;
@@ -233,7 +242,7 @@ window.addEventListener('DOMContentLoaded', function() {
     font-weight: 700;
     padding: 5px 12px;
     border-radius: 8px;
-    line-height: 1.3;
+    line-height: 1.35;
   }
   .gbk-ang-gender-pill {
     display: inline-block;
@@ -267,24 +276,26 @@ window.addEventListener('DOMContentLoaded', function() {
     const container = document.createElement('div');
     container.id = 'gbk-anggota-directory';
     container.innerHTML = `
-      <div class="gbk-ang-header">
-        <div class="gbk-ang-title-row">
-          <button type="button" class="gbk-ang-back" id="gbkAngBackBtn" title="Kembali">&#8592;</button>
-          <h2>Anggota Galeri Bung Karno</h2>
+      <div class="gbk-ang-shell">
+        <div class="gbk-ang-header">
+          <div class="gbk-ang-title-row">
+            <button type="button" class="gbk-ang-back" id="gbkAngBackBtn" title="Kembali">&#8592;</button>
+            <h2>Anggota Galeri Bung Karno</h2>
+          </div>
+          <div class="gbk-ang-tabs" id="gbkAngTabs">
+            <button type="button" class="gbk-ang-tab active" data-tier="SEMUA">Semua</button>
+            <button type="button" class="gbk-ang-tab" data-tier="PUSAT">Pengurus Pusat</button>
+            <button type="button" class="gbk-ang-tab" data-tier="PROVINSI">Provinsi</button>
+            <button type="button" class="gbk-ang-tab" data-tier="DESA">Wali Desa / Kab</button>
+          </div>
         </div>
-        <div class="gbk-ang-tabs" id="gbkAngTabs">
-          <button type="button" class="gbk-ang-tab active" data-tier="SEMUA">Semua</button>
-          <button type="button" class="gbk-ang-tab" data-tier="PUSAT">Pengurus Pusat</button>
-          <button type="button" class="gbk-ang-tab" data-tier="PROVINSI">Provinsi</button>
-          <button type="button" class="gbk-ang-tab" data-tier="DESA">Wali Desa / Kab</button>
+        <div class="gbk-ang-body">
+          <div class="gbk-ang-search-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#57534e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="gbkAngSearchInput" placeholder="Cari nama, wilayah, jabatan, atau No. KTA..." />
+          </div>
+          <div id="gbkAngCardsList"></div>
         </div>
-      </div>
-      <div class="gbk-ang-body">
-        <div class="gbk-ang-search-box">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#57534e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          <input type="text" id="gbkAngSearchInput" placeholder="Cari nama, wilayah, jabatan, atau No. KTA..." />
-        </div>
-        <div id="gbkAngCardsList"></div>
       </div>
     `;
     document.body.appendChild(container);
@@ -394,7 +405,6 @@ window.addEventListener('DOMContentLoaded', function() {
     if (!loaded || anggotaData.length === 0) fetchAnggota();
   };
 
-  // Tangkap klik global pada tombol tab "KTA" atau "Anggota" (meski dirender belakangan oleh JS)
   document.addEventListener('click', function(ev) {
     const page = window.location.pathname.toLowerCase();
     if (page.includes('admin-attendance') || page.includes('admin-kta-mass-print')) return;
