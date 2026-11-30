@@ -57,7 +57,7 @@ let roleChartInstance = null;
 let financeChartInstance = null;
 
 function formatRupiah(amount) {
-  return new Intl.new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(amount || 0);
+  return new Intl.new new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(amount || 0);
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
