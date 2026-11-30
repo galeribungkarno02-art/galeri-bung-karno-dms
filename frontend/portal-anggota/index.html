@@ -553,45 +553,7 @@
   });
 
     
-function formatCompactRegNo(raw, fallbackId) {
-  const val = String(raw || '').trim();
-  if (!val) {
-    return 'GBK-' + String(fallbackId || 1).padStart(4, '0');
-  }
-  // Ambil bagian segmen hex/uuid jika ada (contoh: GBK-2026-fbf74850-...)
-  const hexMatch = val.match(/([0-9a-f]{6,8})-[0-9a-f]{4}-/i);
-  if (hexMatch) {
-    const prefixMatch = val.match(/^(GBK(?:-2026)?-)/i);
-    const prefix = prefixMatch ? prefixMatch[1].toUpperCase() : 'GBK-';
-    return prefix + hexMatch[1].slice(0, 6).toUpperCase();
-  }
-  if (val.length > 16) {
-    return val.slice(0, 8) + '…' + val.slice(-4);
-  }
-  return val;
-}
-
-    async function renderAppState() {
-  const tok = localStorage.getItem(MEMBER_TOKEN_KEY);
-  const authScreen = document.getElementById('authScreen');
-  const mainTabs = document.getElementById('mainTabs');
-  const bottomNav = document.getElementById('bottomNav');
-  const btnLogout = document.getElementById('btnAppLogout');
-  const errBox = document.getElementById('loginErr');
-
-  if (!tok) {
-    authScreen.style.display = 'block';
-    mainTabs.style.display = 'none';
-    bottomNav.style.display = 'none';
-    btnLogout.style.display = 'none';
-    document.getElementById('greetName').textContent = 'Portal Anggota GBK';
-    return;
-  }
-
-  try {
-    const res = await fetch('/api/auth/me', {
-      headers: { Authorization: 'Bearer ' + tok, 'Cache-Control': 'no-cache' }
-    });
+);
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
       throw new Error(json.message || ('Sesi tidak valid (HTTP ' + res.status + ')'));
