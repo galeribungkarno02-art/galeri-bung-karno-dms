@@ -256,11 +256,11 @@
           <form id="memberLoginForm">
             <div class="field">
               <label>Username / Email / Nomor Registrasi</label>
-              <input type="text" id="mUser" placeholder="Masukkan username atau email" required />
+              <input type="text" id="mUser" autocomplete="username" placeholder="Masukkan username atau email" required />
             </div>
             <div class="field">
               <label>Kata Sandi</label>
-              <input type="password" id="mPass" placeholder="Masukkan kata sandi" required />
+              <input type="password" id="mPass" autocomplete="current-password" placeholder="Masukkan kata sandi" required />
             </div>
             <button type="submit" class="btn-primary" id="btnSubmitLogin">Masuk ke Aplikasi Anggota</button>
           </form>
@@ -839,6 +839,158 @@ window.addEventListener('click', function(e) {
     window.forceOpenPortalTab('home');
   }
 }, true);
+</script>
+
+
+<script id="GBK_DIRECT_TAB_HANDLER">
+(function() {
+  function showPortalTab(tabId) {
+    var auth = document.getElementById('authScreen');
+    var main = document.getElementById('mainTabs');
+    if (auth) auth.style.setProperty('display', 'none', 'important');
+    if (main) main.style.setProperty('display', 'block', 'important');
+
+    var panes = document.querySelectorAll('.tab-pane');
+    for (var i = 0; i < panes.length; i++) {
+      panes[i].classList.remove('active');
+      panes[i].style.setProperty('display', 'none', 'important');
+    }
+    var target = document.getElementById('tab-' + tabId);
+    if (target) {
+      target.classList.add('active');
+      target.style.setProperty('display', 'block', 'important');
+    }
+    var navs = document.querySelectorAll('.nav-item');
+    for (var j = 0; j < navs.length; j++) {
+      navs[j].classList.toggle('active', navs[j].getAttribute('data-tab') === tabId);
+    }
+    if ((tabId === 'kta' || tabId === 'absensi') && typeof window.renderQrCodes === 'function') {
+      try { window.renderQrCodes(window.__gbkCurrentRegCode || 'GBK-2026-0001'); } catch (e) {}
+    }
+  }
+
+  window.switchTab = showPortalTab;
+
+  document.addEventListener('click', function(ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest('button, a, .menu-tile, .nav-item') : null;
+    if (!el) return;
+    var dt = el.getAttribute('data-tab');
+    var oc = el.getAttribute('onclick') || '';
+    var lbl = (el.innerText || el.textContent || '').toLowerCase();
+
+    if (dt) {
+      ev.preventDefault();
+      showPortalTab(dt);
+      return;
+    }
+    if (oc.indexOf("'kta'") !== -1 || lbl.indexOf('kta digital') !== -1) {
+      ev.preventDefault();
+      showPortalTab('kta');
+      return;
+    }
+    if (oc.indexOf("'absensi'") !== -1 || lbl.indexOf('qr absensi') !== -1) {
+      ev.preventDefault();
+      showPortalTab('absensi');
+      return;
+    }
+    if (oc.indexOf("'profil'") !== -1 || lbl.indexOf('profil saya') !== -1) {
+      ev.preventDefault();
+      showPortalTab('profil');
+      return;
+    }
+    if (lbl.indexOf('sekretariat') !== -1) {
+      ev.preventDefault();
+      var m = document.getElementById('waPickerModal');
+      if (m) m.style.display = 'flex';
+    }
+  }, true);
+})();
+</script>
+
+
+<script id="GBK_CLICK_PATCH">
+(function() {
+  function openPortalPane(name) {
+    var auth = document.getElementById('authScreen');
+    var main = document.getElementById('mainTabs');
+    if (auth) auth.style.setProperty('display', 'none', 'important');
+    if (main) main.style.setProperty('display', 'block', 'important');
+    document.querySelectorAll('.tab-pane').forEach(function(p) {
+      p.classList.remove('active');
+      p.style.setProperty('display', 'none', 'important');
+    });
+    var pane = document.getElementById('tab-' + name);
+    if (pane) {
+      pane.classList.add('active');
+      pane.style.setProperty('display', 'block', 'important');
+    }
+    document.querySelectorAll('.nav-item').forEach(function(n) {
+      n.classList.toggle('active', n.getAttribute('data-tab') === name);
+    });
+  }
+  window.switchTab = openPortalPane;
+  document.addEventListener('click', function(e) {
+    var el = e.target && e.target.closest ? e.target.closest('button, a, .menu-tile, .nav-item') : null;
+    if (!el) return;
+    var dt = el.getAttribute('data-tab');
+    var txt = (el.innerText || el.textContent || '').toLowerCase();
+    if (dt) { e.preventDefault(); openPortalPane(dt); return; }
+    if (txt.indexOf('kta digital') !== -1) { e.preventDefault(); openPortalPane('kta'); }
+    else if (txt.indexOf('qr absensi') !== -1) { e.preventDefault(); openPortalPane('absensi'); }
+    else if (txt.indexOf('profil saya') !== -1) { e.preventDefault(); openPortalPane('profil'); }
+    else if (txt.indexOf('sekretariat') !== -1) {
+      e.preventDefault();
+      var m = document.getElementById('waPickerModal');
+      if (m) m.style.display = 'flex';
+    }
+  }, true);
+})();
+</script>
+
+
+<script id="GBK_TAB_CLICK_FINAL">
+(function() {
+  function openTabNow(tabName) {
+    var auth = document.getElementById('authScreen');
+    var main = document.getElementById('mainTabs');
+    if (auth) auth.style.setProperty('display', 'none', 'important');
+    if (main) main.style.setProperty('display', 'block', 'important');
+
+    var panes = document.querySelectorAll('.tab-pane');
+    for (var i = 0; i < panes.length; i++) {
+      panes[i].classList.remove('active');
+      panes[i].style.setProperty('display', 'none', 'important');
+    }
+    var target = document.getElementById('tab-' + tabName);
+    if (target) {
+      target.classList.add('active');
+      target.style.setProperty('display', 'block', 'important');
+    }
+    var navs = document.querySelectorAll('.nav-item');
+    for (var j = 0; j < navs.length; j++) {
+      navs[j].classList.toggle('active', navs[j].getAttribute('data-tab') === tabName);
+    }
+  }
+
+  window.switchTab = openTabNow;
+
+  document.addEventListener('click', function(e) {
+    var el = e.target && e.target.closest ? e.target.closest('button, a, .menu-tile, .nav-item') : null;
+    if (!el) return;
+    var dt = el.getAttribute('data-tab');
+    var txt = (el.innerText || el.textContent || '').toLowerCase();
+
+    if (dt) { e.preventDefault(); openTabNow(dt); return; }
+    if (txt.indexOf('kta digital') !== -1) { e.preventDefault(); openTabNow('kta'); }
+    else if (txt.indexOf('qr absensi') !== -1) { e.preventDefault(); openTabNow('absensi'); }
+    else if (txt.indexOf('profil saya') !== -1) { e.preventDefault(); openTabNow('profil'); }
+    else if (txt.indexOf('sekretariat') !== -1) {
+      e.preventDefault();
+      var m = document.getElementById('waPickerModal');
+      if (m) m.style.display = 'flex';
+    }
+  }, true);
+})();
 </script>
 
 </body>
