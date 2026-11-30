@@ -7,9 +7,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   memberModalInstance = new bootstrap.Modal(document.getElementById('modalMemberForm'));
 
-  document.getElementById('btnOpenAddMember').addEventListener('click', openCreateMemberModal);
-  document.getElementById('btnApplyFilter').addEventListener('click', () => loadMembers(1));
-  document.getElementById('btnResetFilter').addEventListener('click', () => {
+  (function(__el){ if (__el) __el.addEventListener( })(document.getElementById('btnOpenAddMember')'click', openCreateMemberModal);
+  (function(__el){ if (__el) __el.addEventListener( })(document.getElementById('btnApplyFilter')'click', () => loadMembers(1));
+  (function(__el){ if (__el) __el.addEventListener( })(document.getElementById('btnResetFilter')'click', () => {
     document.getElementById('filterSearch').value = '';
     document.getElementById('filterStatus').value = '';
     document.getElementById('filterType').value = '';
@@ -17,13 +17,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadMembers(1);
   });
 
-  document.getElementById('filterSearch').addEventListener('keyup', (e) => {
+  (function(__el){ if (__el) __el.addEventListener( })(document.getElementById('filterSearch')'keyup', (e) => {
     if (e.key === 'Enter') loadMembers(1);
   });
 
-  document.getElementById('formMember25').addEventListener('submit', handleMemberSubmit);
-  document.getElementById('btnExportExcel').addEventListener('click', handleExportExcel);
-  document.getElementById('formImportExcel').addEventListener('submit', handleImportExcel);
+  (function(__el){ if (__el) __el.addEventListener( })(document.getElementById('formMember25')'submit', handleMemberSubmit);
+  (function(__el){ if (__el) __el.addEventListener( })(document.getElementById('btnExportExcel')'click', handleExportExcel);
+  (function(__el){ if (__el) __el.addEventListener( })(document.getElementById('formImportExcel')'submit', handleImportExcel);
 
   await loadMembers(1);
 
