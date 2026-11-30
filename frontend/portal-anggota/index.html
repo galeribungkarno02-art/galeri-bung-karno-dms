@@ -471,141 +471,213 @@
   </div>
 
   <script>
-    const MEMBER_TOKEN_KEY = 'gbk_member_portal_token';
-    let isBackSide = false;
-    let deferredPrompt = null;
+  const MEMBER_TOKEN_KEY = 'gbk_member_portal_token';
+  let isBackSide = false;
+  let deferredPrompt = null;
 
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      document.getElementById('btnInstallApp').style.display = 'flex';
-    });
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    const btn = document.getElementById('btnInstallApp');
+    if (btn) btn.style.display = 'flex';
+  });
 
-    document.getElementById('btnInstallApp').addEventListener('click', async () => {
+  const installBtn = document.getElementById('btnInstallApp');
+  if (installBtn) {
+    installBtn.addEventListener('click', async () => {
       if (!deferredPrompt) return;
       deferredPrompt.prompt();
       await deferredPrompt.userChoice;
       deferredPrompt = null;
-      document.getElementById('btnInstallApp').style.display = 'none';
+      installBtn.style.display = 'none';
     });
+  }
 
-    function switchTab(name) {
-      document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-      const pane = document.getElementById('tab-' + name);
-      const nav = document.querySelector('.nav-item[data-tab="' + name + '"]');
-      if (pane) pane.classList.add('active');
-      if (nav) nav.classList.add('active');
+  function switchTab(name) {
+    document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    const pane = document.getElementById('tab-' + name);
+    const nav = document.querySelector('.nav-item[data-tab="' + name + '"]');
+    if (pane) pane.classList.add('active');
+    if (nav) nav.classList.add('active');
+  }
+
+  function formatCompactRegNo(raw, fallbackId) {
+    const val = String(raw || '').trim();
+    if (!val) {
+      return 'GBK-' + String(fallbackId || 1).padStart(4, '0');
     }
+    const hexMatch = val.match(/([0-9a-f]{6,8})-[0-9a-f]{4}-/i);
+    if (hexMatch) {
+      const prefixMatch = val.match(/^(GBK(?:-2026)?-)/i);
+      const prefix = prefixMatch ? prefixMatch[1].toUpperCase() : 'GBK-';
+      return prefix + hexMatch[1].slice(0, 6).toUpperCase();
+    }
+    if (val.length > 16) {
+      return val.slice(0, 8) + '…' + val.slice(-4);
+    }
+    return val;
+  }
 
-    document.getElementById('btnFlipKta').addEventListener('click', () => {
+  function renderQrCodes(regCode) {
+    const code = String(regCode || 'GBK-2026-0001');
+    const verifyUrl = window.location.origin + '/pages/verify.html?reg=' + encodeURIComponent(code);
+    const frontBox = document.getElementById('ktaQrFront');
+    const bigBox = document.getElementById('bigQrContainer');
+    if (frontBox) frontBox.innerHTML = '';
+    if (bigBox) bigBox.innerHTML = '';
+    if (window.QRCode) {
+      try {
+        if (frontBox) new QRCode(frontBox, { text: verifyUrl, width: 54, height: 54, correctLevel: QRCode.CorrectLevel.M });
+        if (bigBox) new QRCode(bigBox, { text: code, width: 190, height: 190, correctLevel: QRCode.CorrectLevel.H });
+      } catch (e) {}
+    }
+    const qrTextEl = document.getElementById('bigQrText');
+    if (qrTextEl) qrTextEl.textContent = formatCompactRegNo(code);
+  }
+
+  const flipBtn = document.getElementById('btnFlipKta');
+  if (flipBtn) {
+    flipBtn.addEventListener('click', () => {
       isBackSide = !isBackSide;
-      document.getElementById('ktaFront').style.display = isBackSide ? 'none' : 'flex';
-      document.getElementById('ktaBack').style.display = isBackSide ? 'flex' : 'none';
+      const front = document.getElementById('ktaFront');
+      const back = document.getElementById('ktaBack');
+      if (front) front.style.display = isBackSide ? 'none' : 'flex';
+      if (back) back.style.display = isBackSide ? 'flex' : 'none';
     });
+  }
 
-    document.getElementById('btnAppLogout').addEventListener('click', () => {
+  const logoutBtn = document.getElementById('btnAppLogout');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', () => {
       localStorage.removeItem(MEMBER_TOKEN_KEY);
       renderAppState();
     });
+  }
 
-    
-  document.getElementById('memberLoginForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
+  const loginForm = document.getElementById('memberLoginForm');
+  if (loginForm) {
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('loginErr');
+      const btn = document.getElementById('btnSubmitLogin');
+      if (errBox) errBox.style.display = 'none';
+      if (btn) { btn.disabled = true; btn.textContent = 'Memverifikasi...'; }
+
+      const identifier = (document.getElementById('mUser')?.value || '').trim();
+      const password = document.getElementById('mPass')?.value || '';
+      const payload = {
+        username: identifier,
+        email: identifier.includes('@') ? identifier : (identifier + '@galeribungkarno.my.id'),
+        login: identifier,
+        identifier: identifier,
+        password: password
+      };
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        const tok = data.token || data.accessToken || (data.data && data.data.token);
+        if (!res.ok || !tok) {
+          throw new Error(data.message || 'Username atau kata sandi tidak sesuai.');
+        }
+        localStorage.setItem(MEMBER_TOKEN_KEY, tok);
+        await renderAppState();
+      } catch (err) {
+        if (errBox) {
+          errBox.textContent = err.message;
+          errBox.style.display = 'block';
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Masuk ke Aplikasi Anggota'; }
+      }
+    });
+  }
+
+  async function renderAppState() {
+    const tok = localStorage.getItem(MEMBER_TOKEN_KEY);
+    const authScreen = document.getElementById('authScreen');
+    const mainTabs = document.getElementById('mainTabs');
+    const bottomNav = document.getElementById('bottomNav');
+    const btnLogout = document.getElementById('btnAppLogout');
     const errBox = document.getElementById('loginErr');
-    const btn = document.getElementById('btnSubmitLogin');
-    errBox.style.display = 'none';
-    btn.disabled = true;
-    btn.textContent = 'Memverifikasi...';
 
-    const identifier = document.getElementById('mUser').value.trim();
-    const password = document.getElementById('mPass').value;
-
-    const payload = {
-      username: identifier,
-      email: identifier.includes('@') ? identifier : (identifier + '@galeribungkarno.my.id'),
-      login: identifier,
-      identifier: identifier,
-      password: password
+    const showLogin = (msg) => {
+      if (authScreen) authScreen.style.display = 'block';
+      if (mainTabs) mainTabs.style.display = 'none';
+      if (bottomNav) bottomNav.style.display = 'none';
+      if (btnLogout) btnLogout.style.display = 'none';
+      const g = document.getElementById('greetName');
+      if (g) g.textContent = 'Portal Anggota GBK';
+      if (errBox && msg) {
+        errBox.textContent = msg;
+        errBox.style.display = 'block';
+      }
     };
 
+    if (!tok) {
+      showLogin('');
+      return;
+    }
+
     try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+      const res = await fetch('/api/auth/me', {
+        headers: { Authorization: 'Bearer ' + tok, 'Cache-Control': 'no-cache' }
       });
-      const data = await res.json();
-      const tok = data.token || data.accessToken || (data.data && data.data.token);
-      if (!res.ok || !tok) {
-        const detail = data.errors ? (Array.isArray(data.errors) ? data.errors.map(x => x.msg || x.message || x).join(', ') : JSON.stringify(data.errors)) : '';
-        throw new Error((data.message || 'Gagal masuk.') + (detail ? ' (' + detail + ')' : ''));
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(json.message || ('Sesi tidak valid (HTTP ' + res.status + ')'));
       }
-      localStorage.setItem(MEMBER_TOKEN_KEY, tok);
-      await renderAppState();
+
+      const u = json.user || json.data || json;
+      const fullName = u.full_name || u.name || u.username || 'Anggota GBK';
+      const rawRegNo = u.registration_number || u.reg_number || u.member_code || u.kta_number || '';
+      const regNo = formatCompactRegNo(rawRegNo, u.id);
+      const rObj = u.role;
+      const roleLabel = (rObj && typeof rObj === 'object') ? (rObj.name || rObj.slug) : (u.role_name || rObj || 'Anggota');
+
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setText('greetName', fullName);
+      setText('homeRegNo', regNo);
+      setText('ktaName', fullName.toUpperCase());
+      setText('ktaReg', regNo);
+      setText('ktaRole', roleLabel);
+      setText('profName', fullName);
+      setText('profReg', regNo);
+      setText('profUser', u.username || '-');
+      setText('profEmail', u.email || '-');
+      setText('profRole', roleLabel);
+
+      if (u.photo || u.avatar) {
+        const wrap = document.getElementById('ktaPhotoWrap');
+        if (wrap) wrap.innerHTML = '<img src="' + (u.photo || u.avatar) + '" style="width:100%;height:100%;object-fit:cover;" />';
+      }
+
+      renderQrCodes(rawRegNo || regNo);
+
+      if (errBox) errBox.style.display = 'none';
+      if (authScreen) authScreen.style.display = 'none';
+      if (mainTabs) mainTabs.style.display = 'block';
+      if (bottomNav) bottomNav.style.display = 'grid';
+      if (btnLogout) btnLogout.style.display = 'flex';
     } catch (err) {
-      errBox.textContent = err.message;
-      errBox.style.display = 'block';
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Masuk ke Aplikasi Anggota';
-    }
-  });
-
-    
-);
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error(json.message || ('Sesi tidak valid (HTTP ' + res.status + ')'));
-    }
-
-    const u = json.user || json.data || json;
-    const fullName = u.full_name || u.name || u.username || 'Anggota GBK';
-    const rawRegNo = u.registration_number || u.reg_number || u.member_code || u.kta_number || '';
-    const regNo = typeof formatCompactRegNo === 'function'
-      ? formatCompactRegNo(rawRegNo, u.id)
-      : (rawRegNo || ('GBK-' + String(u.id || 1).padStart(4, '0')));
-    const rObj = u.role;
-    const roleLabel = (rObj && typeof rObj === 'object') ? (rObj.name || rObj.slug) : (u.role_name || rObj || 'Anggota');
-
-    document.getElementById('greetName').textContent = fullName;
-    document.getElementById('homeRegNo').textContent = regNo;
-    document.getElementById('ktaName').textContent = fullName.toUpperCase();
-    document.getElementById('ktaReg').textContent = regNo;
-    document.getElementById('ktaRole').textContent = roleLabel;
-    document.getElementById('profName').textContent = fullName;
-    document.getElementById('profReg').textContent = regNo;
-    document.getElementById('profUser').textContent = u.username || '-';
-    document.getElementById('profEmail').textContent = u.email || '-';
-    document.getElementById('profRole').textContent = roleLabel;
-
-    if (u.photo || u.avatar) {
-      document.getElementById('ktaPhotoWrap').innerHTML = '<img src="' + (u.photo || u.avatar) + '" style="width:100%;height:100%;object-fit:cover;" />';
-    }
-
-    renderQrCodes(rawRegNo || regNo);
-
-    if (errBox) errBox.style.display = 'none';
-    authScreen.style.display = 'none';
-    mainTabs.style.display = 'block';
-    bottomNav.style.display = 'grid';
-    btnLogout.style.display = 'flex';
-  } catch (err) {
-    localStorage.removeItem(MEMBER_TOKEN_KEY);
-    authScreen.style.display = 'block';
-    mainTabs.style.display = 'none';
-    bottomNav.style.display = 'none';
-    btnLogout.style.display = 'none';
-    if (errBox) {
-      errBox.textContent = 'Sesi berakhir atau gagal dimuat: ' + err.message;
-      errBox.style.display = 'block';
+      localStorage.removeItem(MEMBER_TOKEN_KEY);
+      showLogin('Sesi berakhir atau gagal dimuat: ' + err.message);
     }
   }
-}
 
-    renderAppState();
-  </script>
-<!-- GBK_WA_MODAL_START -->
+  renderAppState();
+</script>
+
+  <!-- GBK_WA_MODAL_START -->
 <div id="waPickerModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:999;align-items:flex-end;justify-content:center;">
   <div style="width:100%;max-width:460px;background:#fff;border-top-left-radius:22px;border-top-right-radius:22px;padding:20px 18px 24px;box-shadow:0 -10px 30px rgba(0,0,0,0.2);">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
