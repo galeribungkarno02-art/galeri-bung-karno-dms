@@ -1,51 +1,41 @@
 const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
-const crypto = require('crypto');
 const models = require('../models');
 
-let bcrypt = null;
-try { bcrypt = require('bcryptjs'); } catch (e) {
-  try { bcrypt = require('bcrypt'); } catch (e2) {}
+let bcryptLib = null;
+try { bcryptLib = require('bcryptjs'); } catch (e) {
+  try { bcryptLib = require('bcrypt'); } catch (e2) {}
 }
 
 const JWT_SECRET = process.env.JWT_SECRET || 'e07f56c8386f3ea61bdf2a8a8d41a5bb6077c5da61b3c2cc1cd2d50159b4d3c8';
+const HAS_MODEL_HOOK = false;
 
-function hashPassword(plain) {
-  if (bcrypt) return bcrypt.hashSync(plain, 10);
-  return crypto.createHash('sha256').update(plain).digest('hex');
+function preparePassword(rawPassword) {
+  const plain = String(rawPassword || '').trim();
+  if (HAS_MODEL_HOOK) return plain; // Biarkan Sequelize model hook yang melakukan hashing sekali saja
+  if (bcryptLib) return bcryptLib.hashSync(plain, 10);
+  return plain;
 }
 
-function verifyAdmin(req, res, next) {
+router.use((req, res, next) => {
   const auth = req.headers.authorization || '';
   const token = auth.startsWith('Bearer ') ? auth.slice(7) : null;
-  if (!token) return res.status(401).json({ success: false, message: 'Token autentikasi diperlukan.' });
-  try {
-    const decoded = jwt.verify(token, JWT_SECRET);
-    req.user = decoded;
-    next();
-  } catch (err) {
-    return res.status(401).json({ success: false, message: 'Sesi tidak valid atau kedaluwarsa.' });
-  }
-}
+  if (!token) return res.status(401).json({ success: false, message: 'Token diperlukan.' });
+  try { req.user = jwt.verify(token, JWT_SECRET); next(); }
+  catch (e) { return res.status(401).json({ success: false, message: 'Sesi tidak valid.' }); }
+});
 
-router.use(verifyAdmin);
-
-// GET /api/users - Ambil daftar seluruh akun admin & staf
 router.get('/', async (req, res) => {
   try {
     const include = models.Role ? [{ model: models.Role, as: 'role', required: false }] : [];
-    const users = await models.User.findAll({
-      include,
-      order: [['id', 'ASC']]
-    });
+    const users = await models.User.findAll({ include, order: [['createdAt', 'ASC']] }).catch(() => models.User.findAll());
     const data = users.map(u => {
-      const raw = u.toJSON();
-      delete raw.password;
-      delete raw.password_hash;
-      raw.role_name = raw.role && typeof raw.role === 'object' ? (raw.role.name || raw.role.slug) : (raw.role || 'admin');
-      raw.role_slug = raw.role && typeof raw.role === 'object' ? raw.role.slug : (raw.role || 'admin');
-      return raw;
+      const r = u.toJSON();
+      delete r.password;
+      delete r.password_hash;
+      r.role_name = (r.role && typeof r.role === 'object') ? (r.role.name || r.role.slug) : (r.role || 'admin');
+      return r;
     });
     res.json({ success: true, data });
   } catch (err) {
@@ -53,113 +43,101 @@ router.get('/', async (req, res) => {
   }
 });
 
-// GET /api/users/roles - Ambil daftar peran (roles) jika tersedia
 router.get('/roles', async (req, res) => {
   try {
-    if (!models.Role) {
-      return res.json({
-        success: true,
-        data: [
-          { id: 1, slug: 'super_admin', name: 'Super Admin' },
-          { id: 2, slug: 'admin', name: 'Admin Operasional' },
-          { id: 3, slug: 'staff', name: 'Staf Galeri' }
-        ]
-      });
-    }
-    const roles = await models.Role.findAll({ order: [['id', 'ASC']] });
+    if (!models.Role) return res.json({ success: true, data: [{ id: 'super_admin', slug: 'super_admin', name: 'Super Admin' }, { id: 'admin', slug: 'admin', name: 'Admin' }] });
+    const roles = await models.Role.findAll();
     res.json({ success: true, data: roles });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-// POST /api/users - Tambah akun baru
 router.post('/', async (req, res) => {
   try {
-    const { full_name, name, username, email, password, role_id, role, is_active } = req.body;
-    if (!username || !password) {
-      return res.status(400).json({ success: false, message: 'Username dan kata sandi wajib diisi.' });
-    }
+    const { full_name, username, email, password, role_id, role } = req.body;
+    if (!username || !password) return res.status(400).json({ success: false, message: 'Username dan kata sandi wajib diisi.' });
 
     const attrs = models.User.rawAttributes || {};
     const payload = {};
-    if (attrs.full_name) payload.full_name = full_name || name || username;
-    if (attrs.name) payload.name = name || full_name || username;
+    if (attrs.full_name) payload.full_name = (full_name || username).trim();
+    if (attrs.name) payload.name = (full_name || username).trim();
     if (attrs.username) payload.username = username.trim();
     if (attrs.email) payload.email = (email || (username.trim() + '@galeribungkarno.my.id')).trim();
 
-    const hashed = hashPassword(password);
-    if (attrs.password_hash) payload.password_hash = hashed;
-    else if (attrs.password) payload.password = hashed;
+    const preparedPwd = preparePassword(password);
+    if (attrs.password_hash) payload.password_hash = preparedPwd;
+    if (attrs.password) payload.password = preparedPwd;
 
-    if (attrs.role_id) {
-      if (role_id) {
-        payload.role_id = Number(role_id);
-      } else if (models.Role) {
-        const r = await models.Role.findOne({ where: { slug: role || 'admin' } }) || await models.Role.findOne();
-        if (r) payload.role_id = r.id;
+    if (attrs.role_id && role_id) {
+      // Pastikan role_id valid di tabel Role
+      if (models.Role) {
+        const foundRole = await models.Role.findByPk(role_id).catch(() => null)
+          || await models.Role.findOne({ where: { slug: role || 'admin' } }).catch(() => null);
+        if (foundRole) payload.role_id = foundRole.id;
+      } else {
+        payload.role_id = role_id;
       }
-    } else if (attrs.role) {
-      payload.role = role || 'admin';
     }
-
-    if (attrs.is_active) payload.is_active = is_active !== undefined ? Boolean(is_active) : true;
-    if (attrs.status) payload.status = is_active === false ? 'inactive' : 'active';
+    if (attrs.role) payload.role = role || 'admin';
+    if (attrs.is_active) payload.is_active = true;
+    if (attrs.status) payload.status = 'active';
 
     const created = await models.User.create(payload);
-    res.status(201).json({ success: true, message: 'Akun berhasil ditambahkan.', data: { id: created.id } });
+    res.status(201).json({ success: true, data: { id: created.id } });
   } catch (err) {
     res.status(400).json({ success: false, message: err.message });
   }
 });
 
-// PUT /api/users/:id - Edit profil, role, status, atau ganti kata sandi
 router.put('/:id', async (req, res) => {
   try {
-    const user = await models.User.findByPk(req.params.id);
+    const user = await models.User.findByPk(String(req.params.id));
     if (!user) return res.status(404).json({ success: false, message: 'Akun tidak ditemukan.' });
 
-    const { full_name, name, username, email, password, role_id, role, is_active } = req.body;
+    const { full_name, username, email, password, role_id, role } = req.body;
     const attrs = models.User.rawAttributes || {};
     const updates = {};
 
-    if (attrs.full_name && (full_name || name)) updates.full_name = full_name || name;
-    if (attrs.name && (name || full_name)) updates.name = name || full_name;
+    if (attrs.full_name && full_name) updates.full_name = full_name.trim();
+    if (attrs.name && full_name) updates.name = full_name.trim();
     if (attrs.username && username) updates.username = username.trim();
     if (attrs.email && email) updates.email = email.trim();
 
     if (password && password.trim().length >= 4) {
-      const hashed = hashPassword(password.trim());
-      if (attrs.password_hash) updates.password_hash = hashed;
-      else if (attrs.password) updates.password = hashed;
+      const preparedPwd = preparePassword(password);
+      if (attrs.password_hash) updates.password_hash = preparedPwd;
+      if (attrs.password) updates.password = preparedPwd;
     }
 
-    if (attrs.role_id && role_id) updates.role_id = Number(role_id);
-    else if (attrs.role && role) updates.role = role;
-
-    if (attrs.is_active && is_active !== undefined) updates.is_active = Boolean(is_active);
-    if (attrs.status && is_active !== undefined) updates.status = is_active ? 'active' : 'inactive';
+    if (attrs.role_id && role_id) {
+      if (models.Role) {
+        const foundRole = await models.Role.findByPk(role_id).catch(() => null);
+        if (foundRole) updates.role_id = foundRole.id;
+      } else {
+        updates.role_id = role_id;
+      }
+    }
+    if (attrs.role && role) updates.role = role;
+    if (attrs.is_active) updates.is_active = true;
+    if (attrs.status) updates.status = 'active';
 
     await user.update(updates);
-    res.json({ success: true, message: 'Data akun berhasil diperbarui.' });
+    res.json({ success: true });
   } catch (err) {
     res.status(400).json({ success: false, message: err.message });
   }
 });
 
-// DELETE /api/users/:id - Hapus akun
 router.delete('/:id', async (req, res) => {
   try {
-    const targetId = Number(req.params.id);
-    const currentId = Number(req.user.sub || req.user.id || 0);
-    if (targetId === currentId) {
-      return res.status(400).json({ success: false, message: 'Akun yang sedang digunakan login tidak dapat dihapus.' });
-    }
+    const targetId = String(req.params.id);
+    const currentId = String(req.user.sub || req.user.id || '');
+    if (targetId === currentId) return res.status(400).json({ success: false, message: 'Akun yang sedang login tidak dapat dihapus.' });
     const user = await models.User.findByPk(targetId);
     if (!user) return res.status(404).json({ success: false, message: 'Akun tidak ditemukan.' });
-
     await user.destroy();
-    res.json({ success: true, message: 'Akun berhasil dihapus permanen.' });
+    res.json({ success: true });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

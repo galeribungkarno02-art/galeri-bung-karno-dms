@@ -366,6 +366,7 @@ app.post('/api/portal/register', async (req, res) => {
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Rute REST API Utama
+app.use('/api/system', require('./routes/systemAdminRoutes'));
 app.use('/api/users', require('./routes/userManagementRoutes'));
 app.use('/api/attendance', require('./routes/attendanceRoutes'));
 

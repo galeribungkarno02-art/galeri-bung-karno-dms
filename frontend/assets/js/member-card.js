@@ -32,7 +32,7 @@ async function loadMembersDropdown() {
     const res = await GbkApi.request('/api/members?limit=100');
     const members = res.data || [];
     if (!members.length) {
-      select.innerHTML = '<option value="">Belum ada data anggota (tambahkan di Phase 4)</option>';
+      select.innerHTML = '<option value="">Belum ada anggota terdaftar</option>';
       return;
     }
     select.innerHTML = '<option value="">-- Pilih Anggota --</option>' +
@@ -174,3 +174,239 @@ async function toggleCardStatus(cardId, nextStatus) {
     Swal.fire({ icon: 'error', title: 'Gagal', text: err.message, confirmButtonColor: '#7b1113' });
   }
 }
+
+
+
+
+
+
+;(function setupKtaMultiFormatExport() {
+  function getJwtToken() {
+    const keys = ['gbk_token', 'token', 'accessToken', 'auth_token', 'jwt'];
+    for (const k of keys) {
+      const v = localStorage.getItem(k) || sessionStorage.getItem(k);
+      if (v && v.split('.').length === 3) return v.replace(/^"|"$/g, '');
+    }
+    for (let i = 0; i < localStorage.length; i++) {
+      const val = localStorage.getItem(localStorage.key(i)) || '';
+      if (val.startsWith('eyJ') && val.split('.').length === 3) return val.replace(/^"|"$/g, '');
+    }
+    return '';
+  }
+
+  async function hydrateMemberDropdown() {
+    const selectEl = document.querySelector('#memberSelect, #selectMember, select[id*="member" i], select');
+    if (!selectEl) return;
+    const firstText = selectEl.options[0] ? selectEl.options[0].textContent : '';
+    if (selectEl.options.length <= 1 || /Phase 4|Memuat/i.test(firstText)) {
+      try {
+        const res = await fetch('/api/members', {
+          headers: { 'Authorization': 'Bearer ' + getJwtToken() }
+        });
+        const json = await res.json();
+        const list = Array.isArray(json) ? json : (json.data || json.members || []);
+        if (list.length > 0) {
+          selectEl.innerHTML = '<option value="">-- Pilih Anggota Terdaftar (' + list.length + ' Anggota) --</option>' +
+            list.map(m => {
+              const reg = m.registration_number || m.reg_number || m.no_registrasi || ('ID-' + m.id);
+              const nama = m.full_name || m.name || m.nama_lengkap || 'Tanpa Nama';
+              return '<option value="' + m.id + '">' + reg + ' — ' + nama + '</option>';
+            }).join('');
+        } else {
+          selectEl.innerHTML = '<option value="">Belum ada anggota terdaftar (silakan tambah di Menu 3)</option>';
+        }
+      } catch (e) {}
+    }
+  }
+
+  function findCardFaces() {
+    const stage = document.getElementById('ktaPrintArea') ||
+      Array.from(document.querySelectorAll('div')).find(el =>
+        (el.textContent || '').includes('KARTU TANDA ANGGOTA RESMI') &&
+        (el.textContent || '').includes('VERIFIKASI KEASLIAN KARTU ANGGOTA')
+      );
+    if (!stage) return { stage: null, front: null, back: null };
+    stage.classList.add('gbk-kta-stage');
+    if (!stage.id) stage.id = 'ktaPrintArea';
+
+    const allDivs = Array.from(stage.querySelectorAll('div'));
+    const frontCandidates = allDivs.filter(d =>
+      (d.textContent || '').includes('KARTU TANDA ANGGOTA RESMI') &&
+      !(d.textContent || '').includes('VERIFIKASI KEASLIAN KARTU ANGGOTA')
+    );
+    const front = frontCandidates.sort((a, b) => b.getBoundingClientRect().width - a.getBoundingClientRect().width)[0] || null;
+
+    const backCandidates = allDivs.filter(d =>
+      (d.textContent || '').includes('VERIFIKASI KEASLIAN KARTU ANGGOTA') &&
+      !(d.textContent || '').includes('KARTU TANDA ANGGOTA RESMI')
+    );
+    const back = backCandidates.sort((a, b) => b.getBoundingClientRect().width - a.getBoundingClientRect().width)[0] || null;
+
+    return { stage, front, back };
+  }
+
+  function getRegCode(frontCard, fallbackCard) {
+    const src = frontCard || fallbackCard;
+    const node = Array.from(src.querySelectorAll('*')).find(n =>
+      n.children.length === 0 && /^GBK-d+-d+/.test((n.textContent || '').trim())
+    );
+    return node ? node.textContent.trim() : 'GBK-2026-0000';
+  }
+
+  function prepareCleanClone(targetCard) {
+    const rect = targetCard.getBoundingClientRect();
+    const clone = targetCard.cloneNode(true);
+    clone.style.margin = '0';
+    clone.style.boxShadow = 'none';
+    clone.style.borderRadius = '0';
+    clone.style.width = rect.width + 'px';
+    clone.style.height = rect.height + 'px';
+
+    const holder = document.createElement('div');
+    holder.style.position = 'fixed';
+    holder.style.left = '-9999px';
+    holder.style.top = '0';
+    holder.style.background = '#ffffff';
+    holder.appendChild(clone);
+    document.body.appendChild(holder);
+    return { clone, holder };
+  }
+
+  async function exportKtaAsset(side, format) {
+    const { front, back } = findCardFaces();
+    const targetCard = side === 'front' ? front : back;
+    if (!targetCard) {
+      alert('Elemen pratinjau kartu ' + (side === 'front' ? 'depan' : 'belakang') + ' tidak ditemukan.');
+      return;
+    }
+
+    const regCode = getRegCode(front, targetCard);
+    const sideLabel = side === 'front' ? 'Depan' : 'Belakang';
+    const baseName = 'KTA_' + sideLabel + '_' + regCode + '_85.6x54mm';
+    const { clone, holder } = prepareCleanClone(targetCard);
+
+    try {
+      if (format === 'pdf') {
+        if (typeof html2pdf === 'undefined') {
+          window.print();
+          return;
+        }
+        await html2pdf().set({
+          margin: 0,
+          filename: baseName + '.pdf',
+          image: { type: 'jpeg', quality: 0.99 },
+          html2canvas: { scale: 4, useCORS: true, backgroundColor: '#ffffff' },
+          jsPDF: { unit: 'mm', format: [85.6, 54.0], orientation: 'landscape' }
+        }).from(clone).save();
+        return;
+      }
+
+      // Ekspor PNG / JPG ukuran siap cetak ISO ID-1 (1011 x 638 px = 85.6mm x 54mm @ 300 DPI)
+      if (typeof html2canvas === 'undefined') {
+        alert('Library html2canvas belum termuat. Silakan muat ulang halaman (Ctrl+Shift+R).');
+        return;
+      }
+
+      const renderedCanvas = await html2canvas(clone, {
+        scale: 4,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        logging: false
+      });
+
+      // Skala presisi ke kanvas 300 DPI standar ID card (1011 x 638 px)
+      const printCanvas = document.createElement('canvas');
+      printCanvas.width = 1011;
+      printCanvas.height = 638;
+      const ctx = printCanvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 1011, 638);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(renderedCanvas, 0, 0, 1011, 638);
+
+      const mime = format === 'png' ? 'image/png' : 'image/jpeg';
+      const ext = format === 'png' ? '.png' : '.jpg';
+      const dataUrl = printCanvas.toDataURL(mime, 0.98);
+
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = baseName + ext;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } finally {
+      holder.remove();
+    }
+  }
+
+  function buildExportToolbar() {
+    document.querySelectorAll('.card, .panel, [class*="card"]').forEach(el => {
+      const txt = el.textContent || '';
+      if (txt.includes('Terbitkan / Buat KTA Baru') || txt.includes('Pratinjau KTA Bolak-Balik')) {
+        el.classList.add('gbk-kta-panel');
+      }
+    });
+
+    findCardFaces();
+
+    const printBtn = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes('Cetak Kartu'));
+    if (printBtn) {
+      printBtn.classList.add('btn-print-kta');
+      printBtn.removeAttribute('disabled');
+      if (!printBtn.dataset.boundPrint) {
+        printBtn.dataset.boundPrint = '1';
+        printBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          window.print();
+        });
+      }
+    }
+
+    // Cari kontainer header panel kanan tempat tombol Cetak Kartu / Unduh PDF berada
+    const anchorBtn = printBtn || Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes('Unduh PDF'));
+    if (!anchorBtn || !anchorBtn.parentElement) return;
+
+    const headerActionArea = anchorBtn.parentElement;
+    // Hapus tombol Unduh PDF lama jika masih ada
+    Array.from(headerActionArea.querySelectorAll('button')).forEach(b => {
+      if (/Unduh PDF/i.test(b.textContent || '') && !b.classList.contains('gbk-btn-exp')) {
+        b.remove();
+      }
+    });
+
+    if (headerActionArea.parentElement && !headerActionArea.parentElement.querySelector('.gbk-export-toolbar')) {
+      const toolbar = document.createElement('div');
+      toolbar.className = 'gbk-export-toolbar';
+
+      const buttons = [
+        { cls: 'btn-pdf-front', text: 'PDF Depan', side: 'front', fmt: 'pdf' },
+        { cls: 'btn-pdf-back', text: 'PDF Belakang', side: 'back', fmt: 'pdf' },
+        { cls: 'btn-png-front', text: 'PNG Depan (300 DPI)', side: 'front', fmt: 'png' },
+        { cls: 'btn-png-back', text: 'PNG Belakang (300 DPI)', side: 'back', fmt: 'png' },
+        { cls: 'btn-jpg-front', text: 'JPG Depan (Siap Cetak)', side: 'front', fmt: 'jpg' },
+        { cls: 'btn-jpg-back', text: 'JPG Belakang (Siap Cetak)', side: 'back', fmt: 'jpg' }
+      ];
+
+      buttons.forEach(cfg => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'gbk-btn-exp ' + cfg.cls;
+        btn.textContent = cfg.text;
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          exportKtaAsset(cfg.side, cfg.fmt);
+        });
+        toolbar.appendChild(btn);
+      });
+
+      headerActionArea.parentElement.insertAdjacentElement('afterend', toolbar);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    buildExportToolbar();
+    hydrateMemberDropdown();
+  });
+  setTimeout(buildExportToolbar, 250);
+})();

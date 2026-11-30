@@ -134,7 +134,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ${linkDoc(b.npwp, 'NPWP')}
                 ${linkDoc(b.buku_rekening, 'Rekening')}
               </td>
-              <td style="padding:10px;">${statusBadge}</td>
+              <td style="padding:10px;"></td>
               <td style="padding:10px;">${actionBtn}</td>
             </tr>
           `;
