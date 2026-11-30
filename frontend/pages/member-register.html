@@ -176,6 +176,20 @@
     gap: 12px;
   }
 </style>
+
+  <script id="GBK_REG_TOKEN_SYNC">
+  (function() {
+    try {
+      var portalTok = localStorage.getItem('gbk_member_portal_token');
+      if (portalTok) {
+        ['token', 'gbk_token', 'auth_token', 'accessToken'].forEach(function(k) {
+          if (!localStorage.getItem(k)) localStorage.setItem(k, portalTok);
+        });
+      }
+    } catch (e) {}
+  })();
+  </script>
+  
 </head>
 <body>
   <div class="sidebar-backdrop" id="gbkSidebarBackdrop"></div>

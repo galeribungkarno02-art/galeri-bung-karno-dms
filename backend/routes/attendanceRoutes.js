@@ -55,7 +55,7 @@ function extractRegCode(raw) {
 router.get('/', optionalAuth, async (req, res) => {
   try {
     const today = getTodayStr();
-    const allLogs = await AttendanceModel.findAll({ order: [['check_in', 'DESC']], limit: 500 });
+    const allLogs = await AttendanceModel.findAll({ order: [['created_at', 'DESC']], limit: 500 });
     const todayLogs = allLogs.filter(r => r.attendance_date === today);
 
     const activeCount = todayLogs.filter(r => !r.check_out).length;
@@ -113,7 +113,7 @@ router.post('/scan', optionalAuth, async (req, res) => {
     // Cek apakah anggota sudah Check-In hari ini dan belum Check-Out
     const openSession = await AttendanceModel.findOne({
       where: { registration_number: regNumber, attendance_date: today, check_out: null },
-      order: [['check_in', 'DESC']]
+      order: [['created_at', 'DESC']]
     });
 
     if (openSession) {

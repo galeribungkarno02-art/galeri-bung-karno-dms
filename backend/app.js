@@ -371,6 +371,7 @@ app.use('/api/system', require('./routes/systemAdminRoutes'));
 app.use('/api/users', require('./routes/userManagementRoutes'));
 app.use('/api/dashboard', require('./routes/dashboardRoutes'));
 app.use('/api/settings', require('./routes/settingsRoutes'));
+/* GBK_ATTENDANCE_SAFE */
 app.use('/api/attendance', require('./routes/attendanceRoutes'));
 
 app.get('/api/reports/monthly', async (req, res) => {
