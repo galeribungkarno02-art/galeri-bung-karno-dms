@@ -77,7 +77,7 @@
       border: 1px solid rgba(254, 240, 138, 0.3); font-size: 11px; color: #fef9c3; font-weight: 600;
     }
 
-    .screen-body { flex: 1; padding: 16px 16px 92px; margin-top: -12px; }
+    .screen-body { flex: 1; padding: 16px 16px 92px; margin-top: -12px; position: relative; z-index: 2; }
     .tab-pane { display: none; animation: fadeTab 0.22s ease; }
     .tab-pane.active { display: block !important; }
     @keyframes fadeTab {
@@ -606,7 +606,31 @@
       if (logoutBtn) {
         logoutBtn.addEventListener('click', function () {
           localStorage.removeItem(MEMBER_TOKEN_KEY);
-          renderAppState();
+          
+  document.addEventListener('click', function (e) {
+    var tile = e.target.closest('.menu-tile');
+    if (tile) {
+      var oc = tile.getAttribute('onclick') || '';
+      var m = oc.match(/switchTab(['"]([a-zA-Z0-9_-]+)['"])/);
+      if (m && typeof window.switchTab === 'function') {
+        e.preventDefault();
+        window.switchTab(m[1]);
+        return;
+      }
+      if (oc.indexOf('openWaModal') !== -1 && typeof window.openWaModal === 'function') {
+        e.preventDefault();
+        window.openWaModal();
+        return;
+      }
+    }
+    var nav = e.target.closest('.nav-item[data-tab]');
+    if (nav && typeof window.switchTab === 'function') {
+      e.preventDefault();
+      window.switchTab(nav.getAttribute('data-tab'));
+    }
+  }, true);
+
+      renderAppState();
         });
       }
 
