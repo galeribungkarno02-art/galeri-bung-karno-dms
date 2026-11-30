@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soekarno Centre &amp; Galeri Bung Karno — Portal Resmi</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; }
+    .hero {
+      background: radial-gradient(circle at top right, #991b1b 0%, #450a0a 55%, #0f172a 100%);
+      border-bottom: 3px solid #d4af37;
+      padding: 56px 20px;
+      text-align: center;
+    }
+    .emblem {
+      width: 72px; height: 72px; margin: 0 auto 16px; border-radius: 50%;
+      background: linear-gradient(135deg, #fef08a, #eab308, #b45309);
+      color: #450a0a; font-weight: 900; font-size: 24px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    h1 { margin: 0 0 10px; font-size: 30px; letter-spacing: 0.03em; color: #fef08a; }
+    .lead { max-width: 720px; margin: 0 auto 28px; color: #e2e8f0; font-size: 15.5px; line-height: 1.6; }
+    .cta-group { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .btn-gold {
+      background: linear-gradient(135deg, #facc15, #ca8a04); color: #1c1917;
+      padding: 12px 22px; border-radius: 10px; font-weight: 800; text-decoration: none; font-size: 14px;
+    }
+    .btn-outline {
+      background: rgba(255,255,255,0.08); color: #fef08a; border: 1.5px solid #d4af37;
+      padding: 12px 22px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 14px;
+    }
+    .section { max-width: 1080px; margin: 36px auto; padding: 0 20px; }
+    .pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+    .pillar-card {
+      background: #1e293b; border: 1px solid #334155; border-top: 3px solid #d4af37;
+      border-radius: 12px; padding: 18px;
+    }
+    .pillar-card h3 { margin: 0 0 8px; color: #facc15; font-size: 15.5px; }
+    .pillar-card p { margin: 0; color: #cbd5e1; font-size: 13.5px; line-height: 1.5; }
+    footer {
+      margin-top: 48px; padding: 22px 20px; text-align: center;
+      border-top: 1px solid #1e293b; color: #94a3b8; font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <div class="emblem">GBK</div>
+    <h1>SOEKARNO CENTRE &amp; GALERI BUNG KARNO</h1>
+    <p class="lead">Portal Resmi Digital Management System, Arsip Kebangsaan, Keanggotaan, dan Verifikasi Kartu Tanda Anggota (KTA) Terpadu.</p>
+    <div class="cta-group">
+      <a href="/pages/login.html" class="btn-gold"><i class="fa-solid fa-right-to-bracket"></i> Masuk Panel Sistem (GBK-DMS)</a>
+      <a href="/pages/verify.html" class="btn-outline"><i class="fa-solid fa-qrcode"></i> Verifikasi Keaslian KTA</a>
+      <a href="/pages/member-portal.html" class="btn-outline"><i class="fa-solid fa-user-check"></i> Portal Anggota</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="pillars">
+      <div class="pillar-card">
+        <h3><i class="fa-solid fa-landmark"></i> Rumahku Istanaku</h3>
+        <p>Pusat koordinasi kebangsaan, edukasi sejarah perjuangan bangsa, dan ruang dialog kemasyarakatan.</p>
+      </div>
+      <div class="pillar-card">
+        <h3><i class="fa-solid fa-building-columns"></i> Museum &amp; Galeri Bung Karno</h3>
+        <p>Pelestarian dokumen, arsip foto bersejarah, dan literasi warisan pemikiran Bung Karno.</p>
+      </div>
+      <div class="pillar-card">
+        <h3><i class="fa-solid fa-id-card"></i> Keanggotaan &amp; KTA Digital</h3>
+        <p>Pendataan anggota terintegrasi dengan penerbitan Kartu Tanda Anggota berstandar QR verifikasi publik.</p>
+      </div>
+      <div class="pillar-card">
+        <h3><i class="fa-solid fa-map-location-dot"></i> Lokasi Sekretariat</h3>
+        <p>Jl. Nusantara Raya, RT.020/RW.006, Desa Bumi Jawa, Kec. Batanghari Nuban, Kab. Lampung Timur, Lampung 34372.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    &copy; 2026 Soekarno Centre &amp; Galeri Bung Karno &bull; Sistem Manajemen Digital Terpadu (galeribungkarno.my.id)
+  </footer>
+</body>
+</html>

@@ -1,2 +1,143 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/portal-anggota"><script>location.replace('/portal-anggota');</script></head><body>Mengalihkan ke <a href="/portal-anggota">/portal-anggota</a>...  <script src="/assets/js/layout.js?v=1796047877728"></script>
-</body></html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Anggota - Galeri Bung Karno</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; }
+    .topbar {
+      background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%);
+      border-bottom: 3px solid #d4af37;
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, #facc15, #b45309);
+      color: #450a0a; font-weight: 900; display: flex; align-items: center; justify-content: center;
+    }
+    .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-top {
+      background: rgba(255,255,255,0.14); color: #fef08a; border: 1px solid rgba(254,240,138,0.5);
+      padding: 8px 14px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .container { max-width: 1120px; margin: 24px auto; padding: 0 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .card {
+      background: #fff; border-radius: 14px; padding: 20px;
+      border: 1px solid #e2e8f0; box-shadow: 0 4px 14px rgba(15,23,42,0.05);
+    }
+    .card h3 { margin: 0 0 12px; font-size: 16px; color: #7f1d1d; display: flex; align-items: center; gap: 8px; }
+    .info-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 13.5px; }
+    .info-row span:first-child { color: #64748b; }
+    .info-row strong { color: #0f172a; text-align: right; }
+    .badge-active { background: #dcfce7; color: #166534; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+    .quick-card {
+      display: flex; align-items: center; gap: 14px; padding: 16px;
+      border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc;
+      text-decoration: none; color: #0f172a; margin-bottom: 10px; transition: all 0.15s ease;
+    }
+    .quick-card:hover { border-color: #991b1b; background: #fef2f2; }
+    .quick-icon {
+      width: 42px; height: 42px; border-radius: 10px; background: #7f1d1d; color: #fef08a;
+      display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">GBK</div>
+      <div>
+        <div style="font-weight:800;font-size:16px;">PORTAL ANGGOTA GALERI BUNG KARNO</div>
+        <div style="font-size:12px;color:#fde68a;">Soekarno Centre &bull; Layanan Mandiri Keanggotaan</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <a href="/pages/dashboard.html" class="btn-top"><i class="fa-solid fa-gauge"></i> Dashboard Admin</a>
+      <a href="/index.html" class="btn-top"><i class="fa-solid fa-globe"></i> Beranda Publik</a>
+      <button id="btnLogoutPortal" type="button" class="btn-top"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <div class="card">
+        <h3><i class="fa-solid fa-id-badge"></i> Identitas Akun &amp; Keanggotaan</h3>
+        <div class="info-row"><span>Nama Lengkap</span><strong id="pName">Memuat data...</strong></div>
+        <div class="info-row"><span>Nomor Registrasi / KTA</span><strong id="pRegNo">-</strong></div>
+        <div class="info-row"><span>Peran / Jabatan</span><strong id="pRole">-</strong></div>
+        <div class="info-row"><span>Email / Kontak</span><strong id="pContact">-</strong></div>
+        <div class="info-row"><span>Status Keanggotaan</span><span class="badge-active" id="pStatus">AKTIF</span></div>
+      </div>
+
+      <div class="card">
+        <h3><i class="fa-solid fa-compass"></i> Layanan Mandiri &amp; Verifikasi</h3>
+        <a href="/pages/member-card.html" class="quick-card">
+          <div class="quick-icon"><i class="fa-solid fa-address-card"></i></div>
+          <div>
+            <div style="font-weight:700;font-size:14px;">Kartu Tanda Anggota Digital (KTA)</div>
+            <div style="font-size:12.5px;color:#64748b;">Lihat pratinjau KTA &amp; unduh PDF / PNG 300 DPI</div>
+          </div>
+        </a>
+        <a href="/pages/verify.html" class="quick-card">
+          <div class="quick-icon"><i class="fa-solid fa-qrcode"></i></div>
+          <div>
+            <div style="font-weight:700;font-size:14px;">Verifikasi Keaslian QR KTA</div>
+            <div style="font-size:12.5px;color:#64748b;">Cek validitas nomor registrasi &amp; token QR anggota</div>
+          </div>
+        </a>
+        <a href="/pages/admin-attendance.html" class="quick-card">
+          <div class="quick-icon"><i class="fa-solid fa-clock"></i></div>
+          <div>
+            <div style="font-weight:700;font-size:14px;">Pos Absensi &amp; Kehadiran</div>
+            <div style="font-size:12.5px;color:#64748b;">Catat kehadiran kegiatan di Galeri Bung Karno</div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (async function initPortal() {
+      const keys = ['gbk_token', 'token', 'accessToken', 'auth_token', 'jwt'];
+      let tok = '';
+      for (const k of keys) {
+        const v = localStorage.getItem(k) || sessionStorage.getItem(k);
+        if (v && v.split('.').length === 3) { tok = v.replace(/^"|"$/g, ''); break; }
+      }
+      if (!tok) {
+        window.location.href = '/pages/login.html';
+        return;
+      }
+
+      document.getElementById('btnLogoutPortal').addEventListener('click', () => {
+        keys.forEach(k => { localStorage.removeItem(k); sessionStorage.removeItem(k); });
+        window.location.href = '/pages/login.html';
+      });
+
+      try {
+        const res = await fetch('/api/auth/me', { headers: { Authorization: 'Bearer ' + tok } });
+        const json = await res.json();
+        const u = json.user || json.data || json;
+        if (u) {
+          document.getElementById('pName').textContent = u.full_name || u.name || u.username || 'Anggota GBK';
+          document.getElementById('pRegNo').textContent = u.registration_number || u.reg_number || ('GBK-2026-' + String(u.id || 1).padStart(4, '0'));
+          const rObj = u.role;
+          document.getElementById('pRole').textContent = (rObj && typeof rObj === 'object') ? (rObj.name || rObj.slug) : (u.role_name || rObj || 'Anggota');
+          document.getElementById('pContact').textContent = u.email || u.phone || '-';
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
