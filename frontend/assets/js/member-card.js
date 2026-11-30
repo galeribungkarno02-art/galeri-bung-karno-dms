@@ -248,7 +248,7 @@ async function toggleCardStatus(cardId, nextStatus) {
   function getRegCode(frontCard, fallbackCard) {
     const src = frontCard || fallbackCard;
     const node = Array.from(src.querySelectorAll('*')).find(n =>
-      n.children.length === 0 && /^GBK-d+-d+/.test((n.textContent || '').trim())
+      n.children.length === 0 && /^GBK-\d+-\d+/.test((n.textContent || '').trim())
     );
     return node ? node.textContent.trim() : 'GBK-2026-0000';
   }
@@ -410,3 +410,5 @@ async function toggleCardStatus(cardId, nextStatus) {
   });
   setTimeout(buildExportToolbar, 250);
 })();
+
+

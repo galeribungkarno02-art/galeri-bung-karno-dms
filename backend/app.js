@@ -368,6 +368,8 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 // Rute REST API Utama
 app.use('/api/system', require('./routes/systemAdminRoutes'));
 app.use('/api/users', require('./routes/userManagementRoutes'));
+app.use('/api/dashboard', require('./routes/dashboardRoutes'));
+app.use('/api/settings', require('./routes/settingsRoutes'));
 app.use('/api/attendance', require('./routes/attendanceRoutes'));
 
 app.get('/api/reports/monthly', async (req, res) => {

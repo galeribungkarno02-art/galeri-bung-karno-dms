@@ -771,3 +771,122 @@ async function initGbkLayout(activeMenuId, pageTitle, breadcrumbItems = []) {
   else bindAttendanceMenu();
   setTimeout(bindAttendanceMenu, 200);
 })();
+
+
+;(function bindSettingsSidebarTabs() {
+  function syncSettingsLinks() {
+    const sidebar = document.querySelector('aside, .sidebar, #sidebar, nav');
+    if (!sidebar) return;
+    const isSettings = window.location.pathname.endsWith('/settings.html');
+    const tabNow = new URLSearchParams(window.location.search).get('tab') || 'general';
+
+    sidebar.querySelectorAll('a, li, .nav-item, .menu-item').forEach(el => {
+      if (el.querySelectorAll('a, li').length > 1) return;
+      const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      const a = el.tagName === 'A' ? el : el.querySelector('a');
+      let targetUrl = null;
+      let matchActive = false;
+
+      if (txt === 'Pengaturan') {
+        targetUrl = '/pages/settings.html?tab=general';
+        matchActive = isSettings && tabNow === 'general';
+      } else if (txt === 'Backup Database') {
+        targetUrl = '/pages/settings.html?tab=backup';
+        matchActive = isSettings && tabNow === 'backup';
+      } else if (txt === 'Audit Log') {
+        targetUrl = '/pages/settings.html?tab=audit';
+        matchActive = isSettings && tabNow === 'audit';
+      }
+
+      if (targetUrl) {
+        if (a) a.setAttribute('href', targetUrl);
+        if (!el.dataset.sysTabBound) {
+          el.dataset.sysTabBound = '1';
+          el.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            window.location.href = targetUrl;
+          }, true);
+        }
+        if (isSettings) {
+          el.classList.toggle('active', matchActive);
+          if (a) a.classList.toggle('active', matchActive);
+        }
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncSettingsLinks);
+  else syncSettingsLinks();
+  setTimeout(syncSettingsLinks, 200);
+})();
+
+
+;(function globalProfileAndSidebarGuard() {
+  function readJwtToken() {
+    const keys = ['gbk_token', 'token', 'accessToken', 'auth_token', 'jwt'];
+    for (const k of keys) {
+      const v = localStorage.getItem(k) || sessionStorage.getItem(k);
+      if (v && v.split('.').length === 3) return v.replace(/^"|"$/g, '');
+    }
+    for (let i = 0; i < localStorage.length; i++) {
+      const val = localStorage.getItem(localStorage.key(i)) || '';
+      if (val.startsWith('eyJ') && val.split('.').length === 3) return val.replace(/^"|"$/g, '');
+    }
+    return '';
+  }
+
+  function decodeJwtPayload(token) {
+    try {
+      const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(decodeURIComponent(escape(atob(base64))));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function applyProfileText(nameText, roleText) {
+    document.querySelectorAll('*').forEach(el => {
+      if (el.children.length === 0) {
+        const t = (el.textContent || '').trim();
+        if (t === 'Memuat...' && nameText) el.textContent = nameText;
+        if (t === 'ROLE' && roleText) el.textContent = String(roleText).toUpperCase();
+      }
+    });
+  }
+
+  async function hydrateGlobalTopProfile() {
+    const token = readJwtToken();
+    if (!token) return;
+
+    // 1. Isi instan dari payload JWT agar tidak berkedip "Memuat... / ROLE"
+    const claims = decodeJwtPayload(token);
+    if (claims) {
+      const instantName = claims.full_name || claims.name || claims.username || claims.email;
+      const instantRole = claims.role_name || claims.role || 'ADMIN';
+      applyProfileText(instantName, instantRole);
+    }
+
+    // 2. Sinkronkan data terbaru dari /api/auth/me
+    try {
+      const res = await fetch('/api/auth/me', {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      const json = await res.json();
+      const u = json.user || json.data || json;
+      if (!u) return;
+      const finalName = u.full_name || u.name || u.username || 'Administrator';
+      const roleObj = u.role;
+      const finalRole = (roleObj && typeof roleObj === 'object')
+        ? (roleObj.name || roleObj.slug)
+        : (u.role_name || roleObj || 'ADMIN');
+      applyProfileText(finalName, finalRole);
+    } catch (e) {}
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', hydrateGlobalTopProfile);
+  } else {
+    hydrateGlobalTopProfile();
+  }
+  setTimeout(hydrateGlobalTopProfile, 250);
+})();
