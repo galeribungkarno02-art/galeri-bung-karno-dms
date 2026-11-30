@@ -993,5 +993,81 @@ window.addEventListener('click', function(e) {
 })();
 </script>
 
+
+<script id="GBK_PANE_SWITCHER">
+(function () {
+  function gbkOpenPane(tabName) {
+    var auth = document.getElementById('authScreen');
+    var main = document.getElementById('mainTabs');
+    if (auth) auth.style.setProperty('display', 'none', 'important');
+    if (main) main.style.setProperty('display', 'block', 'important');
+
+    var panes = document.querySelectorAll('.tab-pane');
+    for (var i = 0; i < panes.length; i++) {
+      panes[i].classList.remove('active');
+      panes[i].style.setProperty('display', 'none', 'important');
+    }
+
+    var chosen = document.getElementById('tab-' + tabName);
+    if (chosen) {
+      chosen.classList.add('active');
+      chosen.style.setProperty('display', 'block', 'important');
+    }
+
+    var navs = document.querySelectorAll('.nav-item');
+    for (var j = 0; j < navs.length; j++) {
+      navs[j].classList.toggle('active', navs[j].getAttribute('data-tab') === tabName);
+    }
+
+    if ((tabName === 'kta' || tabName === 'absensi') && typeof window.renderQrCodes === 'function') {
+      try { window.renderQrCodes(window.__gbkCurrentRegCode || 'GBK-2026-0001'); } catch (e) {}
+    }
+    window.scrollTo(0, 0);
+  }
+
+  window.switchTab = gbkOpenPane;
+
+  document.addEventListener('click', function (ev) {
+    var trigger = ev.target && ev.target.closest ? ev.target.closest('button, a, .menu-tile, .nav-item') : null;
+    if (!trigger) return;
+
+    var tabAttr = trigger.getAttribute('data-tab');
+    var onclickAttr = trigger.getAttribute('onclick') || '';
+    var label = (trigger.innerText || trigger.textContent || '').toLowerCase();
+
+    if (tabAttr) {
+      ev.preventDefault();
+      gbkOpenPane(tabAttr);
+      return;
+    }
+    if (onclickAttr.indexOf("'kta'") !== -1 || label.indexOf('kta digital') !== -1) {
+      ev.preventDefault();
+      gbkOpenPane('kta');
+      return;
+    }
+    if (onclickAttr.indexOf("'absensi'") !== -1 || label.indexOf('qr absensi') !== -1) {
+      ev.preventDefault();
+      gbkOpenPane('absensi');
+      return;
+    }
+    if (onclickAttr.indexOf("'profil'") !== -1 || label.indexOf('profil saya') !== -1) {
+      ev.preventDefault();
+      gbkOpenPane('profil');
+      return;
+    }
+    if (onclickAttr.indexOf("'home'") !== -1 || label.indexOf('beranda') !== -1) {
+      ev.preventDefault();
+      gbkOpenPane('home');
+      return;
+    }
+    if (label.indexOf('sekretariat') !== -1) {
+      ev.preventDefault();
+      var modal = document.getElementById('waPickerModal');
+      if (modal) modal.style.display = 'flex';
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>
