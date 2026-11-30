@@ -11,3 +11,7 @@ storage/backups/*
 *.log
 .DS_Store
 Thumbs.db
+
+cloudflared.exe
+*.exe
+
