@@ -15,3 +15,6 @@ Thumbs.db
 cloudflared.exe
 *.exe
 
+
+backups/
+*.sql
