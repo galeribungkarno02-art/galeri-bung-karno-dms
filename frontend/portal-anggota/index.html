@@ -127,16 +127,18 @@
     /* Kartu Statistik & Menu Cepat */
     .stat-strip {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
       gap: 10px;
       margin-bottom: 14px;
     }
     .stat-pill {
       background: var(--card);
       border-radius: 16px;
-      padding: 13px 14px;
+      padding: 13px 12px;
       border: 1px solid #e2e8f0;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      min-width: 0;
+      overflow: hidden;
     }
     .stat-pill span { font-size: 11.5px; color: var(--muted); display: block; }
     .stat-pill strong { font-size: 16px; color: var(--crimson); display: block; margin-top: 3px; }
@@ -322,7 +324,7 @@
             </div>
             <div class="stat-pill">
               <span>Nomor KTA</span>
-              <strong id="homeRegNo" style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">-</strong>
+              <strong id="homeRegNo" style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0.01em;">-</strong>
             </div>
           </div>
 
@@ -336,7 +338,7 @@
           <span>QR Absensi</span>
         </button>
         <a class="menu-tile" href="/pages/verify.html">
-          <div class="m-ico"><i class="fa-solid fa-shield-check"></i></div>
+          <div class="m-ico"><i class="fa-solid fa-user-shield"></i></div>
           <span>Verifikasi</span>
         </a>
         <a class="menu-tile" href="/pages/member-register.html">
@@ -554,32 +556,20 @@
 function formatCompactRegNo(raw, fallbackId) {
   const val = String(raw || '').trim();
   if (!val) {
-    return 'GBK-2026-' + String(fallbackId || 1).padStart(4, '0');
+    return 'GBK-' + String(fallbackId || 1).padStart(4, '0');
   }
-  // Jika mengandung UUID panjang (contoh: GBK-2026-fbf74850-2f1d-...), ringkas bagian akhirnya menjadi 6 karakter kapital
-  const uuidMatch = val.match(/^(.*?-)([0-9a-f]{8})-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-([0-9a-f]{12})$/i);
-  if (uuidMatch) {
-    const prefix = uuidMatch[1].replace(/2026-$/, '');
-    return (prefix || 'GBK-') + uuidMatch[2].slice(0, 6).toUpperCase();
+  // Ambil bagian segmen hex/uuid jika ada (contoh: GBK-2026-fbf74850-...)
+  const hexMatch = val.match(/([0-9a-f]{6,8})-[0-9a-f]{4}-/i);
+  if (hexMatch) {
+    const prefixMatch = val.match(/^(GBK(?:-2026)?-)/i);
+    const prefix = prefixMatch ? prefixMatch[1].toUpperCase() : 'GBK-';
+    return prefix + hexMatch[1].slice(0, 6).toUpperCase();
   }
-  if (val.length > 20) {
-    return val.slice(0, 11) + '…' + val.slice(-5);
+  if (val.length > 16) {
+    return val.slice(0, 8) + '…' + val.slice(-4);
   }
   return val;
 }
-
-    function renderQrCodes(regCode) {
-      const verifyUrl = window.location.origin + '/pages/verify.html?reg=' + encodeURIComponent(regCode);
-      const frontBox = document.getElementById('ktaQrFront');
-      const bigBox = document.getElementById('bigQrContainer');
-      frontBox.innerHTML = '';
-      bigBox.innerHTML = '';
-      if (window.QRCode) {
-        new QRCode(frontBox, { text: verifyUrl, width: 54, height: 54, correctLevel: QRCode.CorrectLevel.M });
-        new QRCode(bigBox, { text: regCode, width: 190, height: 190, correctLevel: QRCode.CorrectLevel.H });
-      }
-      document.getElementById('bigQrText').textContent = regCode;
-    }
 
     async function renderAppState() {
       const tok = localStorage.getItem(MEMBER_TOKEN_KEY);
