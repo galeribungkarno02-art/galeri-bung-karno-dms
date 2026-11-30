@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#7f1d1d" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Portal Anggota — Galeri Bung Karno</title>
   <link rel="manifest" href="/portal-anggota/manifest.json" />
@@ -773,5 +773,73 @@
       renderAppState();
     })();
   </script>
+
+<script id="GBK_FORCE_TAB_SCRIPT">
+window.forceOpenPortalTab = function(tabName) {
+  try {
+    var mainTabs = document.getElementById('mainTabs');
+    var authScreen = document.getElementById('authScreen');
+    if (mainTabs) mainTabs.style.setProperty('display', 'block', 'important');
+    if (authScreen) authScreen.style.setProperty('display', 'none', 'important');
+
+    var panes = document.querySelectorAll('.tab-pane');
+    for (var i = 0; i < panes.length; i++) {
+      panes[i].classList.remove('active');
+      panes[i].style.setProperty('display', 'none', 'important');
+    }
+
+    var target = document.getElementById('tab-' + tabName);
+    if (target) {
+      target.classList.add('active');
+      target.style.setProperty('display', 'block', 'important');
+      target.style.setProperty('visibility', 'visible', 'important');
+      target.style.setProperty('opacity', '1', 'important');
+    }
+
+    var navs = document.querySelectorAll('.nav-item');
+    for (var j = 0; j < navs.length; j++) {
+      navs[j].classList.toggle('active', navs[j].getAttribute('data-tab') === tabName);
+    }
+
+    if (typeof window.renderQrCodes === 'function') {
+      window.renderQrCodes(window.__gbkCurrentRegCode || 'GBK-2026-0001');
+    }
+    window.scrollTo(0, 0);
+  } catch (err) {
+    alert('Error buka tab: ' + err.message);
+  }
+};
+
+window.switchTab = function(name) {
+  window.forceOpenPortalTab(name);
+};
+
+window.addEventListener('click', function(e) {
+  var target = e.target;
+  var btn = target && target.closest ? target.closest('button, a, .menu-tile, .nav-item') : null;
+  if (!btn) return;
+  var txt = (btn.innerText || btn.textContent || '').toLowerCase();
+  var dt = btn.getAttribute('data-tab');
+  if (dt) {
+    e.preventDefault();
+    window.forceOpenPortalTab(dt);
+    return;
+  }
+  if (txt.indexOf('kta digital') !== -1 || txt.indexOf('kta') === 0) {
+    e.preventDefault();
+    window.forceOpenPortalTab('kta');
+  } else if (txt.indexOf('qr absensi') !== -1 || txt.indexOf('qr saya') !== -1) {
+    e.preventDefault();
+    window.forceOpenPortalTab('absensi');
+  } else if (txt.indexOf('profil') !== -1) {
+    e.preventDefault();
+    window.forceOpenPortalTab('profil');
+  } else if (txt.indexOf('beranda') !== -1) {
+    e.preventDefault();
+    window.forceOpenPortalTab('home');
+  }
+}, true);
+</script>
+
 </body>
 </html>

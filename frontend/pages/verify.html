@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verifikasi KTA — Galeri Bung Karno</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; padding: 20px; }
+    .box { max-width: 520px; margin: 24px auto; background: #fff; border-radius: 16px; padding: 22px; border: 1px solid #e2e8f0; box-shadow: 0 10px 25px rgba(15,23,42,0.06); }
+    h1 { margin: 0 0 6px; font-size: 20px; color: #7f1d1d; }
+    p { margin: 0 0 16px; font-size: 13.5px; color: #475569; }
+    .row { display: flex; gap: 8px; }
+    input { flex: 1; padding: 11px 13px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 14px; }
+    button { padding: 11px 16px; border: none; border-radius: 10px; background: #7f1d1d; color: #fff; font-weight: 700; cursor: pointer; }
+    .res { margin-top: 16px; padding: 14px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 13px; }
+    a { display: inline-block; margin-top: 14px; color: #7f1d1d; font-weight: 700; text-decoration: none; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Verifikasi Keanggotaan &amp; KTA</h1>
+    <p>Soekarno Centre &amp; Galeri Bung Karno — Masukkan Nomor Registrasi atau Kode KTA.</p>
+    <form id="vForm" class="row">
+      <input type="text" id="vCode" placeholder="Contoh: GBK-2026-0001" required />
+      <button type="submit">Cek</button>
+    </form>
+    <div id="vResult" class="res">Masukkan nomor registrasi atau pindai QR Code KTA anggota.</div>
+    <a href="/anggota">&larr; Kembali ke Portal Anggota</a>
+  </div>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var initial = params.get('reg') || params.get('code') || '';
+      var input = document.getElementById('vCode');
+      var resBox = document.getElementById('vResult');
+
+      function runVerify(code) {
+        var clean = String(code || '').trim();
+        if (!clean) return;
+        resBox.innerHTML = 'Memeriksa kode <strong>' + clean.replace(/</g, '&lt;') + '</strong>...';
+        fetch('/api/members/verify/' + encodeURIComponent(clean))
+          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (out) {
+            if (out.ok && out.d && (out.d.member || out.d.data || out.d.valid)) {
+              var m = out.d.member || out.d.data || out.d;
+              resBox.innerHTML = '<strong style="color:#166534;">TERVERIFIKASI AKTIF</strong><br/>Nama: ' + (m.full_name || m.name || '-') + '<br/>Kode: ' + clean.replace(/</g, '&lt;');
+            } else {
+              resBox.innerHTML = '<strong style="color:#b91c1c;">Data tidak ditemukan atau endpoint verifikasi belum mengembalikan kecocokan</strong><br/>Kode dicek: ' + clean.replace(/</g, '&lt;');
+            }
+          })
+          .catch(function () {
+            resBox.innerHTML = '<strong style="color:#b91c1c;">Gagal menghubungi server verifikasi</strong>';
+          });
+      }
+
+      document.getElementById('vForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        runVerify(input.value);
+      });
+
+      if (initial) {
+        input.value = initial;
+        runVerify(initial);
+      }
+    })();
+  </script>
+</body>
+</html>
