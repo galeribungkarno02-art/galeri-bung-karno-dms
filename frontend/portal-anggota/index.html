@@ -322,7 +322,7 @@
             </div>
             <div class="stat-pill">
               <span>Nomor KTA</span>
-              <strong id="homeRegNo" style="font-size:13.5px;">-</strong>
+              <strong id="homeRegNo" style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">-</strong>
             </div>
           </div>
 
@@ -550,6 +550,24 @@
     }
   });
 
+    
+function formatCompactRegNo(raw, fallbackId) {
+  const val = String(raw || '').trim();
+  if (!val) {
+    return 'GBK-2026-' + String(fallbackId || 1).padStart(4, '0');
+  }
+  // Jika mengandung UUID panjang (contoh: GBK-2026-fbf74850-2f1d-...), ringkas bagian akhirnya menjadi 6 karakter kapital
+  const uuidMatch = val.match(/^(.*?-)([0-9a-f]{8})-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-([0-9a-f]{12})$/i);
+  if (uuidMatch) {
+    const prefix = uuidMatch[1].replace(/2026-$/, '');
+    return (prefix || 'GBK-') + uuidMatch[2].slice(0, 6).toUpperCase();
+  }
+  if (val.length > 20) {
+    return val.slice(0, 11) + '…' + val.slice(-5);
+  }
+  return val;
+}
+
     function renderQrCodes(regCode) {
       const verifyUrl = window.location.origin + '/pages/verify.html?reg=' + encodeURIComponent(regCode);
       const frontBox = document.getElementById('ktaQrFront');
@@ -586,7 +604,8 @@
         const u = json.user || json.data || json;
 
         const fullName = u.full_name || u.name || u.username || 'Anggota GBK';
-        const regNo = u.registration_number || u.reg_number || ('GBK-2026-' + String(u.id || 1).padStart(4, '0'));
+        const rawRegNo = u.registration_number || u.reg_number || u.member_code || u.kta_number || '';
+    const regNo = formatCompactRegNo(rawRegNo, u.id);
         const rObj = u.role;
         const roleLabel = (rObj && typeof rObj === 'object') ? (rObj.name || rObj.slug) : (u.role_name || rObj || 'Anggota');
 
@@ -605,7 +624,7 @@
           document.getElementById('ktaPhotoWrap').innerHTML = '<img src="' + (u.photo || u.avatar) + '" style="width:100%;height:100%;object-fit:cover;" />';
         }
 
-        renderQrCodes(regNo);
+        renderQrCodes(rawRegNo || regNo);
 
         authScreen.style.display = 'none';
         mainTabs.style.display = 'block';
