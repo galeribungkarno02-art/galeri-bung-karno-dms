@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'gbk-dms-v3';
+﻿const CACHE_NAME = 'gbk-dms-v1796033672661';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

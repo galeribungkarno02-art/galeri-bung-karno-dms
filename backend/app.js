@@ -25,10 +25,10 @@ app.use(
       directives: {
         defaultSrc: ["'self'"],
         styleSrc: ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net', 'https://cdnjs.cloudflare.com', 'https://fonts.googleapis.com'],
-        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", 'https://cdn.jsdelivr.net', 'https://cdnjs.cloudflare.com'],
+        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", 'https://cdn.jsdelivr.net', 'https://cdnjs.cloudflare.com', 'https://static.cloudflareinsights.com'],
         fontSrc: ["'self'", 'https://cdnjs.cloudflare.com', 'https://fonts.gstatic.com'],
         imgSrc: ["'self'", 'data:', 'blob:'],
-        connectSrc: ["'self'"],
+        connectSrc: ["'self'", 'https://cdn.jsdelivr.net', 'https://cdnjs.cloudflare.com', 'https://static.cloudflareinsights.com', 'https://cloudflareinsights.com'],
       },
     },
   })
@@ -366,6 +366,7 @@ app.post('/api/portal/register', async (req, res) => {
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Rute REST API Utama
+app.use('/api/users', require('./routes/userManagementRoutes'));
 app.use('/api/attendance', require('./routes/attendanceRoutes'));
 
 app.get('/api/reports/monthly', async (req, res) => {

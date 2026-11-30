@@ -209,7 +209,7 @@ function renderNewsCards(items) {
       </div>
     `).join('');
   }
-  const fullNewsContainer = document.getElementById('fullNewsList');
+  fullNewsContainer = document.getElementById('fullNewsList');
   if (fullNewsContainer) {
     fullNewsContainer.innerHTML = items.map((n) => `
       <div class="news-card" data-nav="guides">
