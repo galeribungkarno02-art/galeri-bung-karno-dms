@@ -327,14 +327,31 @@
           </div>
 
           <div class="menu-grid">
-            <button type="button" class="menu-tile" onclick="openWaModal()">
-          <div class="m-ico"><i class="fa-brands fa-whatsapp"></i></div><span>Sekretariat (2 WA)</span>
+        <button type="button" class="menu-tile" onclick="switchTab('kta')">
+          <div class="m-ico"><i class="fa-solid fa-id-card"></i></div>
+          <span>KTA Digital</span>
         </button>
-            <button type="button" class="menu-tile" onclick="switchTab('profil')">
-              <div class="m-ico"><i class="fa-solid fa-user-gear"></i></div>
-              <span>Profil Saya</span>
-            </button>
-          </div>
+        <button type="button" class="menu-tile" onclick="switchTab('absensi')">
+          <div class="m-ico"><i class="fa-solid fa-qrcode"></i></div>
+          <span>QR Absensi</span>
+        </button>
+        <a class="menu-tile" href="/pages/verify.html">
+          <div class="m-ico"><i class="fa-solid fa-shield-check"></i></div>
+          <span>Verifikasi</span>
+        </a>
+        <a class="menu-tile" href="/pages/member-register.html">
+          <div class="m-ico"><i class="fa-solid fa-user-plus"></i></div>
+          <span>Daftar Baru</span>
+        </a>
+        <button type="button" class="menu-tile" onclick="openWaModal()">
+          <div class="m-ico"><i class="fa-brands fa-whatsapp"></i></div>
+          <span>Sekretariat (2 WA)</span>
+        </button>
+        <button type="button" class="menu-tile" onclick="switchTab('profil')">
+          <div class="m-ico"><i class="fa-solid fa-user-gear"></i></div>
+          <span>Profil Saya</span>
+        </button>
+      </div>
 
           <div class="card">
             <h3 class="card-title"><i class="fa-solid fa-bullhorn"></i> Informasi &amp; Agenda Galeri</h3>
