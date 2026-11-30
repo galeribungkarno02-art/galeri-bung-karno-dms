@@ -572,62 +572,74 @@ function formatCompactRegNo(raw, fallbackId) {
 }
 
     async function renderAppState() {
-      const tok = localStorage.getItem(MEMBER_TOKEN_KEY);
-      const authScreen = document.getElementById('authScreen');
-      const mainTabs = document.getElementById('mainTabs');
-      const bottomNav = document.getElementById('bottomNav');
-      const btnLogout = document.getElementById('btnAppLogout');
+  const tok = localStorage.getItem(MEMBER_TOKEN_KEY);
+  const authScreen = document.getElementById('authScreen');
+  const mainTabs = document.getElementById('mainTabs');
+  const bottomNav = document.getElementById('bottomNav');
+  const btnLogout = document.getElementById('btnAppLogout');
+  const errBox = document.getElementById('loginErr');
 
-      if (!tok) {
-        authScreen.style.display = 'block';
-        mainTabs.style.display = 'none';
-        bottomNav.style.display = 'none';
-        btnLogout.style.display = 'none';
-        document.getElementById('greetName').textContent = 'Portal Anggota GBK';
-        return;
-      }
+  if (!tok) {
+    authScreen.style.display = 'block';
+    mainTabs.style.display = 'none';
+    bottomNav.style.display = 'none';
+    btnLogout.style.display = 'none';
+    document.getElementById('greetName').textContent = 'Portal Anggota GBK';
+    return;
+  }
 
-      try {
-        const res = await fetch('/api/auth/me', { headers: { Authorization: 'Bearer ' + tok } });
-        if (!res.ok) throw new Error('Sesi berakhir');
-        const json = await res.json();
-        const u = json.user || json.data || json;
-
-        const fullName = u.full_name || u.name || u.username || 'Anggota GBK';
-        const rawRegNo = u.registration_number || u.reg_number || u.member_code || u.kta_number || '';
-    const regNo = formatCompactRegNo(rawRegNo, u.id);
-        const rObj = u.role;
-        const roleLabel = (rObj && typeof rObj === 'object') ? (rObj.name || rObj.slug) : (u.role_name || rObj || 'Anggota');
-
-        document.getElementById('greetName').textContent = fullName;
-        document.getElementById('homeRegNo').textContent = regNo;
-        document.getElementById('ktaName').textContent = fullName.toUpperCase();
-        document.getElementById('ktaReg').textContent = regNo;
-        document.getElementById('ktaRole').textContent = roleLabel;
-        document.getElementById('profName').textContent = fullName;
-        document.getElementById('profReg').textContent = regNo;
-        document.getElementById('profUser').textContent = u.username || '-';
-        document.getElementById('profEmail').textContent = u.email || '-';
-        document.getElementById('profRole').textContent = roleLabel;
-
-        if (u.photo || u.avatar) {
-          document.getElementById('ktaPhotoWrap').innerHTML = '<img src="' + (u.photo || u.avatar) + '" style="width:100%;height:100%;object-fit:cover;" />';
-        }
-
-        renderQrCodes(rawRegNo || regNo);
-
-        authScreen.style.display = 'none';
-        mainTabs.style.display = 'block';
-        bottomNav.style.display = 'grid';
-        btnLogout.style.display = 'flex';
-      } catch (err) {
-        localStorage.removeItem(MEMBER_TOKEN_KEY);
-        authScreen.style.display = 'block';
-        mainTabs.style.display = 'none';
-        bottomNav.style.display = 'none';
-        btnLogout.style.display = 'none';
-      }
+  try {
+    const res = await fetch('/api/auth/me', {
+      headers: { Authorization: 'Bearer ' + tok, 'Cache-Control': 'no-cache' }
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(json.message || ('Sesi tidak valid (HTTP ' + res.status + ')'));
     }
+
+    const u = json.user || json.data || json;
+    const fullName = u.full_name || u.name || u.username || 'Anggota GBK';
+    const rawRegNo = u.registration_number || u.reg_number || u.member_code || u.kta_number || '';
+    const regNo = typeof formatCompactRegNo === 'function'
+      ? formatCompactRegNo(rawRegNo, u.id)
+      : (rawRegNo || ('GBK-' + String(u.id || 1).padStart(4, '0')));
+    const rObj = u.role;
+    const roleLabel = (rObj && typeof rObj === 'object') ? (rObj.name || rObj.slug) : (u.role_name || rObj || 'Anggota');
+
+    document.getElementById('greetName').textContent = fullName;
+    document.getElementById('homeRegNo').textContent = regNo;
+    document.getElementById('ktaName').textContent = fullName.toUpperCase();
+    document.getElementById('ktaReg').textContent = regNo;
+    document.getElementById('ktaRole').textContent = roleLabel;
+    document.getElementById('profName').textContent = fullName;
+    document.getElementById('profReg').textContent = regNo;
+    document.getElementById('profUser').textContent = u.username || '-';
+    document.getElementById('profEmail').textContent = u.email || '-';
+    document.getElementById('profRole').textContent = roleLabel;
+
+    if (u.photo || u.avatar) {
+      document.getElementById('ktaPhotoWrap').innerHTML = '<img src="' + (u.photo || u.avatar) + '" style="width:100%;height:100%;object-fit:cover;" />';
+    }
+
+    renderQrCodes(rawRegNo || regNo);
+
+    if (errBox) errBox.style.display = 'none';
+    authScreen.style.display = 'none';
+    mainTabs.style.display = 'block';
+    bottomNav.style.display = 'grid';
+    btnLogout.style.display = 'flex';
+  } catch (err) {
+    localStorage.removeItem(MEMBER_TOKEN_KEY);
+    authScreen.style.display = 'block';
+    mainTabs.style.display = 'none';
+    bottomNav.style.display = 'none';
+    btnLogout.style.display = 'none';
+    if (errBox) {
+      errBox.textContent = 'Sesi berakhir atau gagal dimuat: ' + err.message;
+      errBox.style.display = 'block';
+    }
+  }
+}
 
     renderAppState();
   </script>
