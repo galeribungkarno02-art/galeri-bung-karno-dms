@@ -408,6 +408,8 @@ app.get(['/anggota', '/anggota/', '/portal-anggota', '/portal-anggota/'], (req, 
 
 app.use(express.static(frontendPath));
 
+app.get(['/daftar', '/daftar-anggota'], (req, res) => res.sendFile(path.join(__dirname, '../frontend/pages/daftar-mobile.html')));
+
 app.get('/', (req, res) => {
   res.sendFile(path.join(frontendPath, 'index.html'));
 });

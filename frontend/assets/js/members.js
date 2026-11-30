@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   memberModalInstance = new bootstrap.Modal(document.getElementById('modalMemberForm'));
 
-  (function(__el){ if (__el) __el.addEventListener( })(document.getElementById('btnOpenAddMember')'click', openCreateMemberModal);
+  (function(__el){ if (__el) (() => { const _el = __el; if (_el) _el.addEventListener( })(document.getElementById('btnOpenAddMember')'click', openCreateMemberModal); })();
   (function(__el){ if (__el) __el.addEventListener( })(document.getElementById('btnApplyFilter')'click', () => loadMembers(1));
   (function(__el){ if (__el) __el.addEventListener( })(document.getElementById('btnResetFilter')'click', () => {
     document.getElementById('filterSearch').value = '';
