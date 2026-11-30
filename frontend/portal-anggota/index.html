@@ -87,7 +87,7 @@
       margin-top: -14px;
     }
     .tab-pane { display: none; animation: fadeUp 0.2s ease; }
-    .tab-pane.active { display: block; }
+    .tab-pane.active { display: block !important; }
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -243,6 +243,8 @@
     .bottom-nav {
       position: fixed;
       bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
       width: 100%;
       max-width: 460px;
       height: 66px;
@@ -250,8 +252,9 @@
       border-top: 1px solid #e2e8f0;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.06);
-      z-index: 50;
+      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
+      z-index: 900;
+      pointer-events: auto;
     }
     .nav-item {
       border: none; background: transparent;
@@ -504,33 +507,12 @@
 
   function formatCompactRegNo(raw, fallbackId) {
     const val = String(raw || '').trim();
-    if (!val) {
-      return 'GBK-' + String(fallbackId || 1).padStart(4, '0');
-    }
+    if (!val) return 'GBK-' + String(fallbackId || 1).padStart(4, '0');
     const hexMatch = val.match(/([0-9a-f]{6,8})-[0-9a-f]{4}-/i);
-    if (hexMatch) {
-      const prefixMatch = val.match(/^(GBK(?:-2026)?-)/i);
-      const prefix = prefixMatch ? prefixMatch[1].toUpperCase() : 'GBK-';
-      return prefix + hexMatch[1].slice(0, 6).toUpperCase();
-    }
-    if (val.length > 16) {
-      return val.slice(0, 8) + '…' + val.slice(-4);
-    }
+    if (hexMatch) return 'GBK-' + hexMatch[1].slice(0, 6).toUpperCase();
+    if (val.length > 14) return val.slice(0, 12);
     return val;
-  }
-
-  function renderQrCodes(regCode) {
-    const code = String(regCode || 'GBK-2026-0001');
-    const verifyUrl = window.location.origin + '/pages/verify.html?reg=' + encodeURIComponent(code);
-    const frontBox = document.getElementById('ktaQrFront');
-    const bigBox = document.getElementById('bigQrContainer');
-    if (frontBox) frontBox.innerHTML = '';
-    if (bigBox) bigBox.innerHTML = '';
-    if (window.QRCode) {
-      try {
-        if (frontBox) new QRCode(frontBox, { text: verifyUrl, width: 54, height: 54, correctLevel: QRCode.CorrectLevel.M });
-        if (bigBox) new QRCode(bigBox, { text: code, width: 190, height: 190, correctLevel: QRCode.CorrectLevel.H });
-      } catch (e) {}
+  } catch (e) {}
     }
     const qrTextEl = document.getElementById('bigQrText');
     if (qrTextEl) qrTextEl.textContent = formatCompactRegNo(code);
@@ -710,5 +692,35 @@
   });
 </script>
 <!-- GBK_WA_MODAL_END -->
+<script id="GBK_NAV_FIX">
+  window.switchTab = function (name) {
+    const targetId = 'tab-' + name;
+    const panes = document.querySelectorAll('.tab-pane');
+    const navs = document.querySelectorAll('.nav-item');
+    panes.forEach(el => {
+      el.classList.remove('active');
+      el.style.display = 'none';
+    });
+    navs.forEach(el => el.classList.remove('active'));
+
+    const activePane = document.getElementById(targetId);
+    if (activePane) {
+      activePane.classList.add('active');
+      activePane.style.display = 'block';
+    }
+    const activeNav = document.querySelector('.nav-item[data-tab="' + name + '"]');
+    if (activeNav) activeNav.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.nav-item[data-tab]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.switchTab(btn.getAttribute('data-tab'));
+      });
+    });
+  });
+</script>
 </body>
 </html>
