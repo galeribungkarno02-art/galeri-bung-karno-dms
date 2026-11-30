@@ -397,6 +397,13 @@ app.use('/api', apiRoutes);
 
 // Penyajian File Statis Frontend
 const frontendPath = path.resolve(__dirname, '../frontend');
+
+// Rute Portal Anggota Mobile App Mandiri (terisolasi dari dashboard admin)
+app.get(['/anggota', '/anggota/', '/portal-anggota', '/portal-anggota/'], (req, res) => {
+  res.sendFile(path.resolve(__dirname, '..', 'frontend', 'portal-anggota', 'index.html'));
+});
+
+
 app.use(express.static(frontendPath));
 
 app.get('/', (req, res) => {

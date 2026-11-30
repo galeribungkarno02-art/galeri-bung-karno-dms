@@ -1,0 +1,17 @@
+{
+  "name": "Portal Anggota Galeri Bung Karno",
+  "short_name": "Anggota GBK",
+  "start_url": "/anggota",
+  "scope": "/anggota",
+  "display": "standalone",
+  "background_color": "#7f1d1d",
+  "theme_color": "#7f1d1d",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%237f1d1d'/%3E%3Ccircle cx='96' cy='96' r='74' fill='none' stroke='%23facc15' stroke-width='8'/%3E%3Ctext x='96' y='112' font-family='Arial,sans-serif' font-size='54' font-weight='900' fill='%23fef08a' text-anchor='middle'%3EGBK%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
