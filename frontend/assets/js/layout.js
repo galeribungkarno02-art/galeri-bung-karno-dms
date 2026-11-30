@@ -15,10 +15,16 @@ const GBK_MENU_ITEMS = [
   { id: 'announcements', label: '14. Pengumuman', icon: 'fa-bullhorn', href: '/pages/announcements.html', section: 'INFORMASI & LAPORAN', permission: null, ready: true },
   { id: 'notifications', label: '15. Notifikasi', icon: 'fa-bell', href: '/pages/announcements.html?tab=notifications', section: 'INFORMASI & LAPORAN', permission: null, ready: true },
   { id: 'reports', label: '16. Laporan', icon: 'fa-file-chart-column', href: '/pages/reports.html', section: 'INFORMASI & LAPORAN', permission: 'reports.view', ready: true },
-  { id: 'users', label: '17. Manajemen Pengguna', icon: 'fa-users-gear', href: '/pages/settings.html?tab=users', section: 'SISTEM & KEAMANAN', permission: 'users.manage', ready: false, phase: 'Phase 12' },
-  { id: 'settings', label: '18. Pengaturan', icon: 'fa-sliders', href: '/pages/settings.html', section: 'SISTEM & KEAMANAN', permission: 'users.manage', ready: false, phase: 'Phase 12' },
-  { id: 'backups', label: '19. Backup Database', icon: 'fa-database', href: '/pages/settings.html?tab=backups', section: 'SISTEM & KEAMANAN', permission: 'system.backup', ready: false, phase: 'Phase 12' },
-  { id: 'audit-logs', label: '20. Audit Log', icon: 'fa-shield-halved', href: '/pages/settings.html?tab=audit', section: 'SISTEM & KEAMANAN', permission: 'users.manage', ready: false, phase: 'Phase 12' },
+      { section: 'PERSURATAN & ARSIP', label: '7. Surat Masuk', icon: 'fa-sliders', href: '/pages/letters-in.html', roles: ['super_admin', 'admin'] },
+      { section: 'PERSURATAN & ARSIP', label: '8. Surat Keluar & Kop Resmi', icon: 'fa-sliders', href: '/pages/letters-out.html', roles: ['super_admin', 'admin'] },
+      { section: 'PERSURATAN & ARSIP', label: '9. Disposisi Surat', icon: 'fa-sliders', href: '/pages/dispositions.html', roles: ['super_admin', 'admin'] },
+      { section: 'PERSURATAN & ARSIP', label: '10. Arsip Digital DMS', icon: 'fa-sliders', href: '/pages/archives.html', roles: ['super_admin', 'admin'] },
+      { section: 'OPERASIONAL & LAPORAN', label: '14. Cetak Massal KTA', icon: 'fa-sliders', href: '/pages/admin-kta-mass-print.html', roles: ['super_admin', 'admin'] },
+      { section: 'OPERASIONAL & LAPORAN', label: '15. Pos Absensi & Scan QR', icon: 'fa-sliders', href: '/pages/admin-attendance.html', roles: ['super_admin', 'admin'] },
+      { section: 'OPERASIONAL & LAPORAN', label: '16. Laporan Bulanan', icon: 'fa-sliders', href: '/pages/monthly-report.html', roles: ['super_admin', 'admin'] },
+  { id: 'users', label: '17. Manajemen Pengguna', icon: 'fa-users-gear', href: '/pages/settings.html?tab=users', section: 'SISTEM & KEAMANAN', permission: 'users.manage', ready: false },      { id: 'settings', label: '18. Pengaturan', icon: 'fa-sliders', href: '/pages/settings.html', section: 'SISTEM & KEAMANAN', permission: 'users.manage', ready: false },
+  { id: 'backups', label: '19. Backup Database', icon: 'fa-database', href: '/pages/settings.html?tab=backups', section: 'SISTEM & KEAMANAN', permission: 'system.backup', ready: false },
+  { id: 'audit-logs', label: '20. Audit Log', icon: 'fa-shield-halved', href: '/pages/settings.html?tab=audit', section: 'SISTEM & KEAMANAN', permission: 'users.manage', ready: false },
 ];
 
 async function initGbkLayout(activeMenuId, pageTitle, breadcrumbItems = []) {
@@ -207,3 +213,19 @@ async function initGbkLayout(activeMenuId, pageTitle, breadcrumbItems = []) {
   
   return currentUser;
 }
+
+
+;(function () {
+  function cleanPhaseBadges() {
+    document.querySelectorAll('.sidebar span, .nav-sidebar span, aside span, .badge').forEach(function (el) {
+      if (/^\s*Phase\s*\d+\s*$/i.test(el.textContent || '')) {
+        el.style.display = 'none';
+      }
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', cleanPhaseBadges);
+  } else {
+    cleanPhaseBadges();
+  }
+})();

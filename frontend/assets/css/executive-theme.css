@@ -1,0 +1,173 @@
+:root {
+  --gbk-maroon: #8b1518;
+  --gbk-maroon-dark: #5e0b0e;
+  --gbk-gold: #d4af37;
+  --gbk-bg: #f3f5f8;
+  --gbk-card: #ffffff;
+  --gbk-text: #111827;
+  --gbk-muted: #64748b;
+  --gbk-border: #e2e8f0;
+}
+
+body {
+  background-color: var(--gbk-bg) !important;
+  color: var(--gbk-text) !important;
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif !important;
+}
+
+/* Topbar & Profil Kanan Atas */
+.topbar, header.navbar, .main-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  background: #ffffff !important;
+  padding: 12px 26px !important;
+  border-bottom: 1px solid var(--gbk-border) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+}
+.breadcrumb {
+  display: flex !important;
+  list-style: none !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 13px !important;
+}
+.breadcrumb-item + .breadcrumb-item::before {
+  content: "/" !important;
+  margin-right: 8px !important;
+  color: #94a3b8 !important;
+}
+.dropdown-menu {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  background: #fff;
+  border: 1px solid var(--gbk-border);
+  border-radius: 12px;
+  padding: 6px;
+  min-width: 200px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+  list-style: none;
+  z-index: 1050;
+}
+.dropdown-menu.show { display: block !important; }
+.dropdown-item {
+  display: block;
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: var(--gbk-text);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+}
+.dropdown-item:hover { background: #f1f5f9; }
+
+/* Header Judul Halaman & Tombol Aksi Sejajar */
+.d-flex.justify-content-between {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+}
+.d-flex.align-items-center {
+  display: flex !important;
+  align-items: center !important;
+}
+.gap-2 { gap: 8px !important; }
+.gap-3 { gap: 14px !important; }
+
+/* Grid Kartu Statistik 4 Kolom */
+.row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  margin-left: -9px !important;
+  margin-right: -9px !important;
+}
+.row > [class*="col-"] {
+  padding-left: 9px !important;
+  padding-right: 9px !important;
+  margin-bottom: 18px !important;
+  box-sizing: border-box !important;
+}
+@media (min-width: 992px) {
+  .col-lg-3, .col-xl-3, .col-md-3 { flex: 0 0 25% !important; max-width: 25% !important; }
+  .col-lg-4, .col-xl-4, .col-md-4 { flex: 0 0 33.333% !important; max-width: 33.333% !important; }
+  .col-lg-6, .col-xl-6, .col-md-6 { flex: 0 0 50% !important; max-width: 50% !important; }
+  .col-lg-8, .col-xl-8, .col-md-8 { flex: 0 0 66.667% !important; max-width: 66.667% !important; }
+  .col-lg-12, .col-12 { flex: 0 0 100% !important; max-width: 100% !important; }
+}
+
+/* Desain Kartu KPI Eksekutif */
+.card, .stat-card, .kpi-card {
+  background: var(--gbk-card) !important;
+  border: 1px solid var(--gbk-border) !important;
+  border-radius: 14px !important;
+  padding: 18px 20px !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+  transition: transform 0.16s ease, box-shadow 0.16s ease !important;
+  position: relative;
+}
+.card:hover, .stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08) !important;
+}
+.card h2, .card h3, .stat-card h2, .stat-card h3, .kpi-value, .stat-value {
+  font-size: 28px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  margin: 6px 0 0 !important;
+  letter-spacing: -0.5px !important;
+}
+.text-muted, .kpi-label {
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.4px !important;
+  color: var(--gbk-muted) !important;
+}
+.text-success { color: #15803d !important; }
+.text-danger { color: #b91c1c !important; }
+
+/* Kotak Lencana Ikon di Dalam Kartu KPI */
+.stat-icon, .kpi-icon, .icon-box {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+/* Tombol Aksi Utama & Topbar */
+.btn, button.btn-primary, button.btn-maroon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 9px 16px !important;
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  cursor: pointer !important;
+  border: 1px solid var(--gbk-border) !important;
+  background: #ffffff !important;
+  color: var(--gbk-text) !important;
+  text-decoration: none !important;
+}
+.btn-primary, .btn-maroon, #btnRefreshDashboard {
+  background: linear-gradient(135deg, var(--gbk-maroon), var(--gbk-maroon-dark)) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(139, 21, 24, 0.25) !important;
+}
+.badge {
+  display: inline-block !important;
+  padding: 3px 8px !important;
+  border-radius: 6px !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+}
+.bg-warning { background: #facc15 !important; color: #422006 !important; }

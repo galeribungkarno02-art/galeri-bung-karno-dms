@@ -11,6 +11,8 @@ const financeRoutes = require('./financeRoutes');
 const communicationRoutes = require('./communicationRoutes');
 const reportRoutes = require('./reportRoutes');
 
+const systemRoutes = require('./systemRoutes');
+
 const router = express.Router();
 
 router.use('/health', healthRoutes);
@@ -24,5 +26,7 @@ router.use('/activities', activityRoutes);
 router.use('/finance', financeRoutes);
 router.use('/communication', communicationRoutes);
 router.use('/reports', reportRoutes);
+
+router.use('/system', systemRoutes);
 
 module.exports = router;

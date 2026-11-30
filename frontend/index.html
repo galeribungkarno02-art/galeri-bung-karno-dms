@@ -3,15 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GALERI BUNG KARNO – Digital Management System</title>
-  <script>
-    (function () {
-      const token = localStorage.getItem('gbk_access_token');
-      window.location.replace(token ? '/pages/dashboard.html' : '/pages/login.html');
-    })();
-  </script>
+  <meta http-equiv="refresh" content="1;url=/pages/login.html" />
+  <title>Galeri Bung Karno – Digital Management System</title>
 </head>
-<body>
-  <p style="font-family:sans-serif;padding:2rem;">Mengarahkan ke portal Galeri Bung Karno Digital Management System...</p>
+<body style="font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#f8f9fa;color:#333;">
+  <p>Mengarahkan ke portal Galeri Bung Karno Digital Management System...</p>
+  <script src="/assets/js/redirect.js"></script>
 </body>
 </html>

@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8. Surat Keluar & Kop Resmi — GBK-DMS</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <link href="/assets/css/style.css" rel="stylesheet" />
+  <style>
+    /* Kop Surat Resmi Galeri Bung Karno */
+    .official-letterhead-paper {
+      background: #ffffff;
+      color: #000000;
+      padding: 18mm 20mm;
+      font-family: 'Times New Roman', Times, serif;
+      border: 1px solid #cbd5e1;
+      line-height: 1.5;
+    }
+    .kop-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 4px double #7b1113;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+    }
+    .kop-emblem {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #7b1113;
+      color: #d4af37;
+      border: 2px solid #d4af37;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18pt;
+      font-family: sans-serif;
+      flex-shrink: 0;
+    }
+    .kop-title-box {
+      text-align: center;
+      flex: 1;
+    }
+    .kop-title-box h2 {
+      margin: 0;
+      font-size: 15pt;
+      font-weight: 700;
+      color: #7b1113;
+      letter-spacing: 0.5px;
+    }
+    .kop-title-box p {
+      margin: 2px 0 0;
+      font-size: 9.5pt;
+      color: #1e293b;
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-backdrop" id="gbkSidebarBackdrop"></div>
+
+  <div class="app-wrapper">
+    <aside class="app-sidebar" id="gbkSidebar">
+      <div class="sidebar-brand">
+        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:40px;height:40px;background:#d4af37;color:#54090b;font-weight:800;">GBK</div>
+        <div>
+          <div class="sidebar-brand-title">GALERI BUNG KARNO</div>
+          <div class="sidebar-brand-sub">Digital Management System</div>
+        </div>
+      </div>
+      <nav class="sidebar-menu-scroll" id="gbkSidebarMenu"></nav>
+    </aside>
+
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button class="btn btn-outline-secondary btn-sm d-lg-none" id="btnToggleSidebar"><i class="fa-solid fa-bars"></i></button>
+          <nav aria-label="breadcrumb"><ol class="breadcrumb mb-0 small" id="gbkBreadcrumb"></ol></nav>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-outline-secondary btn-sm" id="btnToggleTheme"><i class="fa-solid fa-moon"></i></button>
+          <div class="dropdown">
+            <button class="btn btn-sm dropdown-toggle d-flex align-items-center gap-2 border" type="button" data-bs-toggle="dropdown">
+              <i class="fa-solid fa-circle-user fs-5" style="color: var(--gbk-maroon);"></i>
+              <div class="text-start d-none d-sm-block">
+                <div class="fw-semibold small lh-1" id="topbarUserName">Memuat...</div>
+                <span class="badge bg-warning text-dark" style="font-size: 0.65rem;" id="topbarUserRole">ROLE</span>
+              </div>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+              <li><a class="dropdown-item small text-danger fw-semibold" href="#" id="btnLogoutApp"><i class="fa-solid fa-right-from-bracket me-2"></i>Keluar Sistem</a></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <h1 class="h4 fw-bold mb-1">8. Surat Keluar & Kop Resmi</h1>
+            <p class="text-muted small mb-0">Pembuatan surat keluar bernomor otomatis lengkap dengan Kop Resmi organisasi.</p>
+          </div>
+        </div>
+
+        <!-- Navigasi Tab -->
+        <ul class="nav nav-tabs mb-3" id="letterTabs">
+          <li class="nav-item">
+            <button class="nav-link active fw-semibold" data-bs-toggle="tab" data-bs-target="#tabSuratMasuk" type="button">
+              <i class="fa-solid fa-envelope-open-text me-1"></i>7. Surat Masuk
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tabSuratKeluar" type="button">
+              <i class="fa-solid fa-paper-plane me-1"></i>8. Surat Keluar &amp; Kop Resmi
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tabDisposisi" type="button">
+              <i class="fa-solid fa-share-nodes me-1"></i>9. Disposisi Surat
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- TAB 1: SURAT MASUK -->
+          <div class="tab-pane fade show active" id="tabSuratMasuk">
+            <div class="gbk-card gbk-card-accent p-3">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div class="d-flex flex-wrap gap-2">
+                  <input type="text" id="searchInInput" class="form-control form-control-sm" style="width: 240px;" placeholder="Cari nomor, pengirim, perihal..." />
+                  <select id="statusInFilter" class="form-select form-select-sm" style="width: 160px;">
+                    <option value="">Semua Status</option>
+                    <option value="baru">Baru</option>
+                    <option value="didisposisi">Didisposisi</option>
+                    <option value="diproses">Diproses</option>
+                    <option value="selesai">Selesai</option>
+                    <option value="diarsipkan">Diarsipkan</option>
+                  </select>
+                  <button class="btn btn-outline-secondary btn-sm" id="btnFilterIn"><i class="fa-solid fa-filter"></i></button>
+                </div>
+                <button class="btn gbk-btn-primary btn-sm" id="btnOpenAddIn">
+                  <i class="fa-solid fa-plus me-1"></i>Catat Surat Masuk
+                </button>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                  <thead>
+                    <tr>
+                      <th>Nomor Surat</th>
+                      <th>Tgl Surat / Terima</th>
+                      <th>Pengirim</th>
+                      <th>Perihal</th>
+                      <th>Tujuan Disposisi</th>
+                      <th>Status</th>
+                      <th class="text-end">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyLettersIn">
+                    <tr><td colspan="7" class="text-center py-4 text-muted">Memuat data surat masuk...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: SURAT KELUAR -->
+          <div class="tab-pane fade" id="tabSuratKeluar">
+            <div class="gbk-card gbk-card-accent p-3">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div class="d-flex flex-wrap gap-2">
+                  <input type="text" id="searchOutInput" class="form-control form-control-sm" style="width: 240px;" placeholder="Cari nomor, tujuan, perihal..." />
+                  <select id="statusOutFilter" class="form-select form-select-sm" style="width: 160px;">
+                    <option value="">Semua Status</option>
+                    <option value="draft">Draft</option>
+                    <option value="menunggu_ttd">Menunggu TTD</option>
+                    <option value="terkirim">Terkirim</option>
+                    <option value="diarsipkan">Diarsipkan</option>
+                  </select>
+                  <button class="btn btn-outline-secondary btn-sm" id="btnFilterOut"><i class="fa-solid fa-filter"></i></button>
+                </div>
+                <button class="btn gbk-btn-primary btn-sm" id="btnOpenAddOut">
+                  <i class="fa-solid fa-file-signature me-1"></i>Buat Surat Keluar (Kop Resmi)
+                </button>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                  <thead>
+                    <tr>
+                      <th>Nomor Surat Otomatis</th>
+                      <th>Tanggal</th>
+                      <th>Tujuan Surat</th>
+                      <th>Perihal</th>
+                      <th>Penanggung Jawab</th>
+                      <th>Status</th>
+                      <th class="text-end">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyLettersOut">
+                    <tr><td colspan="7" class="text-center py-4 text-muted">Memuat data surat keluar...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: DISPOSISI SURAT -->
+          <div class="tab-pane fade" id="tabDisposisi">
+            <div class="gbk-card gbk-card-accent p-3">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 fw-bold mb-0">Lembar Disposisi &amp; Tindak Lanjut Surat Masuk</h2>
+                <button class="btn gbk-btn-gold btn-sm" id="btnOpenAddDisp">
+                  <i class="fa-solid fa-share-nodes me-1"></i>Buat Disposisi Baru
+                </button>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                  <thead>
+                    <tr>
+                      <th>Nomor &amp; Perihal Surat Masuk</th>
+                      <th>Tujuan Disposisi</th>
+                      <th>Instruksi</th>
+                      <th>Batas Waktu</th>
+                      <th>Status Tindak Lanjut</th>
+                      <th class="text-end">Ubah Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyDispositions">
+                    <tr><td colspan="6" class="text-center py-4 text-muted">Memuat data disposisi...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Tambah/Edit Surat Masuk -->
+  <div class="modal fade" id="modalLetterIn" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header text-white" style="background-color: var(--gbk-maroon);">
+          <h5 class="modal-title fs-6" id="modalInTitle">Catat Surat Masuk</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="formLetterIn" enctype="multipart/form-data">
+          <input type="hidden" id="inId" />
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Nomor Surat *</label>
+                <input type="text" id="in_letter_number" name="letter_number" class="form-control form-control-sm" required />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">Tanggal Surat *</label>
+                <input type="date" id="in_letter_date" name="letter_date" class="form-control form-control-sm" required />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">Tanggal Diterima *</label>
+                <input type="date" id="in_received_date" name="received_date" class="form-control form-control-sm" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Pengirim *</label>
+                <input type="text" id="in_sender" name="sender" class="form-control form-control-sm" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Tujuan Disposisi</label>
+                <input type="text" id="in_disposition_target" name="disposition_target" placeholder="Contoh: Ketua Umum / Sekretaris" class="form-control form-control-sm" />
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-semibold">Perihal Surat *</label>
+                <input type="text" id="in_subject" name="subject" class="form-control form-control-sm" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Status Tindak Lanjut</label>
+                <select id="in_status" name="status" class="form-select form-select-sm">
+                  <option value="baru">Baru</option>
+                  <option value="didisposisi">Didisposisi</option>
+                  <option value="diproses">Diproses</option>
+                  <option value="selesai">Selesai</option>
+                  <option value="diarsipkan">Diarsipkan</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Unggah Scan Surat (PDF/JPG/PNG)</label>
+                <input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="form-control form-control-sm" />
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-semibold">Keterangan</label>
+                <textarea id="in_notes" name="notes" rows="2" class="form-control form-control-sm"></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn gbk-btn-primary btn-sm">Simpan Surat Masuk</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Buat/Edit Surat Keluar -->
+  <div class="modal fade" id="modalLetterOut" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header text-white" style="background-color: var(--gbk-navy);">
+          <h5 class="modal-title fs-6" id="modalOutTitle">Buat Surat Keluar Resmi</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="formLetterOut" enctype="multipart/form-data">
+          <input type="hidden" id="outId" />
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-md-5">
+                <label class="form-label small fw-semibold">Nomor Surat Otomatis *</label>
+                <input type="text" id="out_letter_number" name="letter_number" class="form-control form-control-sm fw-bold" required />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">Tanggal Surat *</label>
+                <input type="date" id="out_letter_date" name="letter_date" class="form-control form-control-sm" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Status Surat</label>
+                <select id="out_status" name="status" class="form-select form-select-sm">
+                  <option value="draft">Draft</option>
+                  <option value="menunggu_ttd">Menunggu TTD</option>
+                  <option value="terkirim">Terkirim</option>
+                  <option value="diarsipkan">Diarsipkan</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Tujuan Surat (Kepada Yth.) *</label>
+                <input type="text" id="out_recipient" name="recipient" class="form-control form-control-sm" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Perihal Surat *</label>
+                <input type="text" id="out_subject" name="subject" class="form-control form-control-sm" required />
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-semibold">Isi Surat Resmi *</label>
+                <textarea id="out_content" name="content" rows="5" class="form-control form-control-sm" required></textarea>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Penanggung Jawab / Penandatangan *</label>
+                <input type="text" id="out_person_in_charge" name="person_in_charge" class="form-control form-control-sm" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Jabatan Penandatangan</label>
+                <input type="text" id="out_signer_title" name="signer_title" value="Ketua Umum Galeri Bung Karno" class="form-control form-control-sm" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Lampiran Arsip (Opsional)</label>
+                <input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="form-control form-control-sm" />
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn gbk-btn-primary btn-sm">Simpan Surat Keluar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pratinjau & Cetak Kop Surat Resmi Galeri Bung Karno -->
+  <div class="modal fade" id="modalPrintKopSurat" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header text-white" style="background-color: var(--gbk-maroon);">
+          <h5 class="modal-title fs-6"><i class="fa-solid fa-file-pdf me-2"></i>Pratinjau Surat Kop Resmi Galeri Bung Karno (Dapat Diedit Sebelum Cetak PDF)</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body bg-secondary bg-opacity-10">
+          <div id="officialLetterPrintCanvas" class="official-letterhead-paper mx-auto" style="max-width: 210mm;" contenteditable="true">
+            <div class="kop-header">
+              <div class="kop-emblem">GBK</div>
+              <div class="kop-title-box">
+                <h2>SOEKARNO CENTRE &amp; GALERI BUNG KARNO</h2>
+                <p>Jl. Nusantara Raya, Desa Bumi Jawa, Kec. Batanghari Nuban, Kab. Lampung Timur, Lampung</p>
+                <p>Website: https://galeribungkarno.or.id &bull; Email: sekretariat@galeribungkarno.or.id</p>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:14px;font-size:11pt;">
+              <div>
+                <div>Nomor : <strong id="kopNumber">-</strong></div>
+                <div>Lampiran : 1 (Satu) Berkas</div>
+                <div>Perihal : <strong id="kopSubject">-</strong></div>
+              </div>
+              <div id="kopDate">Lampung Timur, -</div>
+            </div>
+            <div style="margin-bottom:14px;font-size:11pt;">
+              Kepada Yth.<br />
+              <strong id="kopRecipient">-</strong><br />
+              di Tempat
+            </div>
+            <div id="kopBodyContent" style="font-size:11pt;text-align:justify;white-space:pre-line;min-height:160px;"></div>
+            <div style="margin-top:32px;display:flex;justify-content:flex-end;font-size:11pt;">
+              <div style="text-align:center;min-width:220px;">
+                <div id="kopSignerTitle">Ketua Umum Galeri Bung Karno</div>
+                <div style="height:64px;"></div>
+                <div><strong style="text-decoration:underline;" id="kopSignerName">-</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <span class="me-auto small text-muted"><i class="fa-solid fa-pen me-1"></i>Klik langsung pada teks surat di atas jika ingin menyunting redaksi sebelum unduh PDF.</span>
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+          <button type="button" id="btnDownloadLetterPdf" class="btn gbk-btn-gold btn-sm"><i class="fa-solid fa-file-pdf me-1"></i>Unduh PDF Surat Resmi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Disposisi Baru -->
+  <div class="modal fade" id="modalDisposition" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header text-white" style="background-color: var(--gbk-maroon);">
+          <h5 class="modal-title fs-6">Buat Disposisi Surat Masuk</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="formDisposition">
+          <div class="modal-body">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Pilih Surat Masuk *</label>
+              <select id="disp_letter_in_id" class="form-select form-select-sm" required></select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Tujuan Disposisi (Jabatan / Bidang / Nama) *</label>
+              <input type="text" id="disp_assigned_to" placeholder="Contoh: Sekretaris / Bendahara / Bidang Kegiatan" class="form-control form-control-sm" required />
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Instruksi Disposisi *</label>
+              <textarea id="disp_instruction" rows="3" placeholder="Contoh: Mohon segera ditindaklanjuti dan siapkan balasan surat." class="form-control form-control-sm" required></textarea>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Batas Waktu Tindak Lanjut</label>
+              <input type="date" id="disp_due_date" class="form-control form-control-sm" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn gbk-btn-primary btn-sm">Kirim Disposisi</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/layout.js"></script>
+  <script src="/assets/js/letters.js"></script>
+
+<script>
+(function () {
+  function activateModule() {
+    var btns = Array.from(document.querySelectorAll('button, a, [role="tab"], .nav-link, .tab-btn'));
+    var bIn = btns.find(function (b) { return /7\.\s*Surat Masuk/i.test(b.textContent || ''); });
+    var bOut = btns.find(function (b) { return /8\.\s*Surat Keluar/i.test(b.textContent || ''); });
+    var bDisp = btns.find(function (b) { return /9\.\s*Disposisi Surat/i.test(b.textContent || ''); });
+
+    var targetBtn = bOut;
+    if (targetBtn && !targetBtn.dataset.autoActivated) {
+      targetBtn.dataset.autoActivated = '1';
+      targetBtn.click();
+    }
+
+    // Sembunyikan wadah bar tab yang menaungi tombol 7, 8, dan 9
+    if (bIn && bOut) {
+      var box = bIn.parentElement;
+      while (box && box !== document.body) {
+        if (box.contains(bOut) && (!bDisp || box.contains(bDisp))) {
+          box.style.setProperty('display', 'none', 'important');
+          break;
+        }
+        box = box.parentElement;
+      }
+    }
+  }
+  document.addEventListener('DOMContentLoaded', activateModule);
+  setTimeout(activateModule, 60);
+  setTimeout(activateModule, 250);
+})();
+</script>
+</body>
+</html>

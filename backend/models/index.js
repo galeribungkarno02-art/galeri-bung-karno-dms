@@ -87,6 +87,9 @@ Announcement.hasMany(Notification, { foreignKey: 'announcement_id', as: 'notific
 Notification.belongsTo(Announcement, { foreignKey: 'announcement_id', as: 'announcement' });
 Notification.belongsTo(User, { foreignKey: 'user_id', as: 'recipient' });
 
+const SystemSetting = require('./SystemSetting')(sequelize);
+const DatabaseBackup = require('./DatabaseBackup')(sequelize);
+
 module.exports = {
   Sequelize,
   sequelize,
@@ -113,4 +116,11 @@ module.exports = {
   FinanceTransaction,
   Announcement,
   Notification,
+  SystemSetting,
+  DatabaseBackup,
 };
+
+// Asosiasi tunggal DatabaseBackup -> User
+if (module.exports.DatabaseBackup && module.exports.User) {
+  module.exports.DatabaseBackup.belongsTo(module.exports.User, { foreignKey: 'created_by', as: 'creator' });
+}

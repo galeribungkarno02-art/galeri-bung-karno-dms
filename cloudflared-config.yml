@@ -1,0 +1,9 @@
+﻿tunnel: ff6a976e-872c-4af6-8217-fe42774a3b09
+credentials-file: C:\Users\GALERI BUNG KARNO\.cloudflared\ff6a976e-872c-4af6-8217-fe42774a3b09.json
+
+ingress:
+  - hostname: galeribungkarno.my.id
+    service: http://127.0.0.1:3000
+  - hostname: www.galeribungkarno.my.id
+    service: http://127.0.0.1:3000
+  - service: http_status:404

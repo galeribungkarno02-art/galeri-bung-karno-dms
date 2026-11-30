@@ -9,7 +9,7 @@ router.use((req, res, next) => {
     const authHeader = req.headers.authorization || '';
     const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
     if (token) {
-      const secret = process.env.JWT_SECRET || 'gbk_secret_key_2026';
+      const secret = process.env.JWT_SECRET || 'e07f56c8386f3ea61bdf2a8a8d41a5bb6077c5da61b3c2cc1cd2d50159b4d3c8';
       try {
         req.user = jwt.verify(token, secret);
       } catch (e) {
@@ -448,7 +448,7 @@ router.post('/piket-login', async (req, res) => {
       return res.status(401).json({ success: false, message: 'Kata sandi salah. Gunakan: PetugasGbk' });
     }
 
-    const secret = process.env.JWT_SECRET || 'gbk_secret_key_2026';
+    const secret = process.env.JWT_SECRET || 'e07f56c8386f3ea61bdf2a8a8d41a5bb6077c5da61b3c2cc1cd2d50159b4d3c8';
     const payload = {
       id: user.id,
       email: user.email,
