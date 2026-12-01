@@ -3,84 +3,544 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Soekarno Centre &amp; Galeri Bung Karno — Portal Resmi</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <title>Soekarno Centre & Galeri Bung Karno — Portal Resmi & Digital Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <style>
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { margin: 0; background: #0f172a; color: #f8fafc; }
+    :root {
+      --navy-deep: #07111e;
+      --navy-card: #0d1b2e;
+      --navy-border: rgba(212, 175, 55, 0.22);
+      --maroon: #7b1113;
+      --maroon-bright: #9e171a;
+      --gold: #eab308;
+      --gold-soft: #fde68a;
+      --gold-grad: linear-gradient(135deg, #facc15 0%, #d97706 100%);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--navy-deep);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7, 17, 30, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #fff;
+    }
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--gold-grad);
+      color: #2b0708;
+      font-family: 'Cinzel', serif;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(234, 179, 8, 0.35);
+      flex-shrink: 0;
+    }
+    .brand-text strong {
+      display: block;
+      font-size: 14.5px;
+      letter-spacing: 0.4px;
+      color: #fff;
+    }
+    .brand-text span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--gold-soft);
+      opacity: 0.88;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      background: rgba(234, 179, 8, 0.14);
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      color: var(--gold-soft) !important;
+      font-weight: 600 !important;
+    }
+    .nav-cta:hover {
+      background: var(--gold-grad);
+      color: #1e0808 !important;
+    }
+
+    /* Hero Section */
     .hero {
-      background: radial-gradient(circle at top right, #991b1b 0%, #450a0a 55%, #0f172a 100%);
-      border-bottom: 3px solid #d4af37;
-      padding: 56px 20px;
+      position: relative;
+      background:
+        radial-gradient(circle at 82% 24%, rgba(158, 23, 26, 0.62) 0%, rgba(123, 17, 19, 0.25) 38%, transparent 68%),
+        radial-gradient(circle at 18% 20%, rgba(234, 179, 8, 0.12) 0%, transparent 45%),
+        linear-gradient(135deg, #060e1a 0%, #0d1a2d 48%, #4c0b0d 100%);
+      border-bottom: 1.5px solid rgba(234, 179, 8, 0.45);
+      padding: 68px 24px 76px;
+    }
+    .hero-inner {
+      max-width: 1140px;
+      margin: 0 auto;
       text-align: center;
     }
-    .emblem {
-      width: 72px; height: 72px; margin: 0 auto 16px; border-radius: 50%;
-      background: linear-gradient(135deg, #fef08a, #eab308, #b45309);
-      color: #450a0a; font-weight: 900; font-size: 24px;
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    .emblem-wrap {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(145deg, rgba(250, 204, 21, 0.9), rgba(180, 83, 9, 0.4));
+      box-shadow: 0 12px 34px rgba(234, 179, 8, 0.28);
     }
-    h1 { margin: 0 0 10px; font-size: 30px; letter-spacing: 0.03em; color: #fef08a; }
-    .lead { max-width: 720px; margin: 0 auto 28px; color: #e2e8f0; font-size: 15.5px; line-height: 1.6; }
-    .cta-group { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .emblem-core {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fde047, #ca8a04);
+      color: #2c0708;
+      font-family: 'Cinzel', serif;
+      font-weight: 800;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 1px;
+    }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.62);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      color: var(--gold-soft);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(28px, 4.4vw, 46px);
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      line-height: 1.2;
+      background: linear-gradient(180deg, #fef9c3 0%, #facc15 55%, #eab308 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 16px;
+    }
+    .hero p.lead {
+      max-width: 720px;
+      margin: 0 auto 32px;
+      font-size: clamp(14.5px, 1.8vw, 17px);
+      color: #e2e8f0;
+      font-weight: 400;
+    }
+
+    /* Action Buttons */
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 42px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 22px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.22s ease;
+      cursor: pointer;
+    }
     .btn-gold {
-      background: linear-gradient(135deg, #facc15, #ca8a04); color: #1c1917;
-      padding: 12px 22px; border-radius: 10px; font-weight: 800; text-decoration: none; font-size: 14px;
+      background: var(--gold-grad);
+      color: #1f0708;
+      box-shadow: 0 8px 24px rgba(234, 179, 8, 0.28);
     }
-    .btn-outline {
-      background: rgba(255,255,255,0.08); color: #fef08a; border: 1.5px solid #d4af37;
-      padding: 12px 22px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 14px;
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(234, 179, 8, 0.38);
     }
-    .section { max-width: 1080px; margin: 36px auto; padding: 0 20px; }
-    .pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
-    .pillar-card {
-      background: #1e293b; border: 1px solid #334155; border-top: 3px solid #d4af37;
-      border-radius: 12px; padding: 18px;
+    .btn-glass {
+      background: rgba(15, 23, 42, 0.65);
+      color: #fef3c7;
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      backdrop-filter: blur(8px);
     }
-    .pillar-card h3 { margin: 0 0 8px; color: #facc15; font-size: 15.5px; }
-    .pillar-card p { margin: 0; color: #cbd5e1; font-size: 13.5px; line-height: 1.5; }
+    .btn-glass:hover {
+      background: rgba(234, 179, 8, 0.16);
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+    .btn-maroon {
+      background: rgba(123, 17, 19, 0.72);
+      color: #fff;
+      border: 1px solid rgba(252, 165, 165, 0.35);
+    }
+    .btn-maroon:hover {
+      background: var(--maroon-bright);
+      transform: translateY(-2px);
+    }
+
+    /* Quick Metrics Strip */
+    .metrics-strip {
+      max-width: 920px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      background: rgba(9, 19, 34, 0.74);
+      border: 1px solid rgba(234, 179, 8, 0.22);
+      border-radius: 16px;
+      padding: 16px;
+      backdrop-filter: blur(10px);
+    }
+    .metric-item {
+      padding: 6px 10px;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .metric-item:last-child { border-right: none; }
+    .metric-item strong {
+      display: block;
+      font-size: 18px;
+      color: var(--gold);
+      font-weight: 800;
+    }
+    .metric-item span {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    /* Main Section */
+    .section {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 60px 24px;
+    }
+    .section-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 38px;
+    }
+    .section-head span {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .section-head h2 {
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    .section-head p {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* 4 Pilar Grid */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+    .pilar-card {
+      background: linear-gradient(180deg, #102036 0%, #0b1626 100%);
+      border: 1px solid var(--navy-border);
+      border-top: 3px solid var(--gold);
+      border-radius: 16px;
+      padding: 24px 20px;
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .pilar-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(234, 179, 8, 0.55);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+    }
+    .pilar-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(234, 179, 8, 0.12);
+      border: 1px solid rgba(234, 179, 8, 0.3);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      margin-bottom: 16px;
+    }
+    .pilar-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gold-soft);
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+    .pilar-card p {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    /* Info & Location Banner */
+    .info-panel {
+      margin-top: 32px;
+      background: linear-gradient(135deg, #0e1d31 0%, #17121e 100%);
+      border: 1px solid rgba(234, 179, 8, 0.25);
+      border-radius: 18px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .info-panel h3 {
+      font-size: 19px;
+      color: #fff;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .info-panel h3 i { color: var(--gold); }
+    .info-panel p {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+    .info-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 12.5px;
+      color: var(--gold-soft);
+    }
+    .info-meta span { display: inline-flex; align-items: center; gap: 6px; }
+    .info-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Footer */
     footer {
-      margin-top: 48px; padding: 22px 20px; text-align: center;
-      border-top: 1px solid #1e293b; color: #94a3b8; font-size: 12.5px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: #050c16;
+      padding: 28px 24px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    footer strong { color: #e2e8f0; }
+
+    @media (max-width: 980px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .metrics-strip { grid-template-columns: repeat(2, 1fr); }
+      .metric-item:nth-child(2) { border-right: none; }
+      .info-panel { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .nav-links a:not(.nav-cta) { display: none; }
+      .grid-4 { grid-template-columns: 1fr; }
+      .hero { padding: 48px 18px 56px; }
+      .hero-actions .btn { width: 100%; }
     }
   </style>
 </head>
 <body>
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand">
+        <div class="brand-badge">GBK</div>
+        <div class="brand-text">
+          <strong>GALERI BUNG KARNO</strong>
+          <span>Soekarno Centre • Lampung Timur</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="#empat-pilar">Empat Pilar</a>
+        <a href="#sekretariat">Sekretariat</a>
+        <a href="/pages/verify.html">Verifikasi KTA</a>
+        <a href="/anggota" class="nav-cta"><i class="fas fa-id-badge"></i> Portal Anggota</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
   <section class="hero">
-    <div class="emblem">GBK</div>
-    <h1>SOEKARNO CENTRE &amp; GALERI BUNG KARNO</h1>
-    <p class="lead">Portal Resmi Digital Management System, Arsip Kebangsaan, Keanggotaan, dan Verifikasi Kartu Tanda Anggota (KTA) Terpadu.</p>
-    <div class="cta-group">
-      <a href="/pages/login.html" class="btn-gold"><i class="fa-solid fa-right-to-bracket"></i> Masuk Panel Sistem (GBK-DMS)</a>
-      <a href="/pages/verify.html" class="btn-outline"><i class="fa-solid fa-qrcode"></i> Verifikasi Keaslian KTA</a>
-      <a href="/pages/member-portal.html" class="btn-outline"><i class="fa-solid fa-user-check"></i> Portal Anggota</a>
+    <div class="hero-inner">
+      <div class="emblem-wrap">
+        <div class="emblem-core">GBK</div>
+      </div>
+      <div class="kicker">
+        <i class="fas fa-landmark"></i> Kawasan Terpadu 5.000 m² • Gedung Garuda
+      </div>
+      <h1>SOEKARNO CENTRE & GALERI BUNG KARNO</h1>
+      <p class="lead">
+        Portal Resmi Digital Management System, Pelestarian Arsip Kebangsaan, Layanan Keanggotaan Terpadu, dan Verifikasi Keaslian Kartu Tanda Anggota (KTA) Berstandar QR.
+      </p>
+
+      <div class="hero-actions">
+        <a href="/pages/login.html" class="btn btn-gold">
+          <i class="fas fa-right-to-bracket"></i> Masuk Panel Sistem (GBK-DMS)
+        </a>
+        <a href="/anggota" class="btn btn-glass">
+          <i class="fas fa-user-check"></i> Portal Anggota Mobile
+        </a>
+        <a href="/daftar" class="btn btn-glass">
+          <i class="fas fa-user-plus"></i> Pendaftaran Anggota Baru
+        </a>
+        <a href="/pages/verify.html" class="btn btn-maroon">
+          <i class="fas fa-qrcode"></i> Verifikasi Keaslian KTA
+        </a>
+      </div>
+
+      <div class="metrics-strip">
+        <div class="metric-item">
+          <strong>5.000 m²</strong>
+          <span>Kawasan Terpadu Gedung Garuda</span>
+        </div>
+        <div class="metric-item">
+          <strong>4 Pilar</strong>
+          <span>Kerangka Gerakan Desa</span>
+        </div>
+        <div class="metric-item">
+          <strong>QR-KTA</strong>
+          <span>Verifikasi Keanggotaan Publik</span>
+        </div>
+        <div class="metric-item">
+          <strong>83.755</strong>
+          <span>Jejaring Desa & Kelurahan NKRI</span>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="section">
-    <div class="pillars">
-      <div class="pillar-card">
-        <h3><i class="fa-solid fa-landmark"></i> Rumahku Istanaku</h3>
-        <p>Pusat koordinasi kebangsaan, edukasi sejarah perjuangan bangsa, dan ruang dialog kemasyarakatan.</p>
-      </div>
-      <div class="pillar-card">
-        <h3><i class="fa-solid fa-building-columns"></i> Museum &amp; Galeri Bung Karno</h3>
-        <p>Pelestarian dokumen, arsip foto bersejarah, dan literasi warisan pemikiran Bung Karno.</p>
-      </div>
-      <div class="pillar-card">
-        <h3><i class="fa-solid fa-id-card"></i> Keanggotaan &amp; KTA Digital</h3>
-        <p>Pendataan anggota terintegrasi dengan penerbitan Kartu Tanda Anggota berstandar QR verifikasi publik.</p>
-      </div>
-      <div class="pillar-card">
-        <h3><i class="fa-solid fa-map-location-dot"></i> Lokasi Sekretariat</h3>
-        <p>Jl. Nusantara Raya, RT.020/RW.006, Desa Bumi Jawa, Kec. Batanghari Nuban, Kab. Lampung Timur, Lampung 34372.</p>
-      </div>
+  <!-- Empat Pilar Section -->
+  <main class="section" id="empat-pilar">
+    <div class="section-head">
+      <span>Arsitektur Program & Kelembagaan</span>
+      <h2>Empat Pilar Gerakan Desa & Kebangsaan</h2>
+      <p>Sinergi pelestarian nilai sejarah Bung Karno, tata kelola arsip digital, dan penguatan jejaring desa nusantara.</p>
     </div>
-  </section>
+
+    <div class="grid-4">
+      <article class="pilar-card">
+        <div>
+          <div class="pilar-icon"><i class="fas fa-landmark"></i></div>
+          <h3>1. Rumahku Istanaku – Soekarno Centre</h3>
+          <p>Pusat koordinasi kebangsaan, pembinaan karakter, edukasi sejarah perjuangan bangsa, serta ruang dialog kemasyarakatan di Gedung Garuda.</p>
+        </div>
+      </article>
+
+      <article class="pilar-card">
+        <div>
+          <div class="pilar-icon"><i class="fas fa-book-open"></i></div>
+          <h3>2. Museum & Galeri Bung Karno</h3>
+          <p>Pelestarian dokumen autentik, arsip foto bersejarah, pustaka kebangsaan, dan literasi warisan pemikiran Ir. Soekarno bagi generasi penerus.</p>
+        </div>
+      </article>
+
+      <article class="pilar-card">
+        <div>
+          <div class="pilar-icon"><i class="fas fa-coins"></i></div>
+          <h3>3. Bank Central Soekarno</h3>
+          <p>Penguatan kemandirian ekonomi kerakyatan, tata kelola kelembagaan yang transparan, dan pemberdayaan potensi produktif anggota.</p>
+        </div>
+      </article>
+
+      <article class="pilar-card">
+        <div>
+          <div class="pilar-icon"><i class="fas fa-globe-asia"></i></div>
+          <h3>4. Wadah Tunggal 83.755 Desa & Kelurahan NKRI</h3>
+          <p>Konsolidasi pendataan dan jejaring komunikasi lintas desa serta kelurahan seluruh Indonesia berbasis kartu anggota digital terverifikasi.</p>
+        </div>
+      </article>
+    </div>
+
+    <!-- Sekretariat & Layanan -->
+    <section class="info-panel" id="sekretariat">
+      <div>
+        <h3><i class="fas fa-map-marker-alt"></i> Sekretariat Resmi & Layanan Publik</h3>
+        <p>
+          Jl. Nusantara Raya, RT.020/RW.006, Dusun VI, Desa Bumi Jawa, Kecamatan Batanghari Nuban, Kabupaten Lampung Timur, Provinsi Lampung 34372.
+        </p>
+        <div class="info-meta">
+          <span><i class="fas fa-clock"></i> Senin – Minggu • 08.00 – 17.00 WIB</span>
+          <span><i class="fas fa-shield-alt"></i> Sistem Manajemen Digital Terpadu</span>
+        </div>
+      </div>
+      <div class="info-actions">
+        <a href="/daftar" class="btn btn-gold"><i class="fas fa-id-card"></i> Daftar Anggota & Ajukan KTA</a>
+        <a href="/pages/verify.html" class="btn btn-glass"><i class="fas fa-search"></i> Cek Nomor Registrasi / Scan QR</a>
+      </div>
+    </section>
+  </main>
 
   <footer>
-    &copy; 2026 Soekarno Centre &amp; Galeri Bung Karno &bull; Sistem Manajemen Digital Terpadu (galeribungkarno.my.id)
+    <strong>© 2026 Soekarno Centre & Galeri Bung Karno</strong> • Sistem Manajemen Digital Terpadu (galeribungkarno.my.id)
   </footer>
 </body>
 </html>
